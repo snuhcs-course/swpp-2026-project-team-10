@@ -635,6 +635,18 @@ uv run --env-file .env scripts/try_person_check.py --with-person eval/person/wit
 uv run scripts/eval_poses.py person --phone scripts/out/person/phone.json --jev scripts/out/person/<timestamp>-heldout/results.json
 ```
 
+The person check also runs on a sample of Wake Vision's test split ([Harvard-Edge/Wake-Vision](https://huggingface.co/datasets/Harvard-Edge/Wake-Vision)), whose photos are labeled person or no person by hand, so we label nothing ourselves. [`sample_wake_vision.py`](scripts/sample_wake_vision.py) draws it with a fixed seed: a core of 300 photos with a person and 300 without, drawn evenly, and 100 photos each of three hard sets drawn apart from it (`far`, `dark`, `depiction`). The draw is in `eval/person_wake_vision.json`, committed, so the script only fetches its 900 photos, 264 MB, into `scripts/out/wake-vision/photos/` with a `labels.json`. They come from Open Images' public bucket, the split's source, at 1024 px on the long side; the photos are not committed. Drawing again (`--redraw`, with `--with pyarrow --with huggingface_hub`) reads the split's labels without its photos, about 30 minutes the first time. Wake Vision also labels a photo person for a hand or a face alone, so the tag `person_box` marks a photo in which Open Images boxes a whole person, and `no_person_box` a photo with a person and no such box. `person --whole core` counts the totals on the core alone, and lists every set and every tag beside them.
+
+```sh
+uv run scripts/sample_wake_vision.py           # about 3 minutes
+adb shell rm -rf /data/local/tmp/pix-eval-person
+adb push scripts/out/wake-vision/photos/. /data/local/tmp/pix-eval-person/
+adb shell am instrument -w -e class com.lastpenguin.pix.generation.PersonCheckEval com.lastpenguin.pix.test/androidx.test.runner.AndroidJUnitRunner
+adb pull /sdcard/Android/data/com.lastpenguin.pix/files/phone.json scripts/out/wake-vision/phone.json
+uv run --env-file .env scripts/try_person_check.py --with-person scripts/out/wake-vision/photos/with --without-person scripts/out/wake-vision/photos/without --label wake-vision
+uv run scripts/eval_poses.py person --labels scripts/out/wake-vision/photos/labels.json --whole core --phone scripts/out/wake-vision/phone.json --jev scripts/out/person/<timestamp>-wake-vision/results.json
+```
+
 A full run's images cost an estimated $5 through OpenRouter. Its judgments cost about $7.50 with the Batch API, an estimate from the 10-case pilot of 2026-11-05. In that pilot, with direct calls, the judge cost about $0.030 for a pose, $0.018 for a tip, and $0.008 for a set of suggestions. A batch costs half that.
 
 [design]: https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/Design-Documentation

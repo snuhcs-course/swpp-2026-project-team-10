@@ -1,4 +1,4 @@
-# AI-generated with Claude Code, 2026-11-18, reviewed by Jaewan Park and Dongje Park
+# AI-generated with Claude Code, 2026-11-28, reviewed by Jaewan Park and Dongje Park
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["anthropic>=2.1,<3", "httpx2>=2.13.1", "pillow>=12.3.0"]
@@ -1469,13 +1469,19 @@ def agree(args: argparse.Namespace) -> None:
 def person(args: argparse.Namespace) -> None:
     """The app's person check on labeled photos: the phone's (PersonCheckEval's phone.json) and the server's (Jev's
     results.json from try_person_check.py), alone and as the app runs them, where a photo goes on only when both find
-    a person and the server's check lets a photo through when it gives no answer."""
+    a person and the server's check lets a photo through when it gives no answer. A person is the positive answer:
+    recall is the photos with a person that a check lets through, precision the photos it lets through that hold
+    one. Each category of the labels is counted alone as well, and so is each tag where the labels carry tags (the
+    Wake Vision sample's distance, light, and depictions), since a hard set drawn on purpose would skew the whole."""
     labels = {Path(entry["file"]).name: entry for entry in json.loads(Path(args.labels).read_text(encoding="utf-8"))}
     phone = {r["scene"]: r["found"] for r in json.loads(Path(args.phone).read_text(encoding="utf-8"))["results"]}
     jev: dict[str, bool] = {}
+    unanswered = []
     for result in json.loads(Path(args.jev).read_text(encoding="utf-8"))["results"]:
         probability = result.get("probability")
         jev[result["scene"]] = probability is None or probability >= args.cutoff
+        if probability is None:
+            unanswered.append(result["scene"])
     missing = sorted(name for name in labels if name not in phone or name not in jev)
     if missing:
         sys.exit(f"no answer from the phone or the server for {', '.join(missing)}")
@@ -1484,21 +1490,48 @@ def person(args: argparse.Namespace) -> None:
         "server (Jev)": jev,
         "both, as the app": {name: phone[name] and jev[name] for name in labels},
     }
-    lines = [f"{len(labels)} photos; server cutoff {args.cutoff}"]
-    for title, found in checks.items():
-        people = [name for name, entry in labels.items() if entry["label"] == "with"]
-        empty = [name for name, entry in labels.items() if entry["label"] == "without"]
-        refused = [name for name in people if not found[name]]
-        passed = [name for name in empty if found[name]]
-        lines.append(f"{title}")
-        lines.append(f"  with a person, rejected     {share(len(refused), len(people))}  {' '.join(refused)}")
-        lines.append(f"  without a person, passed    {share(len(passed), len(empty))}  {' '.join(passed)}")
+
+    def counts(found: dict[str, bool], names: list[str]) -> tuple[list[str], list[str], int, int]:
+        """The people refused, the photos without one let through, and how many photos of each kind."""
+        people = [name for name in names if labels[name]["label"] == "with"]
+        empty = [name for name in names if labels[name]["label"] == "without"]
+        return [n for n in people if not found[n]], [n for n in empty if found[n]], len(people), len(empty)
+
+    def some(names: list[str]) -> str:
+        return " ".join(names) if len(names) <= args.names else f"{' '.join(names[: args.names])} …"
+
+    def row(found: dict[str, bool], names: list[str]) -> str:
+        refused, passed, people, empty = counts(found, names)
+        found_people = f"{people - len(refused)}/{people}" if people else "—"
+        refused_empty = f"{empty - len(passed)}/{empty}" if empty else "—"
+        return f"people found {found_people:>9}   without a person refused {refused_empty:>9}"
+
     categories = sorted({entry["category"] for entry in labels.values()})
-    lines.append("by category, as the app (found / photos)")
-    for category in categories:
-        names = [name for name, entry in labels.items() if entry["category"] == category]
-        found = sum(checks["both, as the app"][name] for name in names)
-        lines.append(f"  {labels[names[0]]['label']:<8} {category:<12} {found}/{len(names)}")
+    whole = [name for name in labels if labels[name]["category"] in args.whole] if args.whole else list(labels)
+    scope = f"the categories {', '.join(args.whole)}" if args.whole else "all photos"
+    lines = [f"{len(labels)} photos; server cutoff {args.cutoff}; the first three blocks count {scope}: {len(whole)}"]
+    if unanswered:
+        lines.append(f"the server gave no answer for {len(unanswered)}, let through: {some(sorted(unanswered))}")
+    for title, found in checks.items():
+        refused, passed, people, empty = counts(found, whole)
+        through = people - len(refused) + len(passed)
+        lines.append(f"{title}")
+        lines.append(f"  with a person, rejected     {share(len(refused), people)}  {some(refused)}")
+        lines.append(f"  without a person, passed    {share(len(passed), empty)}  {some(passed)}")
+        lines.append(f"  recall                      {share(people - len(refused), people)}")
+        lines.append(f"  precision                   {share(people - len(refused), through)}")
+    for title, found in checks.items():
+        lines.append(f"by category, {title}")
+        for category in categories:
+            names = [name for name in labels if labels[name]["category"] == category]
+            lines.append(f"  {category:<16} {row(found, names)}")
+    tags = sorted({tag for entry in labels.values() for tag in entry.get("tags", [])})
+    if tags:
+        for title, found in checks.items():
+            lines.append(f"by tag, {title}, in {scope}")
+            for tag in tags:
+                names = [name for name in whole if tag in labels[name].get("tags", [])]
+                lines.append(f"  {tag:<22} {row(found, names)}")
     text = "\n".join(lines)
     print(text)
     if args.out:
@@ -1567,6 +1600,8 @@ def main() -> None:
     p.add_argument("--phone", required=True, help="phone.json from PersonCheckEval")
     p.add_argument("--jev", required=True, help="results.json from try_person_check.py")
     p.add_argument("--cutoff", type=float, default=0.5, help="the server's PIX_PERSON_CUTOFF")
+    p.add_argument("--whole", nargs="+", help="count only these categories in the totals, as a sample's core")
+    p.add_argument("--names", type=int, default=30, help="list at most this many photos on a line")
     p.add_argument("--out", help="also write the summary here")
 
     args = parser.parse_args()

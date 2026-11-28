@@ -149,6 +149,7 @@
 | 4.26 | 2026-11-26 | The guide's panel on *Subject view*, Camera's line that says who watches, and 1:1 in its 4:3 on *Subject view* (Iter5-A15, [#329]): their owner and tests, added steps on IT-6 and IT-8, and IT-33's line (1.1, 2.1.5, Appendix A). |
 | 4.27 | 2026-11-26 | Both phones' libraries, *Undo* on both, *Subject view*'s tip, and the dialogs' buttons (Iter5-A15, [#329]): their tests and added steps on IT-6 and IT-27 (1.1, 2.1.5, Appendix A). |
 | 4.28 | 2026-11-26 | The two-phone sync fixes: their owner and tests, and IT-44 (1.1, 2.1.5, Appendix A). |
+| 4.29 | 2026-11-28 | The person check's two tests: a sample of Wake Vision with no labeling of our own, and 150 photos labeled by hand ([#281]; 3.1). |
 
 </details>
 
@@ -834,7 +835,9 @@ Claude, through the Claude API, judges the generated poses, suggestions, and tip
 *Planned at the kickoff of 11/21 for Iteration 5.* Two tests on photos of our own, since neither was measured well before:
 
 - **The outline ([#280]).** How often the outline is right was never measured. The four of us label 100 photos pass or fail on a label page, as for the tips. The rule for pass and fail is written before labeling, and the screenshot's cut (FR-2.10) and the outline's quality are judged apart. The photos are mixed on purpose: long hair, thick clothes, several people, from behind, low light, and screenshots of posts. They stay outside the repository; only ids and labels are committed. The pass mark is declared before the run.
-- **The person check ([#281]).** The phone's check and the server's run on those 100 photos and 50 photos without a person, for the precision and recall of each and of both together. Recall matters more, since a missed person blocks the poses (FR-4.13). The pass mark is declared before the run.
+- **The person check ([#281]).** Two tests measure the phone's check, the server's, and both together as the app runs them: recall and precision, with a person as the positive. Recall matters more, since a missed person blocks the poses (FR-4.13). The pass mark is declared before each run.
+  - **Wake Vision, with no labeling of our own.** 900 photos of the test split of [Wake Vision](https://huggingface.co/datasets/Harvard-Edge/Wake-Vision), whose labels, person or no person, were checked by hand; its authors count about 2 % of them wrong. `sample_wake_vision.py` draws them with seed 281 into `server/eval/person_wake_vision.json`: a core of 300 photos with a person and 300 without, drawn evenly, and 100 each of three hard sets drawn apart from it, `far`, `dark`, and `depiction` (a statue or a picture of a person, labeled no person). The photos are Open Images' test photos, at most 1024 px on the long side, under CC BY 2.0; they stay outside the repository. Wake Vision also labels a photo person for a hand or a face alone, which the check need not pass, so the tag `person_box` marks a photo in which Open Images boxes a whole person. The pass mark is counted on the core, with the thresholds of the table above: photos with a person refused ≤ 5 %, among those with `person_box`, and photos without a person let through ≤ 10 %. Precision, each hard set, and each tag are reported with no mark. The commands are in `server/README.md` (*Evaluate the AI modules*): `sample_wake_vision.py`, `PersonCheckEval`, `try_person_check.py`, and `eval_poses.py person --whole core`.
+  - **Our own photos, labeled by hand.** 150 photos, mostly free of copyright: the 100 photos of [#280] and 50 without a person. This test runs after the first, with the same measures.
 
 ### 3.2 Results
 

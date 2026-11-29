@@ -149,6 +149,7 @@
 | 4.26 | 2026-11-26 | The guide's panel on *Subject view*, Camera's line that says who watches, and 1:1 in its 4:3 on *Subject view* (Iter5-A15, [#329]): their owner and tests, added steps on IT-6 and IT-8, and IT-33's line (1.1, 2.1.5, Appendix A). |
 | 4.27 | 2026-11-26 | Both phones' libraries, *Undo* on both, *Subject view*'s tip, and the dialogs' buttons (Iter5-A15, [#329]): their tests and added steps on IT-6 and IT-27 (1.1, 2.1.5, Appendix A). |
 | 4.28 | 2026-11-26 | The two-phone sync fixes: their owner and tests, and IT-44 (1.1, 2.1.5, Appendix A). |
+| 4.29 | 2026-11-29 | The beta testing plan: objectives, participants, telemetry, AI quality, and bug handling (5.1; Iter5-P14, [#278]). |
 
 </details>
 
@@ -1209,14 +1210,135 @@ To be completed in Iteration 5. Alpha testing is in class on 11/30: people in th
 
 - **Alpha: participants and setting.** Who, how many, and how the sessions run (in person with two phones, with screen recording).
 - **Alpha: scenarios.** The UAT stories of section 4 plus free exploration. Recorded: task completion, observed confusion, errors, and time per task.
-- **Beta: release.** How the build is distributed (a GitHub release tag with the APK), its version and commit, and the release date.
-- **Beta: participants and schedule.** The target number of external testers, how they are recruited, and the testing period.
-- **Feedback and bugs (both).** How feedback is collected (a form, interviews, GitHub issues with the `bug` label), how bugs are triaged by severity, and how fixes are verified (a test that fails before the fix, then a rerun of the scenario).
+- **Beta: release.** How the build is distributed (a GitHub release tag with the APK), its version and commit, and the release date. *Changed in Iter5-P14 ([#278]):* a ONE store update, not a GitHub release ([#277]); 5.1.2.
+- **Beta: participants and schedule.** The target number of external testers, how they are recruited, and the testing period. *Planned in Iter5-P14:* 5.1.2.
+- **Feedback and bugs (both).** How feedback is collected (a form, interviews, GitHub issues with the `bug` label), how bugs are triaged by severity, and how fixes are verified (a test that fails before the fix, then a rerun of the scenario). *Planned for the beta in Iter5-P14:* 5.1.5.
+
+The beta plan below was written on 11/29 for the beta test on 12/7–12/11 ([#278]). We fixed its objectives and thresholds before the test. If we change one later, we keep the original and add the change with its reason. The results will go in 5.2.
+
+#### 5.1.1 Beta objectives
+
+We want to answer four questions about how Pix works in real use. We will have only a few testers, so we report every percentage together with the counts behind it. Criteria from our events count every install of the beta build, since the events cannot tell out-of-class testers from in-class ones. Criteria from the survey count only the 3 out-of-class testers, and the in-class testers' answers are reported separately.
+
+**O1. Do two phones connect and stay connected on real networks?**
+
+Shooting together on two phones is the core of Pix, but so far we have tested it only with our own phones and networks (2.2.3).
+
+- Evidence: `session_connect` (the outcome and the time) and `session_drop` (whether the link came back).
+- Success: at least 90 % of tries connect (NFR-10), 90 % of connections take 10 s or less (NFR-9), and at least 80 % of drops recover within 30 s (NFR-11).
+
+**O2. Does a guide made from the tester's own photo fit the person, and does it come quickly?**
+
+Testers' photos will not look like our test photos: other hair, clothes, crowds, light, and screenshots from many apps.
+
+- Evidence: `guide_made` (the outcome and the time) and the survey's rating of the outline.
+- Success: at least 90 % of guides are made, 90 % are ready within 2 s (NFR-3), and at least 80 % of testers rate the outline's fit 4 or 5 out of 5.
+
+**O3. Do AI poses arrive in real places, and are they worth using?**
+
+Our evaluation set (3.1) uses stock scene photos. It does not cover the testers' places, phones, and networks.
+
+- Evidence: `poses_ended` (the outcome, how many candidates arrived, and the time) and the survey.
+- Success: at least 90 % of pose sets finish normally, at least 95 % of sets get all four candidates within 30 s (NFR-4, 3.1), and at least 70 % of testers take a photo with an AI pose.
+
+**O4. Is Pix stable on the testers' own phones?**
+
+We have tested only on three Galaxy phones (NFR-17).
+
+- Evidence: Crashlytics (crashes and ANRs) and `photo_taken` (whether the photo was saved).
+- Success: at least 99 % of shutter presses save a photo, and no S1 bug is still open on 12/11.
+
+#### 5.1.2 Participants and distribution
+
+We will recruit 3 Android users from among our friends as out-of-class beta testers: one pair and one tester who uses Pix alone. A session needs two phones, so the pair is two people who take photos of each other, such as two friends or a couple. None of them is in the course. They use their own phones with Android 10 or later, and we do not help them during the test. Pairs are hard to find, so we plan for one. If the number or the mix of testers changes, we record the change and its reason here.
+
+The course also assigns about 3 in-class testers. They use the same build and survey, and split the stories below in the same way, by the phones they have.
+
+We finish recruiting by 12/5. The beta runs from 12/7 to 12/11, and the survey closes on 12/12.
+
+Testers install Pix from ONE store ([#277]). Anyone can find the listing, but we run the beta by invitation: we send the link and a one-page guide in Korean only to the testers we invited. We do not run an open beta for two reasons. The daily pose limit for all users (500 requests, Design 2.8) is what keeps the cost bounded, and we need to be able to reach every tester about the bugs they report.
+
+We split the UAT stories (4.3) by the number of phones they need.
+
+**Stories on one phone: all three testers**
+
+- US-2 · Turn a gallery photo into a pose guide: make a guide from their own photo or a screenshot, and take a photo with it.
+- US-4 · Get pose ideas that fit this place: take a scene photo with a person in it, get AI poses, and take a photo with one. The solo tester photographs someone nearby or takes a selfie.
+
+**Stories on two phones: the pair only**
+
+- US-9 · Invite a friend to shoot together, or US-13 · Join with a room code: connect the two phones.
+- US-10 · See the photographer's framing live: the subject watches the photographer's camera on their own phone.
+- US-12 · Adjust the shot from my phone: the subject zooms, moves the guide, changes the brightness or the flash, and takes the photo from their phone.
+
+Both members of the pair take both roles, the photographer and the subject. Every tester does each of their stories at least once, in their own places and on their own networks, and then uses Pix freely. Among the out-of-class testers, only the pair gives data for O1.
+
+The beta build is the ONE store update after 0.2.0, with the fixes from the alpha test on 11/30. We submit it by 12/3, because the last review took two days (11/23 to 11/25). If it is not approved by 12/7, testers use 0.2.0. Its version and commit will be recorded in 5.2.
+
+Release builds use the main AWS server. For 12/6–12/11, 박재완 raises its pose limit per address (`PIX_POSE_RATE_LIMIT`) from 5 to 20 requests an hour, the server's default (Design 2.8). A pair on the same Wi-Fi shares one address, so a limit of 5 would block them quickly. The daily limit for all users stays the same.
+
+#### 5.1.3 Telemetry and instrumentation
+
+We use what Pix already collects: our own usage events and Analytics' automatic events, crash reports from Crashlytics, and the main server's logs in CloudWatch (Design 2.8, *Telemetry* and *Server logs and alerts*). We add no new event for the beta. We look only at data from the beta build's version between 12/7 and 12/11.
+
+Analytics reports show totals and averages, but not percentiles. To get the 90th percentiles, we will link Analytics' daily export to BigQuery by 12/6 and compute them there. If the export is not ready, we report averages and mark the percentiles as not measured.
+
+| Metric | How we define and calculate it | Source | Objective |
+|---|---|---|---|
+| Unique users | Installs that sent any event; each install has a random ID | Analytics | All |
+| Days of use | Days with a `session_start`, per install | Analytics | All |
+| Core-task completion | Share of testers who did each of their stories (5.1.2) | Survey checklist (5.1.5) | O1, O2, O3 |
+| Feature usage | Share of installs that used each feature at least once: a guide from a photo or a pose, a pose set, a connected session in each role, a photo in a session | Our events | All |
+| Connection | Share of tries that connected; the 90th percentile of the connection time; share of drops that recovered | `session_connect`, `session_drop` | O1 |
+| Guides | Share of photo guides that were made, leaving out cancelled ones; the 90th percentile of their time; how often "no person" or a failure came up | `guide_made` | O2 |
+| Poses | Share of pose sets that finished normally, leaving out cancelled ones; share with all four candidates within 30 s; how often each error came up | `poses_ended` | O3 |
+| Photos | Share of shutter presses that saved a photo | `photo_taken` | O4 |
+| Crashes and errors | Crash-free installs and ANRs on the beta build; errors the app recovered from, by place | Crashlytics | O4 |
+| Server errors | 5xx responses per day, and the alarm's emails | CloudWatch | O1, O3 |
+
+**Privacy and consent**
+
+Usage data is sent only from release builds, and only while *Share usage data* is on in the settings (FR-10.6). It is on by default. The guide we give testers explains what Pix sends and how to turn it off, and testers take part only after reading it. No report contains a user ID, an advertising ID, a photo, a description, or a name (NFR-13, Design 2.8). Signing up asks for three consents (FR-5.19), and Pix asks for consent before it sends the first scene photo to the AI service (FR-4.2). The privacy policy is in the settings.
+
+During the beta, our team turns *Share usage data* off on our own store installs, so the numbers come only from testers.
+
+#### 5.1.4 AI quality evaluation
+
+The beta gives us what our evaluation sets lack: real photos, places, and descriptions. We judge the AI features by their outcomes and by the testers' ratings, and we collect no photo and no description. The module thresholds stay the ones in 3.1, measured on the evaluation sets, and their latest results are in 3.2.
+
+| AI feature | What we check | How | Threshold in the beta |
+|---|---|---|---|
+| Outline (FR-2.3, FR-2.9) | It fits the person | Survey rating; `guide_made` | O2 |
+| Pose generation (FR-4) | Poses arrive in time and are worth using | `poses_ended`; survey: a photo taken with a pose, and a rating | O3 |
+| Screenshot cut (FR-2.10) | It keeps the photo and drops the rest of the screen | Survey: right or wrong, for testers who used a screenshot | None; the outline test measures it (3.1, [#280]) |
+| Person check (FR-4.13) | It does not refuse a photo with a person | How often guides and pose sets end with "no person"; testers' reports | None; 3.1 ([#281]) |
+| Description filter (FR-4.12) | It does not refuse a harmless description | How often pose sets end `rejected`; testers' reports | None; 3.1 |
+| Tips (FR-4.10) | They help to take the pose | Survey rating | None; 3.1 |
+
+We set no beta threshold for the last four. From an event alone we cannot tell a right refusal from a wrong one, and each tester sees only a few of them.
+
+We count as a failure a guide that was not made, a pose set that did not finish normally, a rating of 1 or 2, or a wrong result that a tester reports. We do not ask testers for screenshots, but a tester may share one in the chat. We classify it with the rules in 3.1 for poses, or with the outline's pass rule ([#280]). The issue records only the class, not the image, and we delete the image after the beta. If a failure shows a kind of case that the evaluation set does not have, we add a new case with a similar public photo, never the tester's own (3.1).
+
+#### 5.1.5 Feedback and bug handling
+
+On 12/11 we send a Google Form, open until 12/12, with no names. It asks for the tester's group and phone model, a checklist of their stories, 1–5 ratings (the outline's fit, the poses, the tip, connecting, and overall), whether the screenshot cut was right, and free comments. We report the ratings as counts per score. We group the comments by theme and open an issue for each problem. We do not plan interviews.
+
+Testers report bugs in a KakaoTalk group chat with our team, or in the form. Within a day, 조성민 copies each report into a GitHub issue with the `bug` label, the severity in the title (for example `[Beta-S1]`), the phone, the build, and the steps.
+
+- S1: a crash, a lost photo, or a story that cannot be finished. We fix it first, within 24 hours. A server fix is deployed right away; an app fix goes out as a ONE store update.
+- S2: a story still works with a detour. We fix it before the final release.
+- S3: appearance or wording. It goes to the backlog.
+
+A ONE store update takes about two days to review, so an app fix may reach testers only after 12/11. Each issue goes to the owner of its module (Design 2.9) and links the PR that fixes it. We close it once the fix is verified.
+
+To verify a fix, we first write a test that fails before the fix and passes after it. Then we run the reported steps, or the integration script that covers them (Appendix A), on a phone. Finally, the tester who reported the bug checks the update once it is out.
+
+If the server goes down, the CloudWatch alarm emails the team about the 5xx responses. 박재완 restarts or rolls back the server with `deploy.sh` and lets the testers know in the chat.
 
 ### 5.2 Results
 
 - **Alpha.** Dates, number of testers, issues found with their severity, and which were fixed before the beta release, with links to issues and PRs.
-- **Beta.** The release used (tag), number of participants, and period; quantitative results (task completion, ratings) and the main qualitative feedback; bugs found with their severity and which were fixed before the final release, with links.
+- **Beta.** The release used (tag; *changed in Iter5-P14:* the ONE store version), number of participants, and period; quantitative results (task completion, ratings) and the main qualitative feedback; bugs found with their severity and which were fixed before the final release, with links.
 
 ---
 

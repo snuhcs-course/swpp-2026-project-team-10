@@ -7,6 +7,8 @@
 
 <p align="center"><strong>Get the portrait you have in mind, together.</strong></p>
 
+<p align="center"><a href="https://m.onestore.co.kr/v2/ko-kr/app/0001013122">Get Pix on ONE store</a> (Android 10 or later)</p>
+
 <p align="center">
   <a href="https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/Requirements-and-Specifications">Requirements and Specifications</a> ·
   <a href="https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/Design-Documentation">Design Documentation</a> ·
@@ -174,7 +176,7 @@ The server keeps rooms in the process and accounts in `server/pix.db`. Find the 
 
 ### 3. Install the app on both phones
 
-Connect a phone with USB debugging on. Then run this command from `android/`:
+To try the release build, install Pix from [ONE store](https://m.onestore.co.kr/v2/ko-kr/app/0001013122) on both phones. It uses the AWS main server, so it needs no setup. To build from the code instead, connect a phone with USB debugging on. Then run this command from `android/`:
 
 ```sh
 ./gradlew :app:installDebug

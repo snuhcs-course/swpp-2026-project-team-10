@@ -47,5 +47,23 @@ Back to [[AI Collaboration Report – Iteration 5|AI-Collaboration-Report-–-It
 - [Sungmin, 11-22] "[pasted: the console's signing key and upload key, each with its MD5, SHA-1, and SHA-256 certificate fingerprints]"
 - [Sungmin, 11-22] "Should it be the signing key, not the upload key?"
 
+## The ONE store update to 0.2.0, and the course's ONE store submission ([#277], [#334])
+
+- [Sungmin, 11-26] "Before doing that, first pull dev now."
+- [Sungmin, 11-26] "I'm going to update the app on ONE store, so I'll make a new AAB file and upload it. Do I have to raise the version or something?"
+- [Sungmin, 11-26] "The other team members merged into main and raised the version. Check it. Pull dev and main."
+- [Sungmin, 11-26] "Build the release AAB from main."
+- [Sungmin, 11-26] "How do I sign it?"
+- [Sungmin, 11-26] "I signed it. Check it."
+- [Sungmin, 11-26] "Write the text of the update notes."
+- [Sungmin, 11-26] "Write the notes for the reviewer."
+- [Sungmin, 11-29] "Now I'm going to do #277, and while doing it I also have to submit this: [pasted: the course's task on eTL: after ONE store's approval, one ZIP with a screenshot of the approval and a PDF that lists the source and license of each image, font, sound, video, code, and library used in the app, due 11/29] Make a plan first for how to do it."
+- [Sungmin, 11-29] "The app's install link: [Pix's ONE store page]. I made the store listing images myself. Use the scope you recommend, write it in English, and I'll attach the screenshot later."
+- [Sungmin, 11-29] "I made the approval screenshot here, in team10-app-release-completed.png."
+- [Sungmin, 11-29] "Commit and open the PR." ([#334])
+- [Sungmin, 11-29] "Upload the prompt log too."
+
 [#261]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/261
 [#262]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/262
+[#277]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/277
+[#334]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/334

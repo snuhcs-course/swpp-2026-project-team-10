@@ -1,4 +1,4 @@
-# AI-generated with Claude Code, 2026-11-28, reviewed by (pending)
+# AI-generated with Claude Code, 2026-11-28, reviewed by Joonhyung Han
 """Draw the person check's benchmark from Wake Vision's test split (Testing Documentation 3.1, FR-4.13, #281).
 
 Wake Vision (Harvard-Edge/Wake-Vision on Hugging Face, arXiv 2405.00892) labels each photo person or no person; its

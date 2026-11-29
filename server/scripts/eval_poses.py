@@ -1,4 +1,4 @@
-# AI-generated with Claude Code, 2026-11-28, reviewed by Jaewan Park and Dongje Park
+# AI-generated with Claude Code, 2026-11-28, reviewed by Jaewan Park, Dongje Park, and Joonhyung Han
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["anthropic>=2.1,<3", "httpx2>=2.13.1", "pillow>=12.3.0"]

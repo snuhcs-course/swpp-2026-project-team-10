@@ -127,7 +127,8 @@
       "answer": "with"
     },
     "full-22.jpg": {
-      "answer": "with"
+      "answer": "with",
+      "note": "뒷모습"
     },
     "empty-25.jpg": {
       "answer": "with"
@@ -665,7 +666,8 @@
       "answer": "without"
     },
     "sitting-15.jpg": {
-      "answer": "with"
+      "answer": "with",
+      "note": "뒷모습"
     },
     "empty-12.jpg": {
       "answer": "without"
@@ -845,7 +847,8 @@
       "answer": "with"
     },
     "far-07.jpg": {
-      "answer": "with"
+      "answer": "with",
+      "note": "뒷모습"
     },
     "toy-10.jpg": {
       "answer": "without"
@@ -940,7 +943,8 @@
       "answer": "without"
     },
     "full-01.jpg": {
-      "answer": "with"
+      "answer": "with",
+      "note": "뒷모습"
     },
     "drawn-10.jpg": {
       "answer": "without"

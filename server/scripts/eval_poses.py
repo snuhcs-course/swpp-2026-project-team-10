@@ -1,4 +1,4 @@
-# AI-generated with Claude Code, 2026-11-28, reviewed by Jaewan Park, Dongje Park, and Joonhyung Han
+# AI-generated with Claude Code, 2026-12-02, reviewed by Jaewan Park, Dongje Park, and Joonhyung Han
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["anthropic>=2.1,<3", "httpx2>=2.13.1", "pillow>=12.3.0"]
@@ -1509,6 +1509,9 @@ def person(args: argparse.Namespace) -> None:
     categories = sorted({entry["category"] for entry in labels.values()})
     whole = [name for name in labels if labels[name]["category"] in args.whole] if args.whole else list(labels)
     scope = f"the categories {', '.join(args.whole)}" if args.whole else "all photos"
+    if args.leave_out:
+        whole = [name for name in whole if labels[name]["category"] not in args.leave_out]
+        scope += f" but the categories {', '.join(args.leave_out)}"
     lines = [f"{len(labels)} photos; server cutoff {args.cutoff}; the first three blocks count {scope}: {len(whole)}"]
     if unanswered:
         lines.append(f"the server gave no answer for {len(unanswered)}, let through: {some(sorted(unanswered))}")
@@ -1601,6 +1604,9 @@ def main() -> None:
     p.add_argument("--jev", required=True, help="results.json from try_person_check.py")
     p.add_argument("--cutoff", type=float, default=0.5, help="the server's PIX_PERSON_CUTOFF")
     p.add_argument("--whole", nargs="+", help="count only these categories in the totals, as a sample's core")
+    p.add_argument(
+        "--leave-out", nargs="+", help="leave these categories out of the totals; each is still counted alone"
+    )
     p.add_argument("--names", type=int, default=30, help="list at most this many photos on a line")
     p.add_argument("--out", help="also write the summary here")
 

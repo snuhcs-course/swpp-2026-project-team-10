@@ -623,7 +623,7 @@ The filter and the person check have their own held-out sets: `eval/filter_cases
 3. Start the test with `adb shell am instrument`.
 4. Pull `phone.json`.
 
-Do not use Gradle's `connectedDebugAndroidTest`, because it would uninstall the app, and the file with it. `eval_poses.py person` puts both checks together, as the app runs them.
+Do not use Gradle's `connectedDebugAndroidTest`, because it would uninstall the app, and the file with it. `eval_poses.py person` puts both checks together, as the app runs them. `--leave-out behind` keeps the photos of a person from behind out of the totals and counts them alone.
 
 ```sh
 (cd ../android && ./gradlew :app:installDebug :app:installDebugAndroidTest)          # one device connected
@@ -632,7 +632,7 @@ adb shell am instrument -w -e class com.lastpenguin.pix.generation.PersonCheckEv
 adb pull /sdcard/Android/data/com.lastpenguin.pix/files/phone.json scripts/out/person/phone.json
 uv run --env-file .env scripts/compare_filter_models.py --cases eval/filter_cases.toml --models typesafe/jev-1.14 --rounds 1 --label heldout
 uv run --env-file .env scripts/try_person_check.py --with-person eval/person/with --without-person eval/person/without --label heldout
-uv run scripts/eval_poses.py person --phone scripts/out/person/phone.json --jev scripts/out/person/<timestamp>-heldout/results.json
+uv run scripts/eval_poses.py person --leave-out behind --phone scripts/out/person/phone.json --jev scripts/out/person/<timestamp>-heldout/results.json
 ```
 
 The person check also runs on a sample of Wake Vision's test split ([Harvard-Edge/Wake-Vision](https://huggingface.co/datasets/Harvard-Edge/Wake-Vision)), whose photos are labeled person or no person by hand, so we label nothing ourselves. [`sample_wake_vision.py`](scripts/sample_wake_vision.py) draws it with a fixed seed: a core of 300 photos with a person and 300 without, drawn evenly, and 100 photos each of three hard sets drawn apart from it (`far`, `dark`, `depiction`). The draw is in `eval/person_wake_vision.json`, committed, so the script only fetches its 900 photos, 264 MB, into `scripts/out/wake-vision/photos/` with a `labels.json`. They come from Open Images' public bucket, the split's source, at 1024 px on the long side; the photos are not committed. Drawing again (`--redraw`, with `--with pyarrow --with huggingface_hub`) reads the split's labels without its photos, about 30 minutes the first time. Wake Vision also labels a photo person for a hand or a face alone, so the tag `person_box` marks a photo in which Open Images boxes a whole person, and `no_person_box` a photo with a person and no such box. `person --whole core` counts the totals on the core alone, and lists every set and every tag beside them.

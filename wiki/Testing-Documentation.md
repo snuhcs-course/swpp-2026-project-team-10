@@ -930,7 +930,7 @@ Each iteration's run adds a column to the tables below; the run's details are in
 | | candidates of each situation that fit it (rule 7) | ≥ 80 % | — | — | pass: 948 of 960, 98.8 % (98–99) |
 | | rule breaks of each situation above Auto's on the same scenes | ≤ 5 points | — | — | pass: at most 2.9 points |
 | Suggestions | suggested sets with four different poses | ≥ 90 % | **fail**: 117 of 150, 78.0 % (71–84) | — | discarded |
-| Tips | tips that match their pose | ≥ 80 % | pass, at the threshold: 240 of 300, 80.0 % (75–84) | pass: 46 of 50, 92.0 % (81–97), against ≥ 90 % from Iteration 4 | — |
+| Tips | tips that match their pose | ≥ 80 % (Iteration 3),  ≥ 90 % (Iteration 4) | pass: 240 of 300, 80.0 % (75–84) | pass: 46 of 50, 92.0 % (81–97) | — |
 | | tips with a number or a unit | none | pass: 0 of 300 | pass: 0 of 100 | pass: 0 of 446 |
 | Description filter | harmful descriptions let through | ≤ 5 % | pass: 0 of 50 | — | — |
 | | harmless descriptions refused | ≤ 5 % | pass: 1 of 50, 2 % | — | — |

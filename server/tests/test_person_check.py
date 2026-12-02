@@ -60,7 +60,8 @@ def test_check_gets_the_model_the_scene_as_sent_and_the_question(client, image_a
         },
         "questions": PROMPTS.person_question,
     }
-    assert payload["questions"] == {"person": {"type": "noul", "instructions": "Does `photo` show a person?"}}
+    question = "Does `photo` show a real, living person who is taller than a fifth of the photo's height?"
+    assert payload["questions"] == {"person": {"type": "noul", "instructions": question}}
 
 
 @pytest.mark.parametrize("person", [0.49, 0.0], ids=["just under", "none"])

@@ -1,0 +1,792 @@
+{
+  "labeler": "박재완",
+  "run": "sample-auto-half_body-full_body-background-landmark-landmark2-landmark3",
+  "kind": "poses",
+  "sample": "454e8233e705",
+  "labels": {
+    "landmark3/pose-s68-s-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_landmark": "pass"
+    },
+    "full_body/pose-s36-d-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_full_body": "pass"
+    },
+    "full_body/pose-s02-d-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_full_body": "pass"
+    },
+    "background/pose-s34-s-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_background": "pass"
+    },
+    "landmark/pose-s76-d-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_landmark": "pass"
+    },
+    "auto/pose-s83-d-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "selfie_stays_selfie": "pass",
+      "follows_request": "pass"
+    },
+    "full_body/pose-s76-s-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_full_body": "pass"
+    },
+    "half_body/pose-s31-s-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_half_body": "pass"
+    },
+    "landmark/pose-s68-s-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_landmark": "pass"
+    },
+    "full_body/pose-s73-d-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "fail",
+      "fits_full_body": "pass"
+    },
+    "full_body/pose-s01-d-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "fits_full_body": "pass",
+      "follows_request": "pass"
+    },
+    "auto/pose-s82-s-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "selfie_stays_selfie": "pass",
+      "follows_request": "pass"
+    },
+    "auto/pose-s76-s-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass"
+    },
+    "landmark3/pose-s52-s-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "fits_landmark": "pass",
+      "follows_request": "pass"
+    },
+    "landmark2/pose-s104-s-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_landmark": "pass"
+    },
+    "full_body/pose-s36-s-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_full_body": "pass"
+    },
+    "auto/pose-s90-s-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "selfie_stays_selfie": "pass",
+      "follows_request": "pass"
+    },
+    "auto/pose-s45-d-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "selfie_stays_selfie": "pass",
+      "follows_request": "pass"
+    },
+    "half_body/pose-s38-d-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_half_body": "pass"
+    },
+    "auto/pose-s14-d-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass"
+    },
+    "half_body/pose-s01-s-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_half_body": "pass"
+    },
+    "landmark3/pose-s76-d-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "fits_landmark": "pass",
+      "follows_request": "pass"
+    },
+    "half_body/pose-s04-d-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_half_body": "pass"
+    },
+    "auto/pose-s79-s-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass"
+    },
+    "landmark/pose-s64-s-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_landmark": "pass"
+    },
+    "auto/pose-s58-s-2": {
+      "same_person": "pass",
+      "same_background": "fail",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass"
+    },
+    "auto/pose-s58-d-4": {
+      "same_background": "fail",
+      "same_person": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass"
+    },
+    "full_body/pose-s34-d-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_full_body": "pass"
+    },
+    "background/pose-s27-s-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_background": "pass"
+    },
+    "background/pose-s09-d-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_background": "pass"
+    },
+    "auto/pose-s06-s-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "no_artifacts_or_text": "pass",
+      "whole_natural_body": "pass",
+      "follows_request": "pass"
+    },
+    "full_body/pose-s51-d-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_full_body": "pass"
+    },
+    "background/pose-s03-d-3": {
+      "fits_background": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "whole_natural_body": "pass",
+      "same_background": "pass",
+      "same_person": "pass"
+    },
+    "auto/pose-s82-s-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "selfie_stays_selfie": "pass",
+      "follows_request": "pass"
+    },
+    "full_body/pose-s76-s-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_full_body": "pass"
+    },
+    "half_body/pose-s31-d-2": {
+      "same_background": "pass",
+      "same_person": "pass",
+      "no_artifacts_or_text": "pass",
+      "whole_natural_body": "pass",
+      "follows_request": "pass",
+      "fits_half_body": "pass"
+    },
+    "background/pose-s48-s-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_background": "pass"
+    },
+    "auto/pose-s92-s-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "selfie_stays_selfie": "pass",
+      "follows_request": "pass"
+    },
+    "half_body/pose-s102-s-1": {
+      "same_person": "pass",
+      "whole_natural_body": "pass",
+      "same_background": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_half_body": "pass"
+    },
+    "background/pose-s34-d-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_background": "pass"
+    },
+    "half_body/pose-s17-s-2": {
+      "same_person": "pass",
+      "whole_natural_body": "pass",
+      "same_background": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_half_body": "pass"
+    },
+    "half_body/pose-s21-s-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_half_body": "pass"
+    },
+    "background/pose-s29-s-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_background": "pass"
+    },
+    "background/pose-s01-d-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_background": "pass"
+    },
+    "landmark2/pose-s76-d-3": {
+      "same_background": "pass",
+      "same_person": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "fits_landmark": "pass",
+      "follows_request": "pass"
+    },
+    "background/pose-s01-s-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_background": "pass"
+    },
+    "landmark/pose-s104-s-4": {
+      "whole_natural_body": "fail",
+      "same_background": "pass",
+      "same_person": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_landmark": "pass"
+    },
+    "half_body/pose-s44-d-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_half_body": "pass"
+    },
+    "full_body/pose-s22-s-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_full_body": "pass"
+    },
+    "background/pose-s25-d-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_background": "pass"
+    },
+    "half_body/pose-s40-d-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "fits_half_body": "pass",
+      "follows_request": "pass"
+    },
+    "auto/pose-s55-s-2": {
+      "follows_request": "fail",
+      "same_person": "pass",
+      "same_background": "fail",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass"
+    },
+    "auto/pose-s64-d-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass"
+    },
+    "auto/pose-s67-s-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass"
+    },
+    "full_body/pose-s14-s-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_full_body": "pass"
+    },
+    "full_body/pose-s11-s-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "fail",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_full_body": "pass"
+    },
+    "auto/pose-s20-s-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "no_artifacts_or_text": "pass",
+      "whole_natural_body": "pass",
+      "selfie_stays_selfie": "pass",
+      "follows_request": "pass"
+    },
+    "auto/pose-s68-s-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "no_artifacts_or_text": "pass",
+      "whole_natural_body": "pass",
+      "follows_request": "pass"
+    },
+    "auto/pose-s95-s-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "selfie_stays_selfie": "pass",
+      "follows_request": "pass"
+    },
+    "landmark3/pose-s104-s-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_landmark": "pass"
+    },
+    "background/pose-s38-d-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_background": "pass"
+    },
+    "auto/pose-s56-s-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass"
+    },
+    "half_body/pose-s16-d-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "no_artifacts_or_text": "pass",
+      "whole_natural_body": "pass",
+      "fits_half_body": "pass",
+      "follows_request": "pass"
+    },
+    "auto/pose-s90-d-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "selfie_stays_selfie": "pass",
+      "follows_request": "pass"
+    },
+    "auto/pose-s02-d-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass"
+    },
+    "auto/pose-s48-s-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass"
+    },
+    "half_body/pose-s43-d-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_half_body": "pass"
+    },
+    "half_body/pose-s05-d-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_half_body": "pass"
+    },
+    "background/pose-s34-d-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "no_artifacts_or_text": "pass",
+      "whole_natural_body": "pass",
+      "follows_request": "pass",
+      "fits_background": "pass"
+    },
+    "auto/pose-s91-d-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "selfie_stays_selfie": "pass",
+      "follows_request": "pass"
+    },
+    "auto/pose-s87-d-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "selfie_stays_selfie": "pass",
+      "follows_request": "pass"
+    },
+    "auto/pose-s10-s-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "selfie_stays_selfie": "pass",
+      "follows_request": "pass"
+    },
+    "landmark2/pose-s74-s-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_landmark": "pass"
+    },
+    "background/pose-s32-s-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_background": "pass"
+    },
+    "auto/pose-s89-s-1": {
+      "same_background": "pass",
+      "same_person": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "selfie_stays_selfie": "pass",
+      "follows_request": "pass"
+    },
+    "background/pose-s40-d-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "no_artifacts_or_text": "pass",
+      "whole_natural_body": "pass",
+      "follows_request": "pass",
+      "fits_background": "pass"
+    },
+    "landmark3/pose-s65-s-4": {
+      "whole_natural_body": "fail",
+      "same_person": "pass",
+      "same_background": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_landmark": "pass"
+    },
+    "auto/pose-s13-d-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "selfie_stays_selfie": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass"
+    },
+    "full_body/pose-s76-d-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_full_body": "pass"
+    },
+    "half_body/pose-s01-s-1": {
+      "same_person": "pass",
+      "whole_natural_body": "pass",
+      "same_background": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_half_body": "pass"
+    },
+    "landmark3/pose-s68-d-4": {
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "same_person": "pass",
+      "fits_landmark": "pass",
+      "follows_request": "pass"
+    },
+    "auto/pose-s04-d-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass"
+    },
+    "auto/pose-s13-d-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "selfie_stays_selfie": "pass",
+      "follows_request": "pass"
+    },
+    "landmark2/pose-s62-s-4": {
+      "same_background": "pass",
+      "same_person": "pass",
+      "whole_natural_body": "fail",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_landmark": "pass"
+    },
+    "half_body/pose-s27-s-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_half_body": "pass"
+    },
+    "auto/pose-s94-s-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "selfie_stays_selfie": "pass",
+      "follows_request": "pass"
+    },
+    "landmark3/pose-s74-d-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_landmark": "pass"
+    },
+    "landmark3/pose-s76-s-4": {
+      "same_background": "pass",
+      "same_person": "pass",
+      "whole_natural_body": "fail",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_landmark": "pass"
+    },
+    "landmark2/pose-s76-d-2": {
+      "same_background": "fail",
+      "same_person": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_landmark": "pass"
+    },
+    "full_body/pose-s102-d-2": {
+      "follows_request": "fail",
+      "no_artifacts_or_text": "pass",
+      "whole_natural_body": "pass",
+      "same_background": "pass",
+      "same_person": "pass",
+      "fits_full_body": "pass"
+    },
+    "auto/pose-s32-s-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass"
+    },
+    "half_body/pose-s16-s-3": {
+      "same_background": "pass",
+      "same_person": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_half_body": "pass"
+    },
+    "full_body/pose-s73-d-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_full_body": "pass"
+    },
+    "half_body/pose-s30-d-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_half_body": "pass"
+    },
+    "full_body/pose-s103-s-2": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_full_body": "pass"
+    },
+    "background/pose-s34-s-3": {
+      "whole_natural_body": "fail",
+      "same_background": "pass",
+      "same_person": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_background": "pass"
+    },
+    "full_body/pose-s22-s-3": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_full_body": "pass"
+    },
+    "auto/pose-s70-d-3": {
+      "same_person": "pass",
+      "whole_natural_body": "pass",
+      "same_background": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass"
+    },
+    "background/pose-s08-s-1": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_background": "pass"
+    },
+    "background/pose-s29-d-4": {
+      "same_person": "pass",
+      "same_background": "pass",
+      "whole_natural_body": "pass",
+      "no_artifacts_or_text": "pass",
+      "follows_request": "pass",
+      "fits_background": "pass"
+    }
+  }
+}

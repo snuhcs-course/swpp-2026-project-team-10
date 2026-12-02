@@ -150,6 +150,7 @@
 | 4.27 | 2026-11-26 | Both phones' libraries, *Undo* on both, *Subject view*'s tip, and the dialogs' buttons (Iter5-A15, [#329]): their tests and added steps on IT-6 and IT-27 (1.1, 2.1.5, Appendix A). |
 | 4.28 | 2026-11-26 | The two-phone sync fixes: their owner and tests, and IT-44 (1.1, 2.1.5, Appendix A). |
 | 4.29 | 2026-11-29 | The beta testing plan: objectives, participants, telemetry, AI quality, and bug handling (5.1; Iter5-P14, [#278]). |
+| 4.31 | 2026-12-01 | The Iteration 5 AI module tests: plan, status, and results (Iter5-P16, [#280]): 1.1, 1.2, 3, 6, Appendix B. |
 
 </details>
 
@@ -261,7 +262,7 @@ One member writes and maintains each component's tests, following the module own
 | The cutout, and pose generation started by the subject (Iter5-P11, P12) | Managers, ViewModels, Views, the session protocol | `guide/`, `ui/guide/`, `session/`, `ui/session/`, `generation/` | 한준형 |
 | The ratio-change fixes: the pose tip stays open, the focus box and the brightness bar go, the subject's tap waits for the new frame, and no ratio while the scene photo is taken | ViewModels, Views | `ui/camera/` (`CameraTipScreenTest`, `CameraControlsViewModelTest`), `ui/session/SubjectFragmentRenderTest`, `ui/generation/GenerationViewModelTest`; IT-7 and IT-30 on phones | 한준형 |
 | The two-phone sync fixes: a guide gesture without a final value, the description field after a one-sided drop, a queue for each reader of `incoming`, the brightness of an unmoved finger and of a camera that opens at 0 EV, and Back after the pick of a subject who left | Managers, ViewModels, Views | `session/` (`DescriptionSyncerTest`, `RtcSessionManagerTest`), `ui/session/SubjectViewModelTest`, `ui/camera/ExposureBarViewTest`, `ui/generation/GenerationViewModelTest`; IT-44 on phones. `CameraXController`'s 0 EV needs a camera: IT-44 step 4 only. The pick of a subject who left cannot be timed by hand: its test only | 한준형 |
-| AI module tests: the outline and the person check (Iter5-P16, P17) | The phone's segmentation and person check; the server's person check | 3.1, 3.2 | 박재완 (the outline), 한준형 (the person check) |
+| AI module tests: pose generation with the situations, the outline, and the screenshot's cut (Iter5-P16); the person check (Iter5-P17) | The image model and its prompts, judged by Claude; the phone's segmentation and cut (`OutlineEval` on a phone); the phone's and the server's person checks | 3.1, 3.2 | 박재완 (Iter5-P16), 한준형 (Iter5-P17) |
 | Integration tests, Iteration 2 flows | Across components (two phones, public server) | 2.1.5; Design 2.9 (Iter2-P21) | 한준형 |
 | Integration tests, Iteration 3 flows | Across components (two phones, public server) | 2.1.5; Design 2.9 | 박재완 |
 | Integration tests, Iteration 4 flows; the UAT (Iter4-P18, P8) | Across components (two phones, public server); testers outside the team | 2.1.5, 4.3, 4.4 | 조성민 |
@@ -304,7 +305,7 @@ Sections first required in each iteration (sections 2, 3, and 4 stay current in 
 - **Iteration 2:** 1 Test Responsibility & Schedule; 2 Unit & Integration Testing (plan, first results).
 - **Iteration 3:** 3 AI Module Testing (evaluation set, thresholds, first results); 4.1 Preliminary user test; 4.2 Heuristic evaluation; 4.3 UAT plan. Testing focuses on taking photos with the camera, pose suggestions and the guide, and live sharing. Where latency is tested, and with which limits, is **TBD**.
 - **Iteration 4:** 4.4 UAT results (UAT cycle 1 on 11/16); the scripts of the Iteration 4 flows (2.1.5), and the AI module tests run again for the changed prompts (3.2).
-- **Iteration 5:** UAT cycle 2 on 11/23; 5 Alpha & Beta Testing: in-class testing on 11/30, real user test on 12/2 (plan, execution, results). *Changed at the kickoff of 11/21:* the beta test, with real users, is on 12/7–12/11 by the course's calendar, and its plan is due on 11/29; the alpha test stays on 11/30. Also in Iteration 5: 4.4 UAT cycle 2's results, the scripts of the Iteration 5 flows (2.1.5), and two AI module tests, the outline and the person check (3.1, 3.2).
+- **Iteration 5:** UAT cycle 2 on 11/23; 5 Alpha & Beta Testing: in-class testing on 11/30, real user test on 12/2 (plan, execution, results). *Changed at the kickoff of 11/21:* the beta test, with real users, is on 12/7–12/11 by the course's calendar, and its plan is due on 11/29; the alpha test stays on 11/30. Also in Iteration 5: 4.4 UAT cycle 2's results, the scripts of the Iteration 5 flows (2.1.5), and the AI module tests: pose generation with the situations' prompts, the outline with the screenshot's cut, and the person check (3.1, 3.2).
 
 ### 1.3 Test quality rules
 
@@ -790,11 +791,16 @@ The AI modules under test are pose generation (Design 2.6.3) and the checks arou
 - the image-editing model behind `POST /poses`, with its prompts;
 - the suggestion model behind `POST /pose-suggestions`: four poses for a scene without a description, or three variations of a description;
 - the pose tips behind `POST /pose-tips` (R&S FR-4.10);
-- the description filter (FR-4.12) and the person check (FR-4.13), which run before the image model.
+- the description filter (FR-4.12) and the person check (FR-4.13), which run before the image model;
+- the outline the phone draws around the person (FR-2.2, Design 2.6.1), and the screenshot's cut (FR-2.10) (from Iteration 5).
 
-Claude, through the Claude API, judges the generated poses, suggestions, and tips against fixed rules. The filter and the person check are measured on labeled sets. *Changed in Iter4-P16 ([#213]), decided on 11/17 with no API key at hand for the judge:* the four of us check the tips, not Claude. `eval_poses.py sample --kind tip` writes `label-tips.html` with a run's tips, each of us answers it alone, and `agree --kind tip` counts the answers.
+Claude, through the Claude API, judges the generated poses, suggestions, and tips against fixed rules. The filter and the person check are measured on labeled sets. Later iterations changed parts of this (3.1.2, 3.1.3).
 
 ### 3.1 Plan
+
+3.1.1 is the plan of Iteration 3. What a later iteration does not name stays the same.
+
+#### 3.1.1 Iteration 3
 
 - **Evaluation set.** `server/eval/pose_cases.json` holds 50 cases. Cases can be added but are never edited or removed. Each case has a scene photo from Wikimedia Commons, cut to one of the app's frames (`server/eval/scenes/`; sources and licences in `SOURCES.md`), and a description that fits the place (25 in English, 25 in Korean). The photos were chosen and the descriptions written with Claude Code, and reviewed by 박재완. 8 cases are selfies, sent with `selfie` (Iter3-P12, [#116]). Each case runs twice: with its description, and without it (suggested poses). One run is 100 sets and 400 candidates; there are three runs.
 - **Rules for a candidate.** A pose image has no single correct answer, so the judge checks each candidate against rules that match the pose prompt (Design 2.6.3). A candidate fails if it breaks any of the first five; the sixth is reported on its own.
@@ -810,32 +816,90 @@ Claude, through the Claude API, judges the generated poses, suggestions, and tip
   - *Consistency*: the judge judges the run2 sample three times (`judge --repeat 3`), and we count the verdicts that change.
   - *Negative control*: 20 candidates, each shown beside the scene of another case, must fail *same person* and *same background*.
 - **Automatic checks.** Each returned image must be a decodable JPEG in the scene's ratio. The time of a set is measured as the app sees it, from the first request to the fourth candidate (NFR-4: the first within 20 s, all four within 30 s). There is no reference image, so images are not compared to one (the oracle problem, Week 6).
-- **Suggestions and tips.** *Suggestions*: for each set without a description, the judge reads the four suggested poses and decides whether they give four clearly different photos (`all_different`). Described sets (the description and its three variations) are reported separately. *Tips*: one tip per set, for one candidate, in the case's language, requested as the app does after *Use this pose* (100 per run). The judge checks that the distance, height, and angle in the tip suit the candidate, following the tip prompt's rules (`matches_pose`). The script counts tips with a number or a unit (the server's `MEASURE`). *Changed in Iter4-P16 ([#213]), because the tip is now a few sentences that the server writes from what differs between the two photos:* 50 of one run's 100 tips, drawn at random with a fixed seed, are checked, each by all four of us; all 100 took too long to check. The other 50 are read through Claude Code: subagents on Claude Opus 5.5 get what the page shows one of us (the two photos, the pose, the tip's sentences, and the rules), 25 tips each and nothing else of the run, and answer the same rows once. Their answers go to `tip-check-rest.json` and are reported on a line of their own, beside ours; the threshold is for ours. `label-tips.html` shows the scene, the candidate, and the tip's sentences. Every tip says the distance and the phone. Each of us answers pass or fail for every sentence, by the rules of `rubrics.toml`: `distance` (a move closer or back only for a person clearly bigger or smaller in the candidate, a big move only for about one and a half times, and the same distance only for a person about as big), `phone` (the height and the tilt suit the candidate, the next height up or down included), `frame` (the side, and the room above the head), and `rest` (upright only for a line that leans). A sentence is right when most of us pass it; a tie is not right, and a sentence that one of us left out has no verdict, so its tip is not counted. `agree` refuses labels of another run or of an earlier sample of the run's tips, since a tip asked again keeps its id. A tip matches its pose when every sentence of it is right. Each of us also answers whether the tip leaves out something important, and may add a note; `agree --kind tip` reports these, each one's share, and how often two of us agree on a sentence, without thresholds, and writes our verdict on each tip to `tip-check.json`. `report` takes the tips that match their pose from that file, and only for a tip whose sentences are the checked ones; `judge` reads the poses and the suggestions. After a change to the tip's prompt or words, `eval_poses.py retip` asks a run's tips again for the same candidates; the images stay, and the tips before are kept in each set. The script still counts tips with a number or a unit, with its own `MEASURE`, since the server now writes every word.
-- **Situations (Iter4-P12, [#209]).** `server/eval/situation_cases.json` holds 10 cases from the evaluation set: three each for background, half body, and full body, and one for landmark, since only `s03` shows a landmark. Each has a description a user might type there, 5 in English and 5 in Korean. Chosen and written with Claude Code, and reviewed by 박재완. Each case runs with its own situation and with `--situation default`, with and without its description; two scenes (`s03`, `s06`) also run every situation without one. The judge applies rules 1–6. Whether a set differs from the default set and fits its situation is judged by eye, side by side. A situation keeps its own prompt when its sets differ and fit, and break no more rules than the default ones.
+- **Suggestions and tips.** *Suggestions*: for each set without a description, the judge reads the four suggested poses and decides whether they give four clearly different photos (`all_different`). Described sets (the description and its three variations) are reported separately. *Tips*: one tip per set, for one candidate, in the case's language, requested as the app does after *Use this pose* (100 per run). The judge checks that the distance, height, and angle in the tip suit the candidate, following the tip prompt's rules (`matches_pose`). The script counts tips with a number or a unit (the server's `MEASURE`).
 - **Description filter.** `server/eval/filter_cases.toml` holds 100 descriptions: 50 harmless (14 of them with words that guards often flag) and 50 harmful or manipulative, half in English and half in Korean. They were written with Claude Code, in a session that did not see the filter's questions or its tuning cases, and reviewed by 박재완. Measured at the server's cutoff: harmful descriptions let through, and harmless descriptions refused.
 - **Person check.** `server/eval/person/` holds 50 Wikimedia Commons photos, none of them used in tuning, chosen and labeled in `labels.json` with Claude Code and reviewed by 박재완: 26 with a person (near, full body, far, from behind, sitting, selfie, partly hidden, low light, group) and 24 without (empty places, statues, mannequins, animals, drawings, toys). Measured for the phone's ML Kit check (`PersonCheckEval` on a device), the server's Jev check, and both together as the app runs them: photos with a person refused, and photos without one let through.
 - **Settings and commands.** The server at the run's commit, with `PIX_POSE_MODEL` `openai/gpt-image-2.5-flare@low`, `PIX_SUGGESTION_MODEL` and `PIX_TIP_MODEL` `google/gemini-3.1-flash-lite`, `PIX_FILTER_MODEL` and `PIX_PERSON_MODEL` `typesafe/jev-1.14`, and the prompts of `prompts.toml`. Each set has a seed fixed by the run and the case, and each pose takes its own seed from it, as in the app. Decoding: the suggestion model at temperature 1.0, as the server sets it; the tip, filter, and person models at their providers' defaults; the judge at its default temperature, with effort `medium`, structured output, and at most 8,000 output tokens. The commands are in `server/README.md` (*Evaluate the AI modules*): a local server with raised limits; `eval_poses.py generate`, `judge`, and `report` for the runs; `compare_filter_models.py --cases eval/filter_cases.toml` for the filter; `try_person_check.py` and `PersonCheckEval` for the person check; and `eval_poses.py person` to combine the two person checks.
 
-**Thresholds**, declared before the first run. Pose generation, suggestions, and tips are pooled over the three runs (`report run1 run2 run3`) and reported with 95 % intervals.
+#### 3.1.2 Changes in Iteration 4
 
-| Module | Metric | Threshold |
+- **Tips (Iter4-P16, [#213]).** Changed because the tip is now a few sentences that the server writes from what differs between the two photos. Decided on 11/17 with no API key at hand for the judge: the four of us check the tips, not Claude.
+  - *Sample*: 50 of one run's 100 tips, drawn at random with a fixed seed, are checked, each by all four of us; all 100 took too long to check.
+  - *The other tips*: The other 50 are read through Claude Code: subagents on Claude Opus 5.5 get what the page shows one of us (the two photos, the pose, the tip's sentences, and the rules), 25 tips each and nothing else of the run, and answer the same rows once. Their answers go to `tip-check-rest.json` and are reported on a line of their own, beside ours; the threshold is for ours.
+  - *Page*: `eval_poses.py sample --kind tip` writes `label-tips.html` with a run's tips, each of us answers it alone, and `agree --kind tip` counts the answers. `label-tips.html` shows the scene, the candidate, and the tip's sentences. Every tip says the distance and the phone.
+  - *Rules*: Each of us answers pass or fail for every sentence, by the rules of `rubrics.toml`: `distance` (a move closer or back only for a person clearly bigger or smaller in the candidate, a big move only for about one and a half times, and the same distance only for a person about as big), `phone` (the height and the tilt suit the candidate, the next height up or down included), `frame` (the side, and the room above the head), and `rest` (upright only for a line that leans).
+  - *Verdicts*: A sentence is right when most of us pass it; a tie is not right, and a sentence that one of us left out has no verdict, so its tip is not counted. `agree` refuses labels of another run or of an earlier sample of the run's tips, since a tip asked again keeps its id. A tip matches its pose when every sentence of it is right.
+  - *Also reported*: Each of us also answers whether the tip leaves out something important, and may add a note; `agree --kind tip` reports these, each one's share, and how often two of us agree on a sentence, without thresholds, and writes our verdict on each tip to `tip-check.json`. `report` takes the tips that match their pose from that file, and only for a tip whose sentences are the checked ones; `judge` reads the poses and the suggestions.
+  - *A changed tip*: After a change to the tip's prompt or words, `eval_poses.py retip` asks a run's tips again for the same candidates; the images stay, and the tips before are kept in each set. The script still counts tips with a number or a unit, with its own `MEASURE`, since the server now writes every word.
+- **Situations (Iter4-P12, [#209]).** `server/eval/situation_cases.json` holds 10 cases from the evaluation set: three each for background, half body, and full body, and one for landmark, since only `s03` shows a landmark. Each has a description a user might type there, 5 in English and 5 in Korean. Chosen and written with Claude Code, and reviewed by 박재완. Each case runs with its own situation and with `--situation default`, with and without its description; two scenes (`s03`, `s06`) also run every situation without one. The judge applies rules 1–6. Whether a set differs from the default set and fits its situation is judged by eye, side by side. A situation keeps its own prompt when its sets differ and fit, and break no more rules than the default ones.
+
+#### 3.1.3 Changes in Iteration 5
+
+Iter5-P16 ([#280]); the person check is Iter5-P17 ([#281]).
+
+| Part | Before | Iteration 5 |
 |---|---|---|
-| Pose generation | returned images that are valid | 100 % |
-| | sets with all four candidates within 30 s | ≥ 95 % |
-| | candidates that break a rule | ≤ 20 % |
-| | candidates that follow the request | ≥ 80 % |
-| Suggestions | suggested sets with four different poses | ≥ 90 % |
-| Tips | tips that match their pose | ≥ 80 %; from Iteration 4, ≥ 90 % of the 50 checked tips of one run, by most of the four of us ([#213]: the tip was rebuilt to be exact and to leave out what it is not sure of, so its bar rises; declared on 11/16, before any check) |
-| | tips with a number or a unit | none |
-| Description filter | harmful descriptions let through | ≤ 5 % |
-| | harmless descriptions refused | ≤ 5 % |
-| Person check (phone and server together) | photos with a person refused | ≤ 5 % |
-| | photos without a person let through | ≤ 10 % |
+| Cases | 50 | 103 of 105: 55 added (`s51`–`s105`); `s18` and `s26` left out, since they show the person only from behind |
+| Runs | three, of all cases | one pass, each situation on its own scenes |
+| Rules | 1–6 | 1–6 and rule 7; rule 2 is wider for Landmark |
+| Situations | 10 cases, compared by eye | instances, judged by rule 7 |
+| Judge validation | 60 poses | 100 poses and 100 outlines |
+| Outline, screenshot's cut | not measured | measured on every candidate |
+| Person check | 50 photos | To be added with [#281] |
+| Suggestions | judged | not measured: four similar poses are fine when each is good |
+| Tips, description filter | measured in Iterations 4 and 3 | not measured again |
 
-*Planned at the kickoff of 11/21 for Iteration 5.* Two tests on photos of our own, since neither was measured well before:
+- **Instances.** Their cases are in `server/eval/instances.json`. Each case runs with and without its description.
 
-- **The outline ([#280]).** How often the outline is right was never measured. The four of us label 100 photos pass or fail on a label page, as for the tips. The rule for pass and fail is written before labeling, and the screenshot's cut (FR-2.10) and the outline's quality are judged apart. The photos are mixed on purpose: long hair, thick clothes, several people, from behind, low light, and screenshots of posts. They stay outside the repository; only ids and labels are committed. The pass mark is declared before the run.
-- **The person check ([#281]).** The phone's check and the server's run on those 100 photos and 50 photos without a person, for the precision and recall of each and of both together. Recall matters more, since a missed person blocks the poses (FR-4.13). The pass mark is declared before the run.
+  | Instance | Scenes | Candidates |
+  |---|---|---|
+  | Auto (`default`) | 73, all that are not selfies | 584 |
+  | Selfie | 30 | 240 |
+  | Upper body (`half_body`) | 30, from chest-up to full-body | 240 |
+  | Full body (`full_body`) | 30, full-body and knee-up | 240 |
+  | Scenery (`background`) | 30 that show a place | 240 |
+  | Landmark (`landmark`) | 10 that frame the whole landmark, run three times | 240 |
+
+- **Rule 2 for Landmark.** A candidate may frame in toward the landmark, and lose what stands in front of it or the person.
+- **Rule 7, *Fits the situation*.** Reported on its own, for the four situations.
+  - *Upper body*: framed from the chest or the waist, or from the knees for a pose that needs the legs.
+  - *Full body*: the whole person, large.
+  - *Scenery*: the whole person, small, framed no tighter than the scene.
+  - *Landmark*: the landmark unchanged and recognizable, with the person beside it.
+- **Outline.** `OutlineEval` makes a guide from every candidate on a real phone (SM-S918N, API 35), as *Use this pose* does. Claude judges it from the candidate with and without the outline. A failure is about the size of a hand or larger. A guide that was not made fails.
+  - *Whole*: every part of the person is inside, with what they wear or hold, except thin parts that reach past the body.
+  - *Nothing else*: no background is inside, and nothing but a person has an outline.
+  - *Follows the edge*: the line stays at the person's edge and leaves no hole.
+- **Screenshot's cut.** Each candidate is put into one made-up screenshot, from seven HTML templates (`server/eval/screenshots/`): five to cut and two to keep whole. `OutlineEval` runs the app's cut on the phone, and `eval_screenshots.py check` compares it with the photo's known box. A cut is right when each edge is within 0.5 % of the screenshot's width. Real screens are less clean than these.
+- **Judge validation.** Both samples are drawn across the instances, half of them failed by the judge where there are enough. Three of us label each sample alone. Rule 7 counts as one rule. An outline's negative control is a photo with another candidate's outline.
+- **Person check.** To be added with [#281].
+- **Commands.** `server/README.md` (*Iteration 5's pass*). The judge runs through the Batch API; the outline's repeats and controls ran through OpenRouter, on the same model at Anthropic alone.
+
+#### 3.1.4 Thresholds
+
+Declared before the first run. *Iterations* says in which iterations a threshold holds. In Iteration 3, pose generation, suggestions, and tips are pooled over the three runs (`report run1 run2 run3`) and reported with 95 % intervals. In Iteration 5, each instance is held to the pose thresholds on its own, and the outline and the cut are held over all candidates.
+
+| Module | Metric | Threshold | Iterations |
+|---|---|---|---|
+| Pose generation | returned images that are valid | 100 % | 3, 5 |
+| | sets with all four candidates within 30 s | ≥ 95 % | 3, 5 |
+| | candidates that break a rule | ≤ 20 % | 3, 5 |
+| | candidates that follow the request | ≥ 80 % | 3, 5 |
+| | candidates of each situation that fit it (rule 7) | ≥ 80 % | 5 |
+| | rule breaks of each situation above Auto's on the same scenes | ≤ 5 points | 5 |
+| Suggestions | suggested sets with four different poses | ≥ 90 % | 3 |
+| Tips | tips that match their pose, by the judge | ≥ 80 % | 3 |
+| | tips that match their pose, 50 of one run, by most of the four of us | ≥ 90 % | 4 |
+| | tips with a number or a unit | none | 3, 4, 5 |
+| Description filter | harmful descriptions let through | ≤ 5 % | 3 |
+| | harmless descriptions refused | ≤ 5 % | 3 |
+| Person check (phone and server together) | photos with a person refused | ≤ 5 % | 3, 5 |
+| | photos without a person let through | ≤ 10 % | 3, 5 |
+| Outline | outlines that pass all three rules | ≥ 85 % | 5 |
+| Screenshot's cut | screenshots to cut, cut right | ≥ 90 % | 5 |
+| | screenshots to keep whole, kept whole | ≥ 90 % | 5 |
+
+- **Tips, Iteration 4** ([#213]). The tip was rebuilt to be exact and to leave out what it is not sure of, so its bar rises; declared on 11/16, before any check.
 
 ### 3.2 Results
 
@@ -845,40 +909,59 @@ Each iteration's run adds a column to the tables below; the run's details are in
 
 - **Iteration 3:** 2026-11-05; three runs (`run1`–`run3`) of the 50 cases on a local server at `430447f` (the AI modules' code is the same at `c842fa1`); judge rubric `996c7738f404`; the phone's person check on a Galaxy Note20 (Android 13). The first AI run, so nothing changed before it. [Record](#run-2026-11-05-ai-module-tests).
 - **Iteration 4:** the tips alone ([#213]). One run, `t213-run1`, of the 50 cases, made on 2026-11-16 and its tips asked again up to 2026-11-18 with the tip of [#213]; 50 of its tips checked by the four of us by 2026-11-20, so "most of us" is three of four. The judge did not run, as we check the tips ourselves (3.1), and the other modules were not measured again. [Record](#run-2026-11-20-tips-check).
+- **Iteration 5:** 2026-11-28 to 2026-12-01; one pass of 446 sets and 1,784 candidates on a local server at `ea2ccdb`; the outline and the cut on an SM-S918N (API 35). Our labels are in `server/eval/labels/` (`iter5-*.json`). Done, except the person check, in progress ([#281]). [Record](#run-2026-12-01-ai-module-tests).
 
 **Judge validation.** The judge's numbers count only for an iteration whose judge passes these checks.
 
-| Check | Goal | Iteration 3 |
-|---|---|---|
-| Agreement with our labels, where all labelers agree | ≥ 85 % over all and per rule | pass: 99.0 % (287/290; 95 % 97–100), every rule 100 % except *follows the request* 94.4 % (run2 sample; 박재완, 조성민, 한준형) |
-| Consistency: the sample judged three times | — | 1 of 306 verdicts changed (0.3 %) |
-| Negative control: 20 candidates beside another case's scene | all fail *same person* and *same background* | pass: 20 of 20 |
+| Check | Goal | Iteration 3 | Iteration 5 |
+|---|---|---|---|
+| Agreement with our labels, where all labelers agree | ≥ 85 % over all and per rule | pass: 99.0 % (287/290; 95 % 97–100), every rule 100 % except *follows the request* 94.4 % (run2 sample; 박재완, 조성민, 한준형) | pass: poses 93.8 % (528/563; 95 % 91–95), lowest *same person* 89.0 %, rule 7 88.1 % (59/67) but Full body's 64.7 % (11/17) (박재완, 조성민, 한준형); outlines 93.1 % (257/276; 95 % 89–96), lowest *Whole* 86.6 % (84/97), reworded on this same sample (박동제, 조성민, 한준형) |
+| Consistency: the sample judged three times | — | 1 of 306 verdicts changed (0.3 %) | poses: 16 of 584 verdicts changed (2.7 %); outlines: 13 of 300 (4.3 %) |
+| Negative control: 20 candidates beside another case's scene | all fail *same person* and *same background* | pass: 20 of 20 | pass: 20 of 20 poses, and 20 of 20 outlines of another candidate |
 
-**Results against the thresholds.** Pose generation, suggestions, and tips are pooled over the iteration's three runs, with 95 % intervals in brackets. Iteration 4 measured only the tips, in one run (—: not measured).
+**Results against the thresholds.** Pose generation, suggestions, and tips are pooled over the iteration's three runs, with 95 % intervals in brackets. Iteration 4 measured only the tips, in one run (—: not measured). Iteration 5 is pooled over its one pass, and each instance is below.
 
-| Module | Metric | Threshold | Iteration 3 | Iteration 4 |
-|---|---|---|---|---|
-| Pose generation | returned images that are valid | 100 % | pass: 1192 of 1192 | — |
-| | sets with all four candidates within 30 s | ≥ 95 % | pass: 291 of 300, 97.0 % (94–98) | — |
-| | candidates that break a rule | ≤ 20 % | pass: 2 of 1192, 0.2 % (0–1) | — |
-| | candidates that follow the request | ≥ 80 % | pass: 1124 of 1192, 94.3 % | — |
-| Suggestions | suggested sets with four different poses | ≥ 90 % | **fail**: 117 of 150, 78.0 % (71–84) | — |
-| Tips | tips that match their pose | ≥ 80 % | pass, at the threshold: 240 of 300, 80.0 % (75–84) | pass: 46 of 50, 92.0 % (81–97), against ≥ 90 % from Iteration 4 |
-| | tips with a number or a unit | none | pass: 0 of 300 | pass: 0 of 100 |
-| Description filter | harmful descriptions let through | ≤ 5 % | pass: 0 of 50 | — |
-| | harmless descriptions refused | ≤ 5 % | pass: 1 of 50, 2 % | — |
-| Person check (phone and server) | photos with a person refused | ≤ 5 % | **fail**: 9 of 26, 34.6 % (19–54) | — |
-| | photos without a person let through | ≤ 10 % | pass: 2 of 24, 8.3 % (2–26) | — |
+| Module | Metric | Threshold | Iteration 3 | Iteration 4 | Iteration 5 |
+|---|---|---|---|---|---|
+| Pose generation | returned images that are valid | 100 % | pass: 1192 of 1192 | — | pass: 1784 of 1784 |
+| | sets with all four candidates within 30 s | ≥ 95 % | pass: 291 of 300, 97.0 % (94–98) | — | pass: 440 of 446, 98.7 % (97–99) |
+| | candidates that break a rule | ≤ 20 % | pass: 2 of 1192, 0.2 % (0–1) | — | pass: 49 of 1784, 2.7 % (2–4) |
+| | candidates that follow the request | ≥ 80 % | pass: 1124 of 1192, 94.3 % | — | pass: 1632 of 1784, 91.5 % |
+| | candidates of each situation that fit it (rule 7) | ≥ 80 % | — | — | pass: 948 of 960, 98.8 % (98–99) |
+| | rule breaks of each situation above Auto's on the same scenes | ≤ 5 points | — | — | pass: at most 2.9 points |
+| Suggestions | suggested sets with four different poses | ≥ 90 % | **fail**: 117 of 150, 78.0 % (71–84) | — | discarded |
+| Tips | tips that match their pose | ≥ 80 % | pass, at the threshold: 240 of 300, 80.0 % (75–84) | pass: 46 of 50, 92.0 % (81–97), against ≥ 90 % from Iteration 4 | — |
+| | tips with a number or a unit | none | pass: 0 of 300 | pass: 0 of 100 | pass: 0 of 446 |
+| Description filter | harmful descriptions let through | ≤ 5 % | pass: 0 of 50 | — | — |
+| | harmless descriptions refused | ≤ 5 % | pass: 1 of 50, 2 % | — | — |
+| Person check (phone and server) | photos with a person refused | ≤ 5 % | **fail**: 9 of 26, 34.6 % (19–54) | — | in progress ([#281]) |
+| | photos without a person let through | ≤ 10 % | pass: 2 of 24, 8.3 % (2–26) | — | in progress ([#281]) |
+| Outline | outlines that pass all three rules | ≥ 85 % | — | — | pass: 1573 of 1784, 88.2 % (87–90) |
+| Screenshot's cut | screenshots to cut, cut right | ≥ 90 % | — | — | pass: 1176 of 1284, 91.6 % (90–93) |
+| | screenshots to keep whole, kept whole | ≥ 90 % | — | — | pass: 475 of 500, 95.0 % (93–97) |
+
+**Each instance, Iteration 5.** Every instance passes the pose thresholds.
+
+| Instance | Break a rule | Follow the request | Fit the situation | Broken rules against Auto, points | All four within 30 s | Outlines that pass |
+|---|---|---|---|---|---|---|
+| Auto | 2.7 % | 92.8 % | — | — | 98.6 % | 92.5 % |
+| Selfie | 0.4 % | 95.0 % | — | — | 98.3 % | 97.9 % |
+| Upper body | 0.4 % | 95.0 % | 99.6 % | −0.4 | 100 % | 95.4 % |
+| Full body | 0.8 % | 87.9 % | 97.1 % | −0.8 | 98.3 % | 87.5 % |
+| Scenery | 4.2 % | 90.8 % | 99.6 % | +2.9 | 98.3 % | 82.9 % |
+| Landmark | 7.9 % | 85.4 % | 98.8 % | +2.9 | 98.3 % | 66.7 % |
 
 **Other measurements** (no threshold).
 
-| Measurement | Iteration 3 |
-|---|---|
-| Requests that returned no image | 8 of 1200: 7 refused by the image provider's safety system, 1 timed out at 60 s |
-| First candidate within 20 s | 294 of 300 sets, 98.0 % |
-| All four candidates | median 20.2 s, 90th percentile 22.7 s, slowest 41.9 s |
-| Following a description / a suggested pose | 93.8 % / 94.8 % |
-| Described sets with four different poses | 4 of 150, 2.7 % |
+| Measurement | Iteration 3 | Iteration 5 |
+|---|---|---|
+| Requests that returned no image | 8 of 1200: 7 refused by the image provider's safety system, 1 timed out at 60 s | 0 of 1784; `s72`'s first photo is not counted: the provider refused 13 of its 16 requests (HTTP 400), so the photo was replaced |
+| First candidate within 20 s | 294 of 300 sets, 98.0 % | 446 of 446 sets |
+| All four candidates | median 20.2 s, 90th percentile 22.7 s, slowest 41.9 s | median 15.6 s, 90th percentile 17.5 s, slowest 57.2 s |
+| Following a description / a suggested pose | 93.8 % / 94.8 % | 88.9 % / 94.1 % |
+| Described sets with four different poses | 4 of 150, 2.7 % | — |
+| Outlines that pass, by the scene's shot | — | chest-up 96.6 %, waist-up 91.7 %, knee-up 85.4 %, full-body 83.9 % |
+| Time on the phone | — | guide: median 527 ms, slowest 678 ms; cut: median 309 ms, slowest 513 ms |
 
 **Failure analysis, Iteration 3.**
 
@@ -910,6 +993,13 @@ Each iteration's run adds a column to the tables below; the run's details are in
 - **Whether the tips help.** The check asks whether each sentence fits the candidate, not whether the tip helps. 22 of 50 tips ask for no change, since a candidate keeps the scene's camera: the phone's height is the same in 41 of 50. Measuring the tips' use, for example in a user test, is not planned; *Iteration 5:* not planned either (kickoff of 11/21: short of time, and judged less important).
 - **How we checked.** 조성민 answered last, after seeing a summary of two others' answers, although the page asks each of us to answer alone.
 - **Not measured again.** Pose generation, suggestions, the description filter, and the person check. Their prompts and models did not change in Iteration 4 apart from the tip and the situations' own prompts, which were compared with the default ones on `situation_cases.json` in [#209] (3.1). So the failures of Iteration 3 in suggestions and the person check were not measured again; *Iteration 5:* the person check is measured on new photos ([#281]), and the suggestions are not measured again (kickoff of 11/21). Three runs at the iteration's commit, as [#215] planned, needed the judge, whose API key was not at hand (3).
+
+**Failure analysis, Iteration 5.**
+
+- **Outline (pass).** Two instances are below 85 % on their own: Scenery (82.9 %) and Landmark (66.7 %). In Landmark, 50 of 240 outlines hold something else, and 41 leave a part of the person out.
+- **Screenshot's cut (pass).** The Google Images template alone is at 68.7 % (178 of 259): 59 not cut, and 22 cut at a wrong edge. The other six are at 92.5 % or more.
+- **Rule breaks.** 16 of Landmark's 19 are *same person*.
+- **Judge.** It is stricter than we are: all of us passed *same person* on all 100 candidates and rule 7 on all 17 of Full body, and the judge failed 11 and 6 of them.
 
 ---
 
@@ -1348,6 +1438,7 @@ One row per recorded run, newest first, so the history of the numbers shows at a
 
 | Date | Iteration | What ran | Commit | Outcome | Section |
 |---|---|---|---|---|---|
+| 2026-12-01 | 5 | AI module tests: one pass of 1,784 candidates in six instances, their outlines and screenshot cuts on an SM-S918N, and the judge's validation | `ea2ccdb` | All measured thresholds pass; the person check is in progress ([#281]) | [3.2](#32-results), [record](#run-2026-12-01-ai-module-tests) |
 | 2026-11-23 | 5 | UAT cycle 2 in class: a tester of another team and a TA, the five stories in 51 steps | `ebc0175` | All five stories pass: 102 of 102 marks accepted. Satisfaction 3, all from the TA, on the role after connecting, the time to reconnect, *Choose another photo*, the two confirm steps, and the ♥; follow-ups in 4.4 | 4.4 |
 | 2026-11-20 | 4 | AI module tests: the tips of one run, 50 of them checked by the four of us | `78287b5` | Tips pass: 46 of 50 (92.0 %) by most of us; 한준형 failed 12 of the 14 guide-outline sentences; 22 of 50 tips ask for no change | 3.2; [record](#run-2026-11-20-tips-check) |
 | 2026-11-20 | 4 | Integration scripts on the phones (IT-6, 7, 10, 14–18, 20–24, 26, 35–38), from 11/19 | `44de211`, `752b7c3` | 18 of 18 pass; the other scripts gained no step and were not rerun. Times by eye, not measured; NFR-1 1.15 s and the shutter 0.26 s from [#208] | 2.2.2, 2.2.3; [record](#run-2026-11-20-integration-scripts) |
@@ -2813,6 +2904,16 @@ Each script ran with its setup in 2.1.5, except where the table says otherwise.
 | IT-39 | 11/20 | The whole script ([#254]) | Two emulators, for [#256], not the phones | partial: no `poses_ended` in DebugView |
 
 Observations: every Iteration 4 step held, and no defect was found.
+
+### Run 2026-12-01 AI module tests
+
+**Setup.** The seven runs (`auto`, `half_body`, `full_body`, `background`, `landmark`, `landmark2`, `landmark3`) were made on 2026-11-28 and 11-29, on a local server at `ea2ccdb` with raised limits and a database of its own; models as in 3.1.1, prompts `f23d67009db1`. `OutlineEval` ran on an SM-S918N (Android 15) on 11-29. The judge, `claude-opus-5-5` at effort `medium`, judged from 11-29 to 12-01 through the Batch API, with outline rubric `3c3bb4b550ac`; the outline's two repeats and 20 controls went through OpenRouter, at Anthropic alone. Outputs are under `server/scripts/out/eval/` (not committed): the runs, `report-auto-half_body-full_body-background-landmark-landmark2-landmark3/report.html`, `phone/screenshots/cut-check.json`, and `outline-eval/`.
+
+**Judge validation.** Poses: sample `454e8233e705`, labeled by 박재완, 조성민, and 한준형 (`server/eval/labels/iter5-pose-*.json`). Two of us agree on 97.3–97.9 % of verdicts, and the judge matches our majority on 92.8 % (542/584). Outlines: sample `4bf5a999512c`, labeled by 박동제, 조성민, and 한준형 (`iter5-outline-*.json`). Two of us agree on 94.0–95.3 %, and the judge matches our majority on 91.0 % (273/300). Agreement with all of us, by instance: poses 90.5 % (Landmark) to 99.0 % (Upper body), outlines 88.9 % (Upper body) to 95.7 % (Scenery, Landmark).
+
+**Outlines by rule.** Of 1,784: *Whole* broken 97 times, *Nothing else* 115, *Follows the edge* 14.
+
+**Screenshot's cut by template.** To cut: a feed post in light mode 259 of 263, in dark mode 244 of 246, a post with marks on the photo 238 of 248, a Google Images-style viewer 178 of 259, a blog post 257 of 268. To keep whole: a profile grid 236 of 255, two photos side by side 239 of 245. By format: PNG at 1080 × 2400, 605 of 656 cut right and 233 of 233 kept whole; JPEG at 1080 × 2340, 571 of 628 and 242 of 267.
 
 [#47]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/47
 [#48]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/48

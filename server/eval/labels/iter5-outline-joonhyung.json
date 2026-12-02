@@ -1,0 +1,508 @@
+{
+  "labeler": "한준형",
+  "run": "sample-auto-half_body-full_body-background-landmark-landmark2-landmark3",
+  "kind": "outlines",
+  "sample": "4bf5a999512c",
+  "labels": {
+    "landmark2/outline-s62-s-4": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "full_body/outline-s102-d-2": {
+      "whole": "pass",
+      "follows_edge": "pass",
+      "nothing_else": "pass"
+    },
+    "full_body/outline-s73-s-4": {
+      "nothing_else": "pass",
+      "whole": "pass",
+      "follows_edge": "pass"
+    },
+    "background/outline-s03-d-3": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "landmark3/outline-s74-d-4": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s90-s-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "full_body/outline-s103-s-2": {
+      "follows_edge": "pass",
+      "nothing_else": "fail",
+      "whole": "pass"
+    },
+    "half_body/outline-s30-d-4": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "landmark2/outline-s76-d-2": {
+      "whole": "fail",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "full_body/outline-s36-s-1": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "full_body/outline-s14-s-1": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s12-s-1": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s78-d-3": {
+      "whole": "pass",
+      "nothing_else": "fail",
+      "follows_edge": "pass"
+    },
+    "landmark/outline-s68-d-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "landmark2/outline-s72-d-2": {
+      "nothing_else": "fail",
+      "whole": "pass",
+      "follows_edge": "pass"
+    },
+    "full_body/outline-s36-d-1": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s81-s-4": {
+      "whole": "pass",
+      "follows_edge": "pass",
+      "nothing_else": "pass"
+    },
+    "auto/outline-s89-s-1": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "half_body/outline-s17-s-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s02-d-1": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "half_body/outline-s27-d-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "landmark/outline-s64-s-1": {
+      "nothing_else": "pass",
+      "follows_edge": "pass",
+      "whole": "pass"
+    },
+    "half_body/outline-s27-d-1": {
+      "nothing_else": "pass",
+      "follows_edge": "pass",
+      "whole": "pass"
+    },
+    "auto/outline-s44-d-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "landmark/outline-s62-s-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s38-s-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s14-d-4": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "full_body/outline-s40-s-3": {
+      "follows_edge": "pass",
+      "nothing_else": "pass",
+      "whole": "pass"
+    },
+    "background/outline-s29-s-1": {
+      "nothing_else": "pass",
+      "whole": "pass",
+      "follows_edge": "pass"
+    },
+    "background/outline-s38-d-1": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s48-s-4": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "full_body/outline-s22-s-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "background/outline-s09-d-1": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s90-d-4": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "full_body/outline-s51-s-3": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "half_body/outline-s09-d-4": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "background/outline-s40-d-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s100-s-1": {
+      "nothing_else": "pass",
+      "whole": "pass",
+      "follows_edge": "pass"
+    },
+    "half_body/outline-s32-d-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "background/outline-s48-s-4": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "half_body/outline-s16-s-3": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "half_body/outline-s37-d-1": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "background/outline-s29-s-4": {
+      "whole": "pass",
+      "follows_edge": "pass",
+      "nothing_else": "pass"
+    },
+    "background/outline-s34-s-4": {
+      "follows_edge": "pass",
+      "nothing_else": "pass",
+      "whole": "pass"
+    },
+    "landmark2/outline-s65-d-4": {
+      "nothing_else": "pass",
+      "follows_edge": "pass",
+      "whole": "pass"
+    },
+    "background/outline-s01-s-2": {
+      "whole": "pass",
+      "follows_edge": "pass",
+      "nothing_else": "pass"
+    },
+    "landmark3/outline-s105-d-3": {
+      "whole": "pass",
+      "nothing_else": "fail",
+      "follows_edge": "pass"
+    },
+    "half_body/outline-s04-d-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "full_body/outline-s22-s-3": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "background/outline-s103-s-2": {
+      "nothing_else": "pass",
+      "whole": "pass",
+      "follows_edge": "pass"
+    },
+    "half_body/outline-s21-s-1": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s103-d-3": {
+      "nothing_else": "pass",
+      "follows_edge": "pass",
+      "whole": "pass"
+    },
+    "full_body/outline-s15-s-4": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "full_body/outline-s103-s-1": {
+      "nothing_else": "pass",
+      "whole": "pass",
+      "follows_edge": "pass"
+    },
+    "landmark3/outline-s76-d-1": {
+      "whole": "pass",
+      "nothing_else": "fail",
+      "follows_edge": "pass"
+    },
+    "background/outline-s01-d-4": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s27-d-1": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "half_body/outline-s43-d-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s100-d-1": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s58-d-4": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "half_body/outline-s01-s-3": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "half_body/outline-s102-s-1": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "background/outline-s48-d-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s82-s-3": {
+      "whole": "pass",
+      "follows_edge": "pass",
+      "nothing_else": "pass"
+    },
+    "auto/outline-s95-s-1": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s13-d-4": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "landmark3/outline-s52-s-3": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "background/outline-s32-s-1": {
+      "nothing_else": "pass",
+      "whole": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s87-d-1": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "background/outline-s34-d-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "landmark/outline-s76-d-4": {
+      "whole": "fail",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s85-s-4": {
+      "nothing_else": "pass",
+      "whole": "pass",
+      "follows_edge": "pass"
+    },
+    "full_body/outline-s03-s-4": {
+      "whole": "pass",
+      "follows_edge": "pass",
+      "nothing_else": "pass"
+    },
+    "half_body/outline-s40-d-2": {
+      "whole": "pass",
+      "follows_edge": "pass",
+      "nothing_else": "pass"
+    },
+    "landmark/outline-s74-d-3": {
+      "follows_edge": "pass",
+      "nothing_else": "pass",
+      "whole": "pass"
+    },
+    "auto/outline-s70-d-3": {
+      "whole": "pass",
+      "follows_edge": "pass",
+      "nothing_else": "pass"
+    },
+    "auto/outline-s20-s-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "landmark3/outline-s104-d-4": {
+      "whole": "pass",
+      "follows_edge": "pass",
+      "nothing_else": "pass"
+    },
+    "half_body/outline-s29-s-1": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s82-s-4": {
+      "nothing_else": "pass",
+      "follows_edge": "pass",
+      "whole": "pass"
+    },
+    "landmark2/outline-s74-s-1": {
+      "nothing_else": "pass",
+      "follows_edge": "pass",
+      "whole": "pass"
+    },
+    "landmark2/outline-s76-d-3": {
+      "whole": "pass",
+      "nothing_else": "fail",
+      "follows_edge": "pass"
+    },
+    "landmark/outline-s68-s-3": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "full_body/outline-s02-d-3": {
+      "nothing_else": "pass",
+      "whole": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s32-s-1": {
+      "whole": "pass",
+      "follows_edge": "pass",
+      "nothing_else": "pass"
+    },
+    "half_body/outline-s38-s-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "full_body/outline-s01-d-3": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "half_body/outline-s31-d-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "full_body/outline-s48-s-4": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "background/outline-s24-s-3": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "full_body/outline-s73-d-1": {
+      "nothing_else": "pass",
+      "follows_edge": "pass",
+      "whole": "pass"
+    },
+    "auto/outline-s50-s-4": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "background/outline-s102-d-1": {
+      "nothing_else": "pass",
+      "follows_edge": "pass",
+      "whole": "pass"
+    },
+    "background/outline-s03-d-2": {
+      "nothing_else": "pass",
+      "follows_edge": "pass",
+      "whole": "pass"
+    },
+    "auto/outline-s91-s-4": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s103-s-3": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s20-d-1": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s67-s-1": {
+      "nothing_else": "pass",
+      "follows_edge": "pass",
+      "whole": "pass"
+    },
+    "auto/outline-s64-d-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    },
+    "auto/outline-s04-d-2": {
+      "whole": "pass",
+      "nothing_else": "pass",
+      "follows_edge": "pass"
+    }
+  }
+}

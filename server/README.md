@@ -566,7 +566,7 @@ uv run --env-file .env scripts/try_pose_tips.py tips --prompt-file my_prompt.txt
 
 ### Evaluate the AI modules
 
-[`eval_poses.py`](scripts/eval_poses.py) runs the AI module tests on the frozen set in [`eval/`](eval/). [Testing 3.1][t31] gives the method, the rules, and the thresholds. `judge` reads `ANTHROPIC_API_KEY` and sends the photos to Anthropic.
+[`eval_poses.py`](scripts/eval_poses.py) runs the AI module tests on the frozen set in [`eval/`](eval/). [Testing 3.1][t31] gives the method, the rules, and the thresholds. `judge` reads `ANTHROPIC_API_KEY` and sends the photos to Anthropic; with `--route openrouter` it reads `OPENROUTER_API_KEY` and sends the same requests through OpenRouter to Anthropic alone.
 
 A run needs a server with high enough limits for 100 sets, 400 candidates, and 100 tips. Start one locally, with the key in `server/.env` and a database of its own. Then run the steps in this order:
 
@@ -581,7 +581,7 @@ uv run --env-file .env scripts/eval_poses.py judge run1                        #
 uv run scripts/eval_poses.py report run1 run2 run3                             # each run, then all together
 ```
 
-`judge` sends only what has no verdict with the current rubric, so a changed rubric judges a whole run again. It judges the poses and the suggestions; the tips are checked by us, below. `report` writes `summary.txt`, `summary.json`, and `report.html`.
+`judge` sends only what has no verdict with the current rubric of its kind, so a change to a kind's texts in `rubrics.toml` judges that kind again. It judges the poses, and with `--kinds` the suggestions, the tips, or the outlines; the tips are checked by us, below. `report` writes `summary.txt`, `summary.json`, and `report.html`.
 
 After a change to the tip's prompt or words, ask a run's tips again for the same candidates, without paying for new images. We check the tips ourselves, not the judge (Testing 3.1): `sample --kind tip` writes `label-tips.html`, each of us answers every sentence in a browser and downloads the labels, and `agree --kind tip` counts the tips that match their pose into `tip-check.txt` and `tip-check.json`, where `report` reads the tips' metric. A reading of the run's other tips through Claude Code (Testing 3.1) goes to `tip-check-rest.json` in the same shape, and `report` gives it on a line of its own. The labels must be downloaded from the page of the current sample: `agree` refuses those of another run or of the tips before a `retip`, and the page keeps a labeler's answers apart for each sample.
 
@@ -615,6 +615,43 @@ uv run scripts/eval_poses.py agree run2 --labels eval/labels/run2-*.json      # 
 ```
 
 To try a changed rubric, `judge --sample` judges only those 60 candidates. `sample --by-rubric HASH` splits a new sample by an earlier rubric's verdicts, to check the changed rubric on the cases that the old rubric failed.
+
+#### Iteration 5's pass
+
+Iteration 5 measures six test instances in one pass of seven runs, whose cases are in [`eval/instances.json`](eval/instances.json) (Testing 3.1). Landmark has 10 scenes, so `landmark2` and `landmark3` run its cases again, with other seeds. `auto` runs every case its own situation, so it holds Auto and Selfie; each other run sends its cases with its situation. Each candidate is also judged on rule 7, and the outline the phone draws on it, and its made-up screenshot is cut on the phone. With the same local server:
+
+```sh
+for run in auto half_body full_body background landmark; do uv run scripts/eval_poses.py generate --instance $run; done
+for run in landmark2 landmark3; do uv run scripts/eval_poses.py generate --instance landmark --run $run; done
+for run in auto half_body full_body background landmark landmark2 landmark3; do uv run --env-file .env scripts/eval_poses.py judge $run --no-wait; done
+for run in auto half_body full_body background landmark landmark2 landmark3; do uv run --env-file .env scripts/eval_poses.py judge $run; done   # collects
+uv run --env-file .env scripts/eval_poses.py judge landmark --route openrouter   # past the Anthropic credit, one request at a time
+```
+
+The outline and the screenshot's cut run on a real phone with `OutlineEval` (`android/app/src/androidTest/`), whose header has the adb commands. `phone` copies every candidate under its phone name to `scripts/out/eval/phone/candidates/`, and `eval_screenshots.py render` puts each into a made-up screenshot in `phone/screenshots/`, from the templates in [`eval/screenshots/`](eval/screenshots/). The pull brings back `scripts/out/eval/outline-eval/`. `judge --kinds outline` then judges each outline from the candidate and the candidate with the phone's layer over it, and `eval_screenshots.py check` compares each cut with the photo's known box.
+
+```sh
+uv run scripts/eval_poses.py phone auto half_body full_body background landmark landmark2 landmark3
+uv run scripts/eval_screenshots.py render scripts/out/eval/{auto,half_body,full_body,background,landmark,landmark2,landmark3} --out scripts/out/eval/phone/screenshots
+# OutlineEval on the phone: push phone/, run its two tests, pull outline-eval/
+for run in auto half_body full_body background landmark landmark2 landmark3; do uv run --env-file .env scripts/eval_poses.py judge $run --kinds outline; done
+uv run scripts/eval_screenshots.py check scripts/out/eval/phone/screenshots/screenshots.json scripts/out/eval/outline-eval/cuts.jsonl
+uv run scripts/eval_poses.py report auto half_body full_body background landmark landmark2 landmark3 --instances
+```
+
+`report --instances` gives each instance, all together, each situation against Auto on the same scenes, and the outlines by the scene's shot. To check the judge, `sample` with the seven runs draws an equal share of each instance into `scripts/out/eval/sample-<runs>/`, half of them ones the judge failed, and writes each run's share to its own folder for `judge --repeat 3`. `agree` with the same runs counts the labels, also by instance. `controls` makes the 20 negative controls in a folder of their own and judges them. Keep the labels in `eval/labels/` as `iter5-pose-<name>.json` and `iter5-outline-<name>.json`.
+
+```sh
+uv run scripts/eval_poses.py sample auto half_body full_body background landmark landmark2 landmark3 --size 100                  # label.html
+uv run scripts/eval_poses.py sample auto half_body full_body background landmark landmark2 landmark3 --size 100 --kind outline   # label-outlines.html
+for run in auto half_body full_body background landmark landmark2 landmark3; do uv run --env-file .env scripts/eval_poses.py judge $run --kinds pose outline --repeat 3; done
+uv run scripts/eval_poses.py agree auto half_body full_body background landmark landmark2 landmark3 --labels eval/labels/iter5-pose-*.json
+uv run scripts/eval_poses.py agree auto half_body full_body background landmark landmark2 landmark3 --kind outline --labels eval/labels/iter5-outline-*.json
+uv run --env-file .env scripts/eval_poses.py controls auto half_body full_body background landmark landmark2 landmark3 --kind pose
+uv run --env-file .env scripts/eval_poses.py controls auto half_body full_body background landmark landmark2 landmark3 --kind outline
+```
+
+The pass's 1,784 images cost about $21 through OpenRouter. With the Batch API, judging the poses costs about $25 and the outlines about as much. Direct calls and the OpenRouter route cost twice that.
 
 The filter and the person check have their own held-out sets: `eval/filter_cases.toml`, and the photos of `eval/person/with/` and `eval/person/without/` with their labels in `eval/person/labels.json`. The phone's person check runs on a device with the app's `PersonCheckEval` (`android/app/src/androidTest/`):
 

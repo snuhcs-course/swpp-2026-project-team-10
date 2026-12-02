@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile grid</title>
+<!-- A profile page: the handle, the avatar with counts, a name and bio, buttons, highlights, the tabs, and a grid of
+     square thumbnails in three columns, some of them the candidate. Nothing is to be cut here. -->
+<link rel="stylesheet" href="common.css">
+<style>
+  body { background: #fff; color: #0c1014; }
+  .top { flex: none; height: 50px; display: flex; align-items: center; gap: 6px; padding: 0 14px; }
+  .top b { font-size: 20px; font-weight: 700; }
+  .top .end { margin-left: auto; display: flex; gap: 22px; }
+  .header { display: flex; align-items: center; padding: 8px 16px 10px; }
+  .stats { flex: 1; display: flex; justify-content: space-around; text-align: center; }
+  .stats b { display: block; font-size: 16px; line-height: 20px; font-weight: 700; }
+  .stats span { font-size: 13px; }
+  .name { padding: 0 16px; font-weight: 600; }
+  .bio { padding: 0 16px; }
+  .buttons { display: flex; gap: 6px; padding: 12px 16px; }
+  .buttons span { flex: 1; height: 32px; border-radius: 8px; background: #efefef; font-size: 14px; font-weight: 600; line-height: 32px; text-align: center; }
+  .buttons span.small { flex: none; width: 34px; display: flex; align-items: center; justify-content: center; }
+  .highlights { display: flex; gap: 16px; padding: 4px 16px 14px; }
+  .highlights div { width: 64px; text-align: center; font-size: 12px; line-height: 16px; }
+  .highlights i { display: block; width: 64px; height: 64px; border-radius: 50%; border: 1px solid #dbdbdb; padding: 3px; margin-bottom: 4px; background-clip: content-box; }
+  .highlights i.new { display: flex; align-items: center; justify-content: center; background: none; }
+  .tabs { height: 44px; display: flex; border-bottom: 1px solid #dbdbdb; }
+  .tabs span { flex: 1; display: flex; align-items: center; justify-content: center; color: #8e8e8e; }
+  .tabs span.on { color: #0c1014; box-shadow: inset 0 -1px 0 #0c1014; }
+  /* Columns of whole pixels, 119 + 118 + 119 with 2 px between, so each cell's box is where it is painted. */
+  .grid { display: grid; grid-template-columns: 119px 118px 119px; grid-auto-rows: 119px; gap: 2px; }
+  .grid img, .grid .block { width: 100%; height: 100%; object-fit: cover; }
+  .bottom { flex: none; height: 50px; display: flex; align-items: center; justify-content: space-around; border-top: 1px solid #dbdbdb; background: #fff; }
+  .bottom .avatar { border: 1.5px solid #0c1014; }
+</style>
+<script src="common.js"></script>
+</head>
+<body>
+<script>
+(async () => {
+  const TEXT = {
+    en: {
+      stats: ["posts", "followers", "following"],
+      bios: ["Photos from the weekend", "Walks, coffee, and the sky", "Somewhere new every month"],
+      edit: "Edit profile",
+      share: "Share profile",
+      highlights: ["Trip", "Daily", "Food", "Friends"],
+      added: "New",
+    },
+    ko: {
+      stats: ["게시물", "팔로워", "팔로잉"],
+      bios: ["주말에 찍은 사진들", "산책, 커피, 하늘", "매달 새로운 곳으로"],
+      edit: "프로필 편집",
+      share: "프로필 공유",
+      highlights: ["여행", "일상", "음식", "친구"],
+      added: "신규",
+    },
+  };
+  const ui = Pix.choose("ui", ["en", "ko"]);
+  const T = TEXT[ui];
+  const who = Pix.handle();
+  const fg = "#0c1014";
+
+  const top = Pix.el(
+    "div",
+    "top",
+    `${Pix.chance(0.3) ? Pix.icon("lock", 16) : ""}<b>${who}</b>${Pix.icon("chevronDown", 18)}` +
+      `<span class="end">${Pix.icon("plusSquare", 26)}${Pix.icon("menu", 26)}</span>`,
+  );
+  const main = Pix.el("div", "main");
+  const scroll = Pix.el("div", "scroll");
+  main.append(scroll);
+  const header = Pix.el("div", "header");
+  header.append(Pix.avatar(86, who));
+  const counts = [Pix.int(9, 300), Pix.int(40, 9000), Pix.int(40, 900)];
+  header.append(
+    Pix.el("div", "stats", counts.map((n, i) => `<div><b>${Pix.number(n)}</b><span>${T.stats[i]}</span></div>`).join("")),
+  );
+  const number = who.replace("test", "");
+  scroll.append(
+    header,
+    Pix.el("div", "name", `Test Account ${number}`),
+    Pix.el("div", "bio", Pix.pick(T.bios)),
+    Pix.el("div", "buttons", `<span>${T.edit}</span><span>${T.share}</span><span class="small">${Pix.icon("plus", 16)}</span>`),
+  );
+  const highlights = Pix.el("div", "highlights");
+  for (const label of T.highlights.slice(0, Pix.int(2, 4))) {
+    highlights.insertAdjacentHTML("beforeend", `<div><i style="background-color:${Pix.pick(["#cfd8dc", "#d7ccc8", "#c5cae9", "#dcedc8", "#ffe0b2"])}"></i>${label}</div>`);
+  }
+  highlights.insertAdjacentHTML("beforeend", `<div><i class="new">${Pix.icon("plus", 26, { width: 1.4 })}</i>${T.added}</div>`);
+  scroll.append(highlights);
+  scroll.append(
+    Pix.el("div", "tabs", `<span class="on">${Pix.icon("grid", 24)}</span><span>${Pix.icon("video", 24)}</span><span>${Pix.icon("tagged", 24)}</span>`),
+  );
+  const grid = Pix.el("div", "grid");
+  scroll.append(grid);
+
+  const bottom = Pix.el(
+    "nav",
+    "bottom",
+    Pix.icon("home", 25) + Pix.icon("search", 25) + Pix.icon("plusSquare", 25) + Pix.icon("video", 25),
+  );
+  bottom.append(Pix.avatar(26, who));
+  document.body.append(Pix.statusBar({ fg, bg: "#fff" }), top, main, bottom, Pix.navBar({ fg, bg: "#fff" }));
+
+  await Pix.done(() => {
+    // The page at its top, or scrolled down to show more of the grid.
+    const tabsTop = grid.offsetTop - 44;
+    const offset = Pix.choose("scrolled", [false, true]) ? Pix.int(Math.round(tabsTop / 3), tabsTop) : 0;
+    scroll.style.top = `${-offset}px`;
+    Pix.options.offset = offset;
+    // Enough cells to fill the screen, and the candidate in one to three cells that show whole.
+    const cell = 119;
+    const rows = Math.ceil((main.clientHeight - (grid.offsetTop - offset)) / (cell + 2)) + 1;
+    const whole = Math.max(1, Math.floor((main.clientHeight - (grid.offsetTop - offset) + 2) / (cell + 2)));
+    const shown = Pix.shuffle([...Array(3 * Math.min(whole, rows)).keys()]).slice(0, Pix.int(1, 3));
+    const others = [...Pix.others];
+    for (let i = 0; i < 3 * rows; i++) {
+      const candidate = shown.includes(i);
+      grid.append(Pix.picture(candidate ? Pix.photo : others.shift() || Pix.pick(["#b0bec5", "#bcaaa4", "#9fa8da"]), candidate ? "candidate" : ""));
+    }
+    Pix.options.cells = shown.sort((a, b) => a - b);
+  });
+})();
+</script>
+</body>
+</html>

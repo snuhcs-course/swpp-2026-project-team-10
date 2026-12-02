@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog post</title>
+<!-- A blog post in a blog app: the title and author, paragraphs, an inline photo at its own aspect (full width, or
+     narrower and centred when it would not fit), and more paragraphs, scrolled so the photo is on the screen. -->
+<link rel="stylesheet" href="common.css">
+<style>
+  body { background: #fff; color: #222; }
+  .top { flex: none; height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 10px; border-bottom: 1px solid #f0f0f0; }
+  .top b { font-size: 16px; }
+  .top .end { margin-left: auto; display: flex; gap: 18px; }
+  .category { padding: 20px 16px 0; font-size: 13px; color: #7a7a7a; }
+  h1 { padding: 6px 16px 0; font-size: 22px; line-height: 30px; font-weight: 700; }
+  .author { padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+  .author div { display: flex; flex-direction: column; }
+  .author b { font-size: 14px; font-weight: 600; }
+  .author span { font-size: 12px; line-height: 16px; color: #8a8a8a; }
+  .author .follow { margin-left: auto; height: 28px; padding: 0 12px; border: 1px solid #d5d5d5; border-radius: 14px; font-size: 12px; line-height: 26px; color: #444; }
+  hr { margin: 0 16px; border: 0; border-top: 1px solid #eee; }
+  p { padding: 0 16px; margin-top: 18px; font-size: 16px; line-height: 28px; }
+  figure { margin-top: 22px; }
+  figure img { margin: 0 auto; object-fit: cover; }
+  figcaption { margin-top: 8px; padding: 0 16px; text-align: center; font-size: 13px; color: #8a8a8a; }
+  .bar { flex: none; height: 48px; display: flex; align-items: center; gap: 6px; padding: 0 16px; border-top: 1px solid #eee; background: #fff; font-size: 13px; color: #555; }
+  .bar span { margin-right: 14px; }
+  .bar .end { margin-left: auto; margin-right: 0; }
+</style>
+<script src="common.js"></script>
+</head>
+<body>
+<script>
+(async () => {
+  const TEXT = {
+    en: {
+      blog: (who) => `${who}'s blog`,
+      categories: ["Travel", "Daily", "Weekend", "Photos"],
+      titles: ["A slow weekend outside the city", "Notes from a short trip", "What I did this Saturday", "A day of walking and photos"],
+      follow: "Follow",
+      date: () => `Nov ${Pix.int(1, 27)}, 2026`,
+      paragraphs: [
+        "We left early in the morning to beat the crowds. The air was cool, and the streets were still quiet when we arrived.",
+        "After a short walk we found a good spot with soft light. We took turns taking photos and tried a few different poses.",
+        "Lunch was simple, but it was nice to sit outside for a while. The afternoon went by quickly.",
+        "I wanted to keep a few notes about the day, mostly so I remember which places were worth the walk.",
+        "On the way back the sky turned orange, so we stopped once more before heading home.",
+        "Next time I would bring a lighter bag and stay a little longer near the water.",
+        "If you go on a weekday, the paths are almost empty and you can take your time.",
+      ],
+      captions: ["Taken in the late afternoon", "The light was just right", "One of my favourites from the day"],
+    },
+    ko: {
+      blog: (who) => `${who}님의 블로그`,
+      categories: ["여행", "일상", "주말", "사진"],
+      titles: ["도심을 벗어난 느긋한 주말", "짧은 여행 기록", "이번 토요일에 한 일", "걷고 사진 찍은 하루"],
+      follow: "이웃추가",
+      date: () => `2026. 11. ${Pix.int(1, 27)}.`,
+      paragraphs: [
+        "사람이 많아지기 전에 아침 일찍 출발했어요. 도착했을 때는 공기가 선선하고 거리도 아직 조용했어요.",
+        "조금 걷다가 빛이 부드러운 곳을 찾았어요. 번갈아 가며 사진을 찍고 포즈도 몇 가지 바꿔 봤어요.",
+        "점심은 간단하게 먹었지만 밖에 앉아 있으니 좋았어요. 오후가 금방 지나갔어요.",
+        "어느 곳이 걸어갈 만했는지 기억하려고 하루를 짧게 정리해 둡니다.",
+        "돌아오는 길에 하늘이 주황색으로 물들어서 한 번 더 멈춰 사진을 찍었어요.",
+        "다음에는 가방을 가볍게 하고 물가 근처에 조금 더 오래 있고 싶어요.",
+        "평일에 가면 길이 거의 비어 있어서 천천히 둘러볼 수 있어요.",
+      ],
+      captions: ["늦은 오후에 찍은 사진", "빛이 딱 좋았던 순간", "이날 가장 마음에 든 사진"],
+    },
+  };
+  const ui = Pix.choose("ui", ["en", "ko"]);
+  const lang = Pix.choose("text", ["en", "ko"]);
+  const T = TEXT[ui];
+  const W = TEXT[lang];
+  const who = Pix.handle();
+  const size = await Pix.size(Pix.photo);
+
+  const top = Pix.el(
+    "div",
+    "top",
+    `${Pix.icon("chevronLeft")}<b>${T.blog(who)}</b><span class="end">${Pix.icon("search", 22)}${Pix.icon("moreVertical", 22, { fill: true })}</span>`,
+  );
+  const main = Pix.el("div", "main");
+  const scroll = Pix.el("div", "scroll");
+  main.append(scroll);
+  scroll.append(Pix.el("div", "category", Pix.pick(W.categories)), Pix.el("h1", "", Pix.pick(W.titles)));
+  const author = Pix.el("div", "author");
+  author.append(Pix.avatar(36, who), Pix.el("div", "", `<b>${who}</b><span>${T.date()}</span>`), Pix.el("span", "follow", T.follow));
+  scroll.append(author, Pix.el("hr"));
+  const paragraphs = Pix.shuffle(W.paragraphs);
+  const before = Pix.int(2, 3);
+  for (const text of paragraphs.slice(0, before)) scroll.append(Pix.el("p", "", text));
+  const figure = Pix.el("figure");
+  const photo = Pix.picture(Pix.photo, "candidate");
+  photo.id = "photo";
+  figure.append(photo);
+  if (Pix.chance(0.4)) figure.append(Pix.el("figcaption", "", Pix.pick(W.captions)));
+  scroll.append(figure);
+  for (const text of paragraphs.slice(before, before + 3)) scroll.append(Pix.el("p", "", text));
+
+  const bar = Pix.el(
+    "div",
+    "bar",
+    `${Pix.icon("heart", 20)}<span>${Pix.int(0, 240)}</span>${Pix.icon("comment", 20)}<span>${Pix.int(0, 40)}</span>` +
+      `<span class="end">${Pix.icon("share", 20)}</span>`,
+  );
+  const fg = "#222";
+  document.body.append(Pix.statusBar({ fg, bg: "#fff" }), top, main, bar, Pix.navBar({ fg, bg: "#fff" }));
+
+  await Pix.done(() => {
+    // Full width or with the text's margins; narrower and centred when the photo and a line of text above and
+    // below would not fit, as a blog editor's smaller sizes do.
+    const aspect = size ? size.width / size.height : 3 / 4;
+    const full = Pix.choose("width", ["full", "text"]) === "full";
+    let width = full ? innerWidth : innerWidth - 32;
+    const tallest = main.clientHeight - 2 * 48;
+    if (width / aspect > tallest) width = Math.floor(tallest * aspect);
+    width -= (innerWidth - width) % 2; // centred on a whole pixel
+    photo.style.width = `${width}px`;
+    photo.style.height = `${Math.round(width / aspect)}px`;
+    const height = Math.round(width / aspect);
+    const at = photo.getBoundingClientRect().top - scroll.getBoundingClientRect().top;
+    const below = figure.offsetHeight - height + 40;
+    const want = Pix.int(40, Math.max(40, main.clientHeight - height - below));
+    scroll.style.top = `${Math.min(0, Math.round(want - at))}px`;
+  });
+})();
+</script>
+</body>
+</html>

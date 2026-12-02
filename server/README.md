@@ -616,7 +616,7 @@ uv run scripts/eval_poses.py agree run2 --labels eval/labels/run2-*.json      # 
 
 To try a changed rubric, `judge --sample` judges only those 60 candidates. `sample --by-rubric HASH` splits a new sample by an earlier rubric's verdicts, to check the changed rubric on the cases that the old rubric failed.
 
-The filter and the person check have their own held-out sets: `eval/filter_cases.toml`, and the photos of `eval/person/with/` and `eval/person/without/` with their labels in `eval/person/labels.json`. The phone's person check runs on a device with the app's `PersonCheckEval` (`android/app/src/androidTest/`):
+The filter and the person check have their own held-out sets: `eval/filter_cases.toml`, and the 261 photos of `eval/person/with/` and `eval/person/without/` with their labels in `eval/person/labels.json`. A far person, too small in the photo to pose, counts as no person, so the `far` photos are in `without/`. The phone's person check runs on a device with the app's `PersonCheckEval` (`android/app/src/androidTest/`):
 
 1. Install the app and its test APK.
 2. Push the photos to `/data/local/tmp`.
@@ -645,6 +645,14 @@ adb shell am instrument -w -e class com.lastpenguin.pix.generation.PersonCheckEv
 adb pull /sdcard/Android/data/com.lastpenguin.pix/files/phone.json scripts/out/wake-vision/phone.json
 uv run --env-file .env scripts/try_person_check.py --with-person scripts/out/wake-vision/photos/with --without-person scripts/out/wake-vision/photos/without --label wake-vision
 uv run scripts/eval_poses.py person --labels scripts/out/wake-vision/photos/labels.json --whole core --phone scripts/out/wake-vision/phone.json --jev scripts/out/person/<timestamp>-wake-vision/results.json
+```
+
+The photos of `eval/person/` come from Wikimedia Commons, and we label them by hand. [`collect_person_photos.py`](scripts/collect_person_photos.py) searches each category's queries, takes a photo free of copyright first (CC0, then the public domain, then CC BY or CC BY-SA only when a category is short), and leaves out the photos that are in `eval/person/` already. Each photo is cut at its center to the nearest frame the app sends and made 1024 px on its long side, into `scripts/out/person-candidates/photos/`, with its source, author, and licence in `candidates.json`. A category is only where a photo was looked for, not its label. `page` writes `label.html` with the photos that are still there, mixed and without their category; each of us answers every photo (person, far person, no person, or drop) and downloads the labels, which are kept in `eval/labels/`. `build` replaces the set of `eval/person/` with the photos that every label file answers the same and does not drop: its photos, `labels.json`, and `SOURCES.md`. `--kinds` names a label file that says what each photo without a person shows, which becomes its category.
+
+```sh
+uv run scripts/collect_person_photos.py collect      # about 10 minutes
+uv run scripts/collect_person_photos.py page         # after deleting the photos that are no use
+uv run scripts/collect_person_photos.py build eval/labels/person-joonhyung-jaewan.json --kinds eval/labels/person-kinds.json
 ```
 
 A full run's images cost an estimated $5 through OpenRouter. Its judgments cost about $7.50 with the Batch API, an estimate from the 10-case pilot of 2026-11-05. In that pilot, with direct calls, the judge cost about $0.030 for a pose, $0.018 for a tip, and $0.008 for a set of suggestions. A batch costs half that.

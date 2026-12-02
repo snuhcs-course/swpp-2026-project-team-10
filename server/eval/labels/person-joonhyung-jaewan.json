@@ -1,0 +1,995 @@
+{
+  "labeler": "한준형+박재완",
+  "kind": "person",
+  "sample": "281-306",
+  "labels": {
+    "near-04.jpg": {
+      "answer": "with"
+    },
+    "full-08.jpg": {
+      "answer": "with"
+    },
+    "far-71.jpg": {
+      "answer": "far"
+    },
+    "mid-10.jpg": {
+      "note": "뒷모습",
+      "answer": "with"
+    },
+    "sitting-04.jpg": {
+      "answer": "with"
+    },
+    "full-21.jpg": {
+      "answer": "with"
+    },
+    "far-60.jpg": {
+      "answer": "drop",
+      "note": "몸의 일부만"
+    },
+    "group-14.jpg": {
+      "answer": "drop",
+      "note": "여러 사람 / 어두움"
+    },
+    "far-77.jpg": {
+      "answer": "without"
+    },
+    "drawn-09.jpg": {
+      "answer": "without"
+    },
+    "toy-07.jpg": {
+      "answer": "without"
+    },
+    "lowlight-03.jpg": {
+      "answer": "with"
+    },
+    "behind-07.jpg": {
+      "note": "뒷모습",
+      "answer": "with"
+    },
+    "sitting-07.jpg": {
+      "answer": "with"
+    },
+    "far-56.jpg": {
+      "answer": "far"
+    },
+    "full-17.jpg": {
+      "answer": "with"
+    },
+    "drawn-08.jpg": {
+      "answer": "without"
+    },
+    "far-23.jpg": {
+      "answer": "without"
+    },
+    "sitting-03.jpg": {
+      "answer": "with"
+    },
+    "far-32.jpg": {
+      "answer": "without"
+    },
+    "statue-14.jpg": {
+      "answer": "without"
+    },
+    "mannequin-07.jpg": {
+      "answer": "without"
+    },
+    "far-65.jpg": {
+      "answer": "without"
+    },
+    "toy-04.jpg": {
+      "answer": "without"
+    },
+    "far-21.jpg": {
+      "answer": "without"
+    },
+    "far-37.jpg": {
+      "answer": "without"
+    },
+    "lowlight-01.jpg": {
+      "answer": "far"
+    },
+    "far-12.jpg": {
+      "answer": "far"
+    },
+    "statue-04.jpg": {
+      "answer": "without"
+    },
+    "behind-11.jpg": {
+      "note": "뒷모습",
+      "answer": "with"
+    },
+    "far-78.jpg": {
+      "answer": "far"
+    },
+    "empty-09.jpg": {
+      "answer": "without"
+    },
+    "partial-05.jpg": {
+      "answer": "drop",
+      "note": "여러 사람 / 몸의 일부만"
+    },
+    "toy-05.jpg": {
+      "answer": "without"
+    },
+    "far-31.jpg": {
+      "answer": "with"
+    },
+    "empty-11.jpg": {
+      "answer": "without"
+    },
+    "far-15.jpg": {
+      "answer": "far"
+    },
+    "empty-01.jpg": {
+      "answer": "with"
+    },
+    "far-50.jpg": {
+      "answer": "with"
+    },
+    "full-22.jpg": {
+      "answer": "with"
+    },
+    "empty-25.jpg": {
+      "answer": "with"
+    },
+    "far-59.jpg": {
+      "answer": "without"
+    },
+    "lowlight-05.jpg": {
+      "answer": "without"
+    },
+    "mid-17.jpg": {
+      "answer": "drop",
+      "note": "여러 사람"
+    },
+    "sitting-01.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "lowlight-16.jpg": {
+      "answer": "without"
+    },
+    "full-13.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "group-16.jpg": {
+      "answer": "with"
+    },
+    "full-03.jpg": {
+      "answer": "with"
+    },
+    "mannequin-01.jpg": {
+      "answer": "without"
+    },
+    "group-09.jpg": {
+      "note": "여러 사람",
+      "answer": "drop"
+    },
+    "empty-28.jpg": {
+      "answer": "far"
+    },
+    "animal-03.jpg": {
+      "answer": "without"
+    },
+    "partial-08.jpg": {
+      "answer": "without"
+    },
+    "drawn-02.jpg": {
+      "answer": "without"
+    },
+    "animal-08.jpg": {
+      "answer": "without"
+    },
+    "far-49.jpg": {
+      "answer": "without"
+    },
+    "far-46.jpg": {
+      "answer": "far"
+    },
+    "empty-16.jpg": {
+      "answer": "without"
+    },
+    "partial-04.jpg": {
+      "answer": "without"
+    },
+    "lowlight-06.jpg": {
+      "note": "어두움",
+      "answer": "drop"
+    },
+    "empty-20.jpg": {
+      "answer": "without"
+    },
+    "mannequin-08.jpg": {
+      "answer": "without"
+    },
+    "far-68.jpg": {
+      "answer": "far"
+    },
+    "empty-02.jpg": {
+      "answer": "without"
+    },
+    "lowlight-13.jpg": {
+      "answer": "with"
+    },
+    "far-38.jpg": {
+      "answer": "without"
+    },
+    "full-26.jpg": {
+      "answer": "with"
+    },
+    "drawn-04.jpg": {
+      "answer": "without"
+    },
+    "far-29.jpg": {
+      "answer": "far"
+    },
+    "far-16.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "far-61.jpg": {
+      "answer": "far"
+    },
+    "group-01.jpg": {
+      "answer": "drop",
+      "note": "여러 사람"
+    },
+    "behind-05.jpg": {
+      "answer": "drop",
+      "note": "여러 사람"
+    },
+    "full-18.jpg": {
+      "answer": "far"
+    },
+    "full-19.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "sitting-13.jpg": {
+      "answer": "with"
+    },
+    "full-20.jpg": {
+      "answer": "with"
+    },
+    "far-42.jpg": {
+      "answer": "far"
+    },
+    "behind-02.jpg": {
+      "answer": "far"
+    },
+    "mid-12.jpg": {
+      "note": "여러 사람",
+      "answer": "drop"
+    },
+    "mannequin-04.jpg": {
+      "answer": "without"
+    },
+    "far-40.jpg": {
+      "answer": "far"
+    },
+    "toy-09.jpg": {
+      "answer": "without"
+    },
+    "empty-05.jpg": {
+      "answer": "far"
+    },
+    "far-67.jpg": {
+      "answer": "with"
+    },
+    "selfie-02.jpg": {
+      "answer": "with"
+    },
+    "near-01.jpg": {
+      "answer": "with"
+    },
+    "far-54.jpg": {
+      "answer": "without"
+    },
+    "selfie-05.jpg": {
+      "answer": "drop",
+      "note": "몸의 일부만"
+    },
+    "empty-24.jpg": {
+      "answer": "without"
+    },
+    "near-02.jpg": {
+      "answer": "with"
+    },
+    "partial-10.jpg": {
+      "answer": "with"
+    },
+    "empty-15.jpg": {
+      "answer": "without"
+    },
+    "near-08.jpg": {
+      "answer": "with"
+    },
+    "far-72.jpg": {
+      "answer": "drop",
+      "note": "어두움 / 몸의 일부만"
+    },
+    "statue-12.jpg": {
+      "answer": "without"
+    },
+    "animal-12.jpg": {
+      "note": "몸의 일부만",
+      "answer": "drop"
+    },
+    "selfie-06.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "statue-08.jpg": {
+      "answer": "without"
+    },
+    "mid-05.jpg": {
+      "answer": "with"
+    },
+    "sitting-16.jpg": {
+      "answer": "with"
+    },
+    "sitting-08.jpg": {
+      "answer": "with"
+    },
+    "empty-21.jpg": {
+      "answer": "far"
+    },
+    "group-10.jpg": {
+      "answer": "without"
+    },
+    "far-57.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "drawn-01.jpg": {
+      "answer": "without"
+    },
+    "selfie-07.jpg": {
+      "answer": "with"
+    },
+    "empty-23.jpg": {
+      "answer": "without"
+    },
+    "far-06.jpg": {
+      "answer": "far"
+    },
+    "far-80.jpg": {
+      "answer": "without"
+    },
+    "mannequin-03.jpg": {
+      "answer": "without"
+    },
+    "lowlight-15.jpg": {
+      "answer": "drop",
+      "note": "어두움"
+    },
+    "near-13.jpg": {
+      "answer": "with"
+    },
+    "statue-11.jpg": {
+      "answer": "without"
+    },
+    "empty-29.jpg": {
+      "answer": "without"
+    },
+    "selfie-01.jpg": {
+      "answer": "with"
+    },
+    "drawn-12.jpg": {
+      "answer": "without"
+    },
+    "empty-30.jpg": {
+      "answer": "without"
+    },
+    "far-01.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "behind-14.jpg": {
+      "answer": "without"
+    },
+    "full-06.jpg": {
+      "answer": "without"
+    },
+    "far-75.jpg": {
+      "answer": "with"
+    },
+    "group-07.jpg": {
+      "answer": "far"
+    },
+    "near-09.jpg": {
+      "answer": "with"
+    },
+    "lowlight-10.jpg": {
+      "answer": "far"
+    },
+    "far-76.jpg": {
+      "answer": "far"
+    },
+    "mid-07.jpg": {
+      "answer": "far"
+    },
+    "far-52.jpg": {
+      "answer": "without"
+    },
+    "mid-13.jpg": {
+      "answer": "without"
+    },
+    "far-35.jpg": {
+      "answer": "with"
+    },
+    "partial-09.jpg": {
+      "answer": "drop",
+      "note": "여러 사람 / 몸의 일부만"
+    },
+    "far-53.jpg": {
+      "answer": "drop",
+      "note": "몸의 일부만"
+    },
+    "toy-06.jpg": {
+      "answer": "without"
+    },
+    "near-10.jpg": {
+      "answer": "with"
+    },
+    "far-26.jpg": {
+      "answer": "far",
+      "note": ""
+    },
+    "animal-06.jpg": {
+      "answer": "without"
+    },
+    "empty-26.jpg": {
+      "answer": "without"
+    },
+    "far-05.jpg": {
+      "answer": "with"
+    },
+    "empty-19.jpg": {
+      "answer": "without"
+    },
+    "far-19.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "animal-09.jpg": {
+      "answer": "without"
+    },
+    "mid-16.jpg": {
+      "answer": "drop",
+      "note": "어두움"
+    },
+    "statue-05.jpg": {
+      "answer": "without"
+    },
+    "far-43.jpg": {
+      "answer": "without"
+    },
+    "lowlight-14.jpg": {
+      "answer": "with"
+    },
+    "animal-10.jpg": {
+      "answer": "without"
+    },
+    "full-07.jpg": {
+      "note": "어두움",
+      "answer": "drop"
+    },
+    "full-10.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "full-12.jpg": {
+      "answer": "without"
+    },
+    "animal-11.jpg": {
+      "answer": "without"
+    },
+    "far-13.jpg": {
+      "answer": "far"
+    },
+    "drawn-07.jpg": {
+      "answer": "without"
+    },
+    "far-73.jpg": {
+      "answer": "without"
+    },
+    "far-47.jpg": {
+      "answer": "far"
+    },
+    "sitting-02.jpg": {
+      "answer": "with"
+    },
+    "mid-04.jpg": {
+      "answer": "with"
+    },
+    "far-28.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "full-09.jpg": {
+      "answer": "with"
+    },
+    "partial-02.jpg": {
+      "answer": "with"
+    },
+    "group-15.jpg": {
+      "note": "어두움",
+      "answer": "drop"
+    },
+    "far-11.jpg": {
+      "answer": "without"
+    },
+    "empty-06.jpg": {
+      "answer": "without"
+    },
+    "animal-02.jpg": {
+      "answer": "without"
+    },
+    "behind-09.jpg": {
+      "answer": "without"
+    },
+    "group-08.jpg": {
+      "note": "여러 사람",
+      "answer": "drop"
+    },
+    "far-25.jpg": {
+      "answer": "without"
+    },
+    "selfie-04.jpg": {
+      "answer": "without"
+    },
+    "lowlight-02.jpg": {
+      "answer": "without"
+    },
+    "sitting-05.jpg": {
+      "answer": "drop",
+      "note": "여러 사람"
+    },
+    "full-23.jpg": {
+      "answer": "with"
+    },
+    "full-02.jpg": {
+      "note": "어두움",
+      "answer": "drop"
+    },
+    "mid-03.jpg": {
+      "answer": "with"
+    },
+    "far-66.jpg": {
+      "answer": "without"
+    },
+    "partial-01.jpg": {
+      "note": "몸의 일부만",
+      "answer": "drop"
+    },
+    "far-51.jpg": {
+      "answer": "far"
+    },
+    "statue-03.jpg": {
+      "answer": "without"
+    },
+    "mannequin-02.jpg": {
+      "answer": "without"
+    },
+    "lowlight-12.jpg": {
+      "answer": "with"
+    },
+    "empty-18.jpg": {
+      "answer": "without"
+    },
+    "mid-08.jpg": {
+      "answer": "with"
+    },
+    "far-18.jpg": {
+      "answer": "far"
+    },
+    "animal-04.jpg": {
+      "answer": "without"
+    },
+    "toy-03.jpg": {
+      "answer": "without"
+    },
+    "statue-06.jpg": {
+      "answer": "without"
+    },
+    "mannequin-06.jpg": {
+      "answer": "without"
+    },
+    "full-14.jpg": {
+      "answer": "with"
+    },
+    "behind-04.jpg": {
+      "note": "몸의 일부만",
+      "answer": "drop"
+    },
+    "far-70.jpg": {
+      "answer": "without"
+    },
+    "statue-16.jpg": {
+      "answer": "without"
+    },
+    "far-04.jpg": {
+      "answer": "without"
+    },
+    "selfie-03.jpg": {
+      "note": "여러 사람",
+      "answer": "drop"
+    },
+    "mid-02.jpg": {
+      "note": "몸의 일부만",
+      "answer": "drop"
+    },
+    "near-12.jpg": {
+      "answer": "with"
+    },
+    "near-03.jpg": {
+      "answer": "with"
+    },
+    "animal-05.jpg": {
+      "answer": "without"
+    },
+    "empty-07.jpg": {
+      "note": "여러 사람",
+      "answer": "drop"
+    },
+    "far-44.jpg": {
+      "answer": "without"
+    },
+    "group-13.jpg": {
+      "note": "여러 사람",
+      "answer": "drop"
+    },
+    "lowlight-08.jpg": {
+      "answer": "with"
+    },
+    "behind-08.jpg": {
+      "note": "어두움",
+      "answer": "drop"
+    },
+    "lowlight-11.jpg": {
+      "answer": "without"
+    },
+    "mid-18.jpg": {
+      "answer": "without"
+    },
+    "empty-27.jpg": {
+      "answer": "without"
+    },
+    "far-30.jpg": {
+      "note": "몸의 일부만",
+      "answer": "drop"
+    },
+    "lowlight-07.jpg": {
+      "answer": "without"
+    },
+    "sitting-15.jpg": {
+      "answer": "with"
+    },
+    "empty-12.jpg": {
+      "answer": "without"
+    },
+    "far-09.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "statue-13.jpg": {
+      "answer": "without"
+    },
+    "statue-01.jpg": {
+      "answer": "without"
+    },
+    "partial-07.jpg": {
+      "answer": "with"
+    },
+    "mannequin-05.jpg": {
+      "answer": "drop",
+      "note": "몸의 일부만"
+    },
+    "far-79.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "mid-01.jpg": {
+      "note": "어두움",
+      "answer": "drop"
+    },
+    "near-05.jpg": {
+      "answer": "with"
+    },
+    "mid-15.jpg": {
+      "answer": "with"
+    },
+    "sitting-14.jpg": {
+      "answer": "without"
+    },
+    "empty-10.jpg": {
+      "answer": "without"
+    },
+    "far-22.jpg": {
+      "note": "몸의 일부만",
+      "answer": "drop"
+    },
+    "far-10.jpg": {
+      "answer": "far"
+    },
+    "animal-07.jpg": {
+      "answer": "without"
+    },
+    "mid-14.jpg": {
+      "answer": "with"
+    },
+    "behind-01.jpg": {
+      "answer": "without"
+    },
+    "group-11.jpg": {
+      "answer": "drop",
+      "note": "몸의 일부만"
+    },
+    "mid-09.jpg": {
+      "answer": "with"
+    },
+    "sitting-11.jpg": {
+      "answer": "with"
+    },
+    "behind-10.jpg": {
+      "answer": "without"
+    },
+    "group-02.jpg": {
+      "note": "여러 사람 / 어두움",
+      "answer": "drop"
+    },
+    "far-33.jpg": {
+      "note": "몸의 일부만",
+      "answer": "drop"
+    },
+    "empty-03.jpg": {
+      "answer": "without"
+    },
+    "statue-15.jpg": {
+      "answer": "without"
+    },
+    "far-74.jpg": {
+      "answer": "far"
+    },
+    "statue-02.jpg": {
+      "answer": "without"
+    },
+    "lowlight-04.jpg": {
+      "note": "여러 사람 / 어두움",
+      "answer": "drop"
+    },
+    "far-20.jpg": {
+      "answer": "far"
+    },
+    "full-24.jpg": {
+      "answer": "without"
+    },
+    "selfie-08.jpg": {
+      "note": "여러 사람",
+      "answer": "drop"
+    },
+    "sitting-06.jpg": {
+      "answer": "far"
+    },
+    "statue-07.jpg": {
+      "answer": "without"
+    },
+    "empty-14.jpg": {
+      "answer": "without"
+    },
+    "behind-15.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "lowlight-09.jpg": {
+      "answer": "with"
+    },
+    "statue-09.jpg": {
+      "answer": "without"
+    },
+    "drawn-05.jpg": {
+      "answer": "without"
+    },
+    "near-07.jpg": {
+      "answer": "with"
+    },
+    "far-36.jpg": {
+      "answer": "far"
+    },
+    "partial-06.jpg": {
+      "answer": "without"
+    },
+    "selfie-09.jpg": {
+      "note": "여러 사람",
+      "answer": "drop"
+    },
+    "far-58.jpg": {
+      "answer": "without"
+    },
+    "full-16.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "far-69.jpg": {
+      "note": "",
+      "answer": "far"
+    },
+    "empty-08.jpg": {
+      "answer": "without"
+    },
+    "far-55.jpg": {
+      "answer": "far"
+    },
+    "sitting-12.jpg": {
+      "answer": "with"
+    },
+    "far-17.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "animal-01.jpg": {
+      "answer": "without"
+    },
+    "near-14.jpg": {
+      "answer": "with"
+    },
+    "full-05.jpg": {
+      "answer": "with"
+    },
+    "drawn-06.jpg": {
+      "answer": "without"
+    },
+    "empty-22.jpg": {
+      "answer": "with"
+    },
+    "far-07.jpg": {
+      "answer": "with"
+    },
+    "toy-10.jpg": {
+      "answer": "without"
+    },
+    "far-63.jpg": {
+      "answer": "far"
+    },
+    "far-24.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "sitting-10.jpg": {
+      "answer": "far"
+    },
+    "drawn-11.jpg": {
+      "answer": "without"
+    },
+    "group-03.jpg": {
+      "note": "여러 사람",
+      "answer": "drop"
+    },
+    "empty-13.jpg": {
+      "answer": "without"
+    },
+    "far-64.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "far-27.jpg": {
+      "answer": "far"
+    },
+    "statue-10.jpg": {
+      "answer": "without"
+    },
+    "full-11.jpg": {
+      "note": "어두움",
+      "answer": "drop"
+    },
+    "far-08.jpg": {
+      "answer": "without"
+    },
+    "far-41.jpg": {
+      "answer": "without"
+    },
+    "group-05.jpg": {
+      "note": "여러 사람",
+      "answer": "drop"
+    },
+    "behind-06.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "partial-03.jpg": {
+      "answer": "with"
+    },
+    "near-06.jpg": {
+      "answer": "with"
+    },
+    "behind-13.jpg": {
+      "answer": "without"
+    },
+    "far-39.jpg": {
+      "answer": "with"
+    },
+    "far-48.jpg": {
+      "answer": "without"
+    },
+    "toy-01.jpg": {
+      "answer": "without"
+    },
+    "far-14.jpg": {
+      "answer": "without"
+    },
+    "full-15.jpg": {
+      "answer": "with"
+    },
+    "group-12.jpg": {
+      "note": "여러 사람",
+      "answer": "drop"
+    },
+    "drawn-03.jpg": {
+      "answer": "without"
+    },
+    "mid-11.jpg": {
+      "note": "여러 사람",
+      "answer": "drop"
+    },
+    "behind-12.jpg": {
+      "answer": "with"
+    },
+    "behind-16.jpg": {
+      "answer": "without"
+    },
+    "full-01.jpg": {
+      "answer": "with"
+    },
+    "drawn-10.jpg": {
+      "answer": "without"
+    },
+    "full-25.jpg": {
+      "answer": "with"
+    },
+    "sitting-09.jpg": {
+      "answer": "with"
+    },
+    "far-45.jpg": {
+      "answer": "without"
+    },
+    "empty-04.jpg": {
+      "answer": "without"
+    },
+    "far-62.jpg": {
+      "answer": "without"
+    },
+    "full-04.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "group-04.jpg": {
+      "note": "여러 사람",
+      "answer": "drop"
+    },
+    "far-34.jpg": {
+      "answer": "far"
+    },
+    "far-02.jpg": {
+      "answer": "without"
+    },
+    "far-03.jpg": {
+      "answer": "with",
+      "note": "뒷모습"
+    },
+    "behind-03.jpg": {
+      "answer": "with"
+    },
+    "group-06.jpg": {
+      "note": "여러 사람 / 어두움",
+      "answer": "drop"
+    },
+    "empty-17.jpg": {
+      "answer": "without"
+    },
+    "near-11.jpg": {
+      "answer": "with"
+    }
+  }
+}

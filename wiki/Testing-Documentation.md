@@ -846,7 +846,7 @@ Iter5-P16 ([#280]); the person check is Iter5-P17 ([#281]).
 | Judge validation | 60 poses | 100 poses and 100 outlines |
 | Outline, screenshot's cut | not measured | measured on every candidate |
 | Person check | 50 photos | To be added with [#281] |
-| Suggestions | judged | not measured: four similar poses are fine when each is good |
+| Suggestions | judged | not measured: FR-4.4 asks only that the four suit the scene, and rules 1–7 judge each candidate |
 | Tips, description filter | measured in Iterations 4 and 3 | not measured again |
 
 - **Instances.** Their cases are in `server/eval/instances.json`. Each case runs with and without its description.
@@ -929,8 +929,8 @@ Each iteration's run adds a column to the tables below; the run's details are in
 | | candidates that follow the request | ≥ 80 % | pass: 1124 of 1192, 94.3 % | — | pass: 1632 of 1784, 91.5 % |
 | | candidates of each situation that fit it (rule 7) | ≥ 80 % | — | — | pass: 948 of 960, 98.8 % (98–99) |
 | | rule breaks of each situation above Auto's on the same scenes | ≤ 5 points | — | — | pass: at most 2.9 points |
-| Suggestions | suggested sets with four different poses | ≥ 90 % | **fail**: 117 of 150, 78.0 % (71–84) | — | discarded |
-| Tips | tips that match their pose | ≥ 80 % (Iteration 3),  ≥ 90 % (Iteration 4) | pass: 240 of 300, 80.0 % (75–84) | pass: 46 of 50, 92.0 % (81–97) | — |
+| Suggestions | suggested sets with four different poses | ≥ 90 % | **fail**: 117 of 150, 78.0 % (71–84) | — | not measured (3.1.3) |
+| Tips | tips that match their pose | ≥ 80 % (Iteration 3), ≥ 90 % (Iteration 4) | pass: 240 of 300, 80.0 % (75–84) | pass: 46 of 50, 92.0 % (81–97) | — |
 | | tips with a number or a unit | none | pass: 0 of 300 | pass: 0 of 100 | pass: 0 of 446 |
 | Description filter | harmful descriptions let through | ≤ 5 % | pass: 0 of 50 | — | — |
 | | harmless descriptions refused | ≤ 5 % | pass: 1 of 50, 2 % | — | — |

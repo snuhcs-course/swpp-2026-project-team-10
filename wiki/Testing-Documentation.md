@@ -913,11 +913,11 @@ Each iteration's run adds a column to the tables below; the run's details are in
 
 **Judge validation.** The judge's numbers count only for an iteration whose judge passes these checks.
 
-| Check | Goal | Iteration 3 | Iteration 5 |
-|---|---|---|---|
-| Agreement with our labels, where all labelers agree | ≥ 85 % over all and per rule | pass: 99.0 % (287/290; 95 % 97–100), every rule 100 % except *follows the request* 94.4 % (run2 sample; 박재완, 조성민, 한준형) | pass: poses 93.8 % (528/563; 95 % 91–95), lowest *same person* 89.0 %, rule 7 88.1 % (59/67) but Full body's 64.7 % (11/17) (박재완, 조성민, 한준형); outlines 93.1 % (257/276; 95 % 89–96), lowest *Whole* 86.6 % (84/97), reworded on this same sample (박동제, 조성민, 한준형) |
-| Consistency: the sample judged three times | — | 1 of 306 verdicts changed (0.3 %) | poses: 16 of 584 verdicts changed (2.7 %); outlines: 13 of 300 (4.3 %) |
-| Negative control: 20 candidates beside another case's scene | all fail *same person* and *same background* | pass: 20 of 20 | pass: 20 of 20 poses, and 20 of 20 outlines of another candidate |
+| Check | Goal | Iteration 3 | Iteration 5, poses | Iteration 5, outlines |
+|---|---|---|---|---|
+| Agreement with our labels, where all labelers agree | ≥ 85 % over all and per rule | pass: 99.0 % (287/290; 95 % 97–100), every rule 100 % except *follows the request* 94.4 % (run2 sample; 박재완, 조성민, 한준형) | pass: 93.8 % (528/563; 95 % 91–95); every rule ≥ 85 %, lowest rule 7 at 88.1 % (59/67), for Full body alone 64.7 % (11/17) (박재완, 조성민, 한준형) | pass: 93.1 % (257/276; 95 % 89–96); every rule ≥ 85 %, lowest *Whole* at 86.6 % (84/97) (박동제, 조성민, 한준형) |
+| Consistency: the sample judged three times | — | 1 of 306 verdicts changed (0.3 %) | 16 of 584 verdicts changed (2.7 %) | 13 of 300 verdicts changed (4.3 %) |
+| Negative control: 20 candidates beside another case's scene | all fail *same person* and *same background* | pass: 20 of 20 | pass: 20 of 20 | pass: 20 of 20, each with another candidate's outline |
 
 **Results against the thresholds.** Pose generation, suggestions, and tips are pooled over the iteration's three runs, with 95 % intervals in brackets. Iteration 4 measured only the tips, in one run (—: not measured). Iteration 5 is pooled over its one pass, and each instance is below.
 

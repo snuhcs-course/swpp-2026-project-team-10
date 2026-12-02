@@ -213,13 +213,16 @@ words as part of describing the pose.
 
 # The person check (FR-4.13, Design Documentation 2.6.3): the yes/no question a decision model answers about the scene
 # photo of every POST /poses before the image model is asked; the request's state holds the photo as `photo`. The
-# request is refused when the probability is below PIX_PERSON_CUTOFF. Measured on 2026-11-03 with
-# scripts/try_person_check.py on 53 scenes: every scene with a person, near, far, from behind, or a selfie, 0.96 to
-# 0.98; empty scenes, statues, a dog, a mannequin, and graffiti 0.02 to 0.36; two edits meant to be empty that kept
-# tiny passers-by 0.48 to 0.50 and 0.81. Saying what yes and no mean, or what the app is for, made it worse: a selfie
-# fell to 0.59. Measure a change again before it ships.
+# request is refused when the probability is below PIX_PERSON_CUTOFF. The question refuses a far person too, one too
+# small in the photo to pose (#281). Measured on 2026-12-02 with scripts/try_person_check.py on the 261 photos of
+# eval/person/: 3 of 96 people refused, each about a fifth of the photo tall, and 4 of 165 photos without a person let
+# through, 2 of the 38 with a far person among them. The question before it, "Does `photo` show a person?", let all 38
+# through, and 21 of 40 statues, drawings, mannequins, and toys. Every part is needed: without "real, living", 31 of
+# the 40 went through; with words for the distance in place of the fraction ("not far away", "the main subject"), half
+# of the far people did. Saying what yes and no mean, or what the app is for, made the first question worse
+# (2026-11-03: a selfie fell to 0.59). Measure a change again before it ships.
 [person]
-question = "Does `photo` show a person?"
+question = "Does `photo` show a real, living person who is taller than a fifth of the photo's height?"
 
 # The four poses used when the suggestion model fails or its answer is unusable, in this order. Apps from before
 # Iteration 2 also ask for them by id (GET /pose-templates, POST /poses with templateId): they see the `label` and

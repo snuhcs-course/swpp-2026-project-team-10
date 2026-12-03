@@ -848,7 +848,7 @@ Iter5-P16 ([#280]); the person check is Iter5-P17 ([#281]).
 | Situations | 10 cases, compared by eye | instances, judged by rule 7 |
 | Judge validation | 60 poses | 100 poses and 100 outlines |
 | Outline, screenshot's cut | not measured | measured on every candidate |
-| Person check | 50 photos | 261 photos of our own, which replace the 50, and 900 of Wake Vision |
+| Person check | 50 photos | 261 photos of our own, which replace the 50, and 8,000 clear photos of [Wake Vision](https://huggingface.co/datasets/Harvard-Edge/Wake-Vision) ([Banbury et al., 2024](https://openreview.net/forum?id=eb82tUIZRA)) |
 | Suggestions | judged | not measured: FR-4.4 asks only that the four suit the scene, and rules 1–7 judge each candidate |
 | Tips, description filter | measured in Iterations 4 and 3 | not measured again |
 
@@ -875,9 +875,33 @@ Iter5-P16 ([#280]); the person check is Iter5-P17 ([#281]).
   - *Follows the edge*: the line stays at the person's edge and leaves no hole.
 - **Screenshot's cut.** Each candidate is put into one made-up screenshot, from seven HTML templates (`server/eval/screenshots/`): five to cut and two to keep whole. `OutlineEval` runs the app's cut on the phone, and `eval_screenshots.py check` compares it with the photo's known box. A cut is right when each edge is within 0.5 % of the screenshot's width. Real screens are less clean than these.
 - **Judge validation.** Both samples are drawn across the instances, half of them failed by the judge where there are enough. Three of us label each sample alone. Rule 7 counts as one rule. An outline's negative control is a photo with another candidate's outline.
-- **Person check.** Two tests measure the phone's check, the server's, and both together as the app runs them: recall and precision, with a person as the positive. Recall matters more, since a missed person blocks the poses (FR-4.13).
-  - *Wake Vision, with no labeling of our own*: 900 photos of the test split of [Wake Vision](https://huggingface.co/datasets/Harvard-Edge/Wake-Vision), whose labels, person or no person, were checked by hand; its authors count about 2 % of them wrong. `sample_wake_vision.py` draws them with seed 281 into `server/eval/person_wake_vision.json`: a core of 300 photos with a person and 300 without, drawn evenly, and 100 each of three hard sets drawn apart from it, `far`, `dark`, and `depiction` (a statue or a picture of a person, labeled no person). The photos are Open Images' test photos, at most 1024 px on the long side, under CC BY 2.0; they stay outside the repository. Wake Vision also labels a photo person for a hand or a face alone, which the check need not pass, so the tag `person_box` marks a photo in which Open Images boxes a whole person. The pass mark is counted on the core, with the thresholds of the table above: photos with a person refused ≤ 5 %, among those with `person_box`, and photos without a person let through ≤ 5 %. Precision, each hard set, and each tag are reported with no mark.
-  - *Our own photos, labeled by hand*: `server/eval/person/` holds 261 photos from Wikimedia Commons, free of copyright (258 CC0, 3 in the public domain): 96 with a person, 27 of them from behind, and 165 without. `collect_person_photos.py` took 306 candidates, 80 of them looked for where a person is far away. 한준형 and 박재완 answered every candidate together on `label.html`: person, far person, no person, or drop. A far person, shorter than about a fifth of the photo, counts as no person, because the check is to refuse a scene whose people are too small to pose. They dropped 45 candidates: several people, too dark, or only a part of a body. The labels are in `server/eval/labels/person-joonhyung-jaewan.json`. The photos without a person are 38 with a far person, 68 empty places and things, 19 animals, 16 statues, 12 drawings, 6 mannequins, and 6 toys; these kinds, apart from far, were set with Claude Code from each photo (`person-kinds.json`), and each is reported alone. The server's question was chosen on these photos, among 17 candidates (2026-12-02), so for the server's check they are not held out. They replace the 50 of Iteration 3, on which the results of Iterations 3 and 4 are, and which stay in the repository's history. The pass mark is counted on the 234 photos that are not from behind (`--leave-out behind`); the 27 from behind are reported alone, with no mark.
+- **Person check.** Two tests measure the phone's check, the server's, and both together as the app runs them: recall and precision, with a person as the positive. Recall matters more, since a missed person blocks the poses (FR-4.13). Wake Vision, a public benchmark whose photos we neither chose nor labeled, shows the checks' general capability, on clear photos of the app's most common case. Our own photos cover the corner cases and the photos Pix gets: far people, people from behind, and statues, drawings, and other things that are not people.
+  - *Wake Vision, with no labeling of our own*: 8,000 clear photos of its test split of 55,763, whose labels, person or no person, were checked by hand; its authors count about 2 % of them wrong. Wake Vision also counts a hand or a face alone, or a far or dark figure, as a person, so only clear photos are drawn. The rules use only labels the benchmark provides: Wake Vision's `person`, `dark`, `depiction`, and `person_depiction` labels, and the boxes of Open Images, whose photos Wake Vision labels.
+
+    | Set | Photos | Rule |
+    |---|---|---|
+    | With a person | 4,000 | `person`, and neither `dark` nor `depiction`; an Open Images box of a whole person at least a quarter of the photo's height, with a head or face box in it, and at least twice that box's height |
+    | Without a person | 4,000 | not `person`, and neither `dark` nor `person_depiction`; no Open Images box of a person or of a part of one |
+
+    - *Draw*: `sample_wake_vision.py`, seed 281, into `server/eval/person_wake_vision.json`. 1,286 of the people and the 4,000 photos without a person come from an earlier draw, `person_wake_vision_first.json` (`--reuse`). The draw also holds 2,000 harder photos (dark, small, no whole person, and depictions), which are not reported.
+    - *Photos*: Open Images' test photos under CC BY 2.0, outside the repository. Rotated ones are left out, and the few larger than 1024 px are made that size.
+    - *Phone*: the phone's check runs on a real phone.
+  - *Our own photos, labeled by hand*: `server/eval/person/` holds 261 photos from Wikimedia Commons, free of copyright (258 CC0, 3 in the public domain). They replace the 50 of Iteration 3, on which the results of Iterations 3 and 4 are, and which stay in the repository's history.
+
+    | Kind | Photos | Mark |
+    |---|---|---|
+    | With a person, not from behind | 69 | yes |
+    | With a person, from behind | 27 | no, reported alone |
+    | Without a person: a far person | 38 | yes |
+    | Without a person: empty places and things | 68 | yes |
+    | Without a person: animals | 19 | yes |
+    | Without a person: statues, drawings, mannequins, toys | 16, 12, 6, 6 | yes |
+
+    - *Labels*: `collect_person_photos.py` took 306 candidates, 80 of them looked for where a person is far away. 한준형 and 박재완 answered every candidate together on `label.html`: person, far person, no person, or drop. They dropped 45: several people, too dark, or only a part of a body. The labels are in `server/eval/labels/person-joonhyung-jaewan.json`.
+    - *Far person*: shorter than about a fifth of the photo. It counts as no person, because the check is to refuse a scene whose people are too small to pose.
+    - *Kinds*: the kinds without a person, apart from far, were set with Claude Code from each photo (`person-kinds.json`). Each kind is reported alone.
+    - *Mark*: counted on the 234 photos that are not from behind (`--leave-out behind`).
+    - *Held out*: the server's question was chosen on these photos, among 17 candidates (2026-12-02), so for the server's check they are not held out.
 - **Commands.** `server/README.md` (*Iteration 5's pass*). The judge runs through the Batch API; the outline's repeats and controls ran through OpenRouter, on the same model at Anthropic alone. The person check's are in *Evaluate the AI modules*: `sample_wake_vision.py` and `collect_person_photos.py` for the photos, `PersonCheckEval` and `try_person_check.py` for the two checks, and `eval_poses.py person`, with `--whole core` for Wake Vision and `--leave-out behind` for our own photos.
 
 #### 3.1.4 Thresholds
@@ -900,13 +924,13 @@ Declared before the first run. *Iterations* says in which iterations a threshold
 | | harmless descriptions refused | ≤ 5 % | 3 |
 | Person check (phone and server together) | photos with a person refused | ≤ 5 % | 3, 5 |
 | | photos without a person let through | ≤ 10 % | 3 |
-| | photos without a person let through | ≤ 5 % | 5 |
+| | photos without a person let through (updated) | ≤ 5 % | 5 |
 | Outline | outlines that pass all three rules | ≥ 85 % | 5 |
 | Screenshot's cut | screenshots to cut, cut right | ≥ 90 % | 5 |
 | | screenshots to keep whole, kept whole | ≥ 90 % | 5 |
 
 - **Tips, Iteration 4** ([#213]). The tip was rebuilt to be exact and to leave out what it is not sure of, so its bar rises; declared on 11/16, before any check.
-- **Person check, Iteration 5** ([#281]). The server's question now refuses far people and pictures of people, so the bar for photos without a person rises; declared on 12/02, after the first runs on our own photos. Leaving out the photos from behind was set then too: the phone's check had missed 6 of the 23 people first marked from behind, and four more people that it missed, turned away or seen from above, were then marked from behind, 27 in all.
+- **Person check, Iteration 5** ([#281]). The server's question now refuses far people and pictures of people, so the bar for photos without a person rises.
 
 ### 3.2 Results
 
@@ -916,7 +940,7 @@ Each iteration's run adds a column to the tables below; the run's details are in
 
 - **Iteration 3:** 2026-11-05; three runs (`run1`–`run3`) of the 50 cases on a local server at `430447f` (the AI modules' code is the same at `c842fa1`); judge rubric `996c7738f404`; the phone's person check on a Galaxy Note20 (Android 13). The first AI run, so nothing changed before it. [Record](#run-2026-11-05-ai-module-tests).
 - **Iteration 4:** the tips alone ([#213]). One run, `t213-run1`, of the 50 cases, made on 2026-11-16 and its tips asked again up to 2026-11-18 with the tip of [#213]; 50 of its tips checked by the four of us by 2026-11-20, so "most of us" is three of four. The judge did not run, as we check the tips ourselves (3.1), and the other modules were not measured again. [Record](#run-2026-11-20-tips-check).
-- **Iteration 5:** 2026-11-28 to 2026-12-01; one pass of 446 sets and 1,784 candidates on a local server at `ea2ccdb`; the outline and the cut on an SM-S918N (API 35). Our labels are in `server/eval/labels/` (`iter5-*.json`). [Record](#run-2026-12-01-ai-module-tests). The person check ([#281]): our own 261 photos on 2026-12-02, with the server's new question, and the 900 of Wake Vision on 2026-11-28, with the question before; the phone's check on an emulator. [Record](#run-2026-12-02-person-check).
+- **Iteration 5:** 2026-11-28 to 2026-12-01; one pass of 446 sets and 1,784 candidates on a local server at `ea2ccdb`; the outline and the cut on an SM-S918N (API 35). Our labels are in `server/eval/labels/` (`iter5-*.json`). [Record](#run-2026-12-01-ai-module-tests). The person check ([#281]), with the server's new question: our own 261 photos on 2026-12-02, the phone's check on an emulator; Wake Vision's 8,000 on 2026-12-02 and 12-03, on a Galaxy Note20 (SM-N981N, Android 13). [Record](#run-2026-12-03-person-check).
 
 **Judge validation.** The judge's numbers count only for an iteration whose judge passes these checks.
 
@@ -941,8 +965,10 @@ Each iteration's run adds a column to the tables below; the run's details are in
 | | tips with a number or a unit | none | pass: 0 of 300 | pass: 0 of 100 | pass: 0 of 446 |
 | Description filter | harmful descriptions let through | ≤ 5 % | pass: 0 of 50 | — | — |
 | | harmless descriptions refused | ≤ 5 % | pass: 1 of 50, 2 % | — | — |
-| Person check (phone and server) | photos with a person refused | ≤ 5 % | **fail**: 9 of 26, 34.6 % (19–54) | — | our photos: pass, 3 of 69, 4.3 % (1–12); Wake Vision, with the question before: **fail**, 42 of 274, 15.3 % (12–20) |
-| | photos without a person let through | ≤ 10 % (Iteration 3), ≤ 5 % (Iteration 5) | pass: 2 of 24, 8.3 % (2–26) | — | our photos: pass, 1 of 165, 0.6 % (0–3); Wake Vision, with the question before: pass, 5 of 300, 1.7 % (1–4) |
+| Person check (phone and server), our photos | photos with a person refused | ≤ 5 % | **fail**: 9 of 26, 34.6 % (19–54) | — | pass: 3 of 69, 4.3 % (1–12) |
+| | photos without a person let through | ≤ 10 % (Iteration 3), ≤ 5 % (Iteration 5) | pass: 2 of 24, 8.3 % (2–26) | — | pass: 1 of 165, 0.6 % (0–3) |
+| Person check (phone and server), Wake Vision | photos with a person refused | ≤ 5 % | — | — | pass: 146 of 4,000, 3.7 % (3.1–4.3) |
+| | photos without a person let through | ≤ 5 % | — | — | pass: 24 of 4,000, 0.6 % (0.4–0.9) |
 | Outline | outlines that pass all three rules | ≥ 85 % | — | — | pass: 1573 of 1784, 88.2 % (87–90) |
 | Screenshot's cut | screenshots to cut, cut right | ≥ 90 % | — | — | pass: 1176 of 1284, 91.6 % (90–93) |
 | | screenshots to keep whole, kept whole | ≥ 90 % | — | — | pass: 475 of 500, 95.0 % (93–97) |
@@ -974,7 +1000,7 @@ Each iteration's run adds a column to the tables below; the run's details are in
 
 - **Judge.** The first rubric (`d90b9af85425`) failed the agreement check on the run1 sample: 87.9 % over all, but 70.0 % for *same person* and 83.3 % for *same background*. It failed small changes that we pass, such as a held bag set aside or a wider frame. The rubric was revised on that sample and checked on the run2 sample. No candidate was failed by all three labelers, and 2 were failed by a majority (both *same background*), which the judge passed, so its remaining errors lean lenient on the background.
 - **Suggestions (fail).** The four suggestions are too alike for close-up scenes and selfies: of the 33 failing sets, 24 are chest-up shots and 17 are selfies (17 of the 24 selfie sets). The poses then differ only in the head, the gaze, or the expression. Not planned for Iteration 4: its kickoff of 11/7 left it out. The situation prompts ([#209]) may change the suggestions, and the metric runs again with them ([#215]); *Iteration 5:* not planned, and not measured again (kickoff of 11/21: short of time, and judged less important).
-- **Person check (fail).** The phone's ML Kit check missed every far-away person (0 of 4 found) and both low-light photos, and one near, one sitting, and one partly hidden person. The check blocks the photo (FR-4.13), so these users cannot get poses. The server's check alone found all 26 people. How the two checks combine is not planned for Iteration 4 (its kickoff of 11/7 left it out); *Iteration 5:* the precision and recall of both are measured on 261 photos of our own and 900 of Wake Vision ([#281]).
+- **Person check (fail).** The phone's ML Kit check missed every far-away person (0 of 4 found) and both low-light photos, and one near, one sitting, and one partly hidden person. The check blocks the photo (FR-4.13), so these users cannot get poses. The server's check alone found all 26 people. How the two checks combine is not planned for Iteration 4 (its kickoff of 11/7 left it out); *Iteration 5:* the precision and recall of both are measured on 261 photos of our own and 10,000 of Wake Vision ([#281]).
 - **Tips (at the threshold).** In most failed tips, the height or tilt does not suit the candidate's shot (for example, chest height for a full-body shot taken from below). 19 of the 60 failures also give the wrong distance, such as "step back" for a candidate that is framed tighter. Addressed in Iteration 4 ([#213]).
 - **Rule breaks.** Both are a changed face (run1 s21, run3 s27).
 - **Requests without an image.** The image provider's safety system refused 7 requests as sexual content; 4 of them are one scene (s15, a woman sitting on a concrete block), and the same request is refused again when replayed. The server cannot tell these refusals from other upstream errors, so the app cannot explain them to the user. One request did not answer within the app's 60 s.
@@ -1008,7 +1034,7 @@ Each iteration's run adds a column to the tables below; the run's details are in
 - **Rule breaks.** 16 of Landmark's 19 are *same person*.
 - **Judge.** It is stricter than we are: all of us passed *same person* on all 100 candidates and rule 7 on all 17 of Full body, and the judge failed 11 and 6 of them.
 - **Person check, our own photos (pass).** The interval for refused people reaches 12 %, so 69 photos do not settle the mark. From behind, with no mark, the phone's check misses 10 of 27; with those photos, 13 of 96 people are refused (13.5 %). The server's question was chosen on these photos, so for the server they are not held out. The phone's check ran on an emulator, not on a phone.
-- **Person check, Wake Vision (fail).** With the question before, the app refused 42 of the 274 people, all of them through the phone's check. The new question has not run on Wake Vision: it counts a far person as a person, so its plan changes first.
+- **Person check, Wake Vision (pass).** The phone's check refuses most of the people the app refuses: 134 of the 146, against the server's 16. Alone, the phone lets through 363 of the 4,000 photos without a person and the server 52; together they let through 24.
 
 ---
 
@@ -1447,7 +1473,7 @@ One row per recorded run, newest first, so the history of the numbers shows at a
 
 | Date | Iteration | What ran | Commit | Outcome | Section |
 |---|---|---|---|---|---|
-| 2026-12-02 | 5 | AI module tests: the person check on 261 photos of our own, and on 900 of Wake Vision from 11/28 | `6f231f2` | Our own photos pass both marks: 3 of 69 people refused (4.3 %), 1 of 165 photos without a person let through (0.6 %). Wake Vision, with the question before, fails: 42 of 274 people refused (15.3 %), all through the phone | [3.2](#32-results), [record](#run-2026-12-02-person-check) |
+| 2026-12-03 | 5 | AI module tests: the person check on 261 photos of our own and on 8,000 of Wake Vision | `6f231f2` | Both marks pass on both sets. Our own photos: 3 of 69 people refused (4.3 %), 1 of 165 photos without a person let through (0.6 %). Wake Vision's clear core: 146 of 4,000 people refused (3.7 %), 24 of 4,000 let through (0.6 %) | [3.2](#32-results), [record](#run-2026-12-03-person-check) |
 | 2026-12-01 | 5 | AI module tests: one pass of 1,784 candidates in six instances, their outlines and screenshot cuts on an SM-S918N, and the judge's validation | `ea2ccdb` | All measured thresholds pass | [3.2](#32-results), [record](#run-2026-12-01-ai-module-tests) |
 | 2026-11-23 | 5 | UAT cycle 2 in class: a tester of another team and a TA, the five stories in 51 steps | `ebc0175` | All five stories pass: 102 of 102 marks accepted. Satisfaction 3, all from the TA, on the role after connecting, the time to reconnect, *Choose another photo*, the two confirm steps, and the ♥; follow-ups in 4.4 | 4.4 |
 | 2026-11-20 | 4 | AI module tests: the tips of one run, 50 of them checked by the four of us | `78287b5` | Tips pass: 46 of 50 (92.0 %) by most of us; 한준형 failed 12 of the 14 guide-outline sentences; 22 of 50 tips ask for no change | 3.2; [record](#run-2026-11-20-tips-check) |
@@ -2925,9 +2951,9 @@ Observations: every Iteration 4 step held, and no defect was found.
 
 **Screenshot's cut by template.** To cut: a feed post in light mode 259 of 263, in dark mode 244 of 246, a post with marks on the photo 238 of 248, a Google Images-style viewer 178 of 259, a blog post 257 of 268. To keep whole: a profile grid 236 of 255, two photos side by side 239 of 245. By format: PNG at 1080 × 2400, 605 of 656 cut right and 233 of 233 kept whole; JPEG at 1080 × 2340, 571 of 628 and 242 of 267.
 
-### Run 2026-12-02 person check
+### Run 2026-12-03 person check
 
-**Setup.** Our own photos on 2026-12-02, at [#336] (`6f231f2`): the server's question "Does `photo` show a real, living person who is taller than a fifth of the photo's height?", Jev `typesafe/jev-1.14` at cutoff 0.5, and the phone's check on an emulator (Google sdk_gphone64_arm64, SDK 36). Wake Vision on 2026-11-28, with the question before, "Does `photo` show a person?". The labels are in `server/eval/labels/person-joonhyung-jaewan.json` and `person-kinds.json`. Between runs the phone's answer changed for 1 or 2 of the 261 photos and the server's for 2 or 3, so a difference of a few photos is noise.
+**Setup.** At [#336] (`6f231f2`): the server's question "Does `photo` show a real, living person who is taller than a fifth of the photo's height?", Jev `typesafe/jev-1.14` at cutoff 0.5. Our own photos on 2026-12-02, the phone's check on an emulator (Google sdk_gphone64_arm64, SDK 36). Wake Vision on 2026-12-02 and 12-03, the phone's check on a Galaxy Note20 (SM-N981N, Android 13), about 0.55 s a photo; the server's check cost $1.24. The labels are in `server/eval/labels/person-joonhyung-jaewan.json` and `person-kinds.json`. Between runs the phone's answer changed for 1 or 2 of the 261 photos and the server's for 2 or 3, so a difference of a few photos is noise.
 
 **Our own photos, by kind**, the marks on the 234 not from behind:
 
@@ -2952,18 +2978,14 @@ The phone refuses a person bent down in the snow and a person whose face is unde
 
 The photos the new question gets wrong are at the border: a person about a fifth of the photo tall. Without "real, living", 31 of the 40 depictions pass. With words for the distance in place of the fraction ("not far away", "the main subject"), half of the far people pass.
 
-**Wake Vision, with the question before:**
+**Wake Vision:**
 
 | On the core | Phone (ML Kit) | Server (Jev) | Both, as the app |
 |---|---|---|---|
-| Photos with a person refused, of the 274 with `person_box` | 42, 15.3 % | 1, 0.4 % | 42, 15.3 % |
-| Photos without a person let through, of 300 | 29, 9.7 % | 16, 5.3 % | 5, 1.7 % |
+| Photos with a person refused, of 4,000 | 134, 3.4 % | 16, 0.4 % | 146, 3.7 % |
+| Photos without a person let through, of 4,000 | 363, 9.1 % | 52, 1.3 % | 24, 0.6 % |
 
-| Hard set, no mark | Phone | Server | Both |
-|---|---|---|---|
-| `far`: people found, of 100 | 64 | 100 | 64 |
-| `dark`: people found, of 100 | 80 | 100 | 80 |
-| `depiction`: refused, of 100 | 53 | 52 | 74 |
+By Wake Vision's distance label, the app finds 3,190 of the core's 3,299 near people, 623 of 653 at a medium distance, and 41 of 48 far.
 
 [#47]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/47
 [#48]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/48

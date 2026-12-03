@@ -653,14 +653,14 @@ uv run --env-file .env scripts/eval_poses.py controls auto half_body full_body b
 
 The pass's 1,784 images cost about $21 through OpenRouter. With the Batch API, judging the poses costs about $25 and the outlines about as much. Direct calls and the OpenRouter route cost twice that.
 
-The filter and the person check have their own held-out sets: `eval/filter_cases.toml`, and the photos of `eval/person/with/` and `eval/person/without/` with their labels in `eval/person/labels.json`. The phone's person check runs on a device with the app's `PersonCheckEval` (`android/app/src/androidTest/`):
+The filter and the person check have their own held-out sets: `eval/filter_cases.toml`, and the 261 photos of `eval/person/with/` and `eval/person/without/` with their labels in `eval/person/labels.json`. A far person, too small in the photo to pose, counts as no person, so the `far` photos are in `without/`. The phone's person check runs on a device with the app's `PersonCheckEval` (`android/app/src/androidTest/`):
 
 1. Install the app and its test APK.
 2. Push the photos to `/data/local/tmp`.
 3. Start the test with `adb shell am instrument`.
 4. Pull `phone.json`.
 
-Do not use Gradle's `connectedDebugAndroidTest`, because it would uninstall the app, and the file with it. `eval_poses.py person` puts both checks together, as the app runs them.
+Do not use Gradle's `connectedDebugAndroidTest`, because it would uninstall the app, and the file with it. `eval_poses.py person` puts both checks together, as the app runs them. `--leave-out behind` keeps the photos of a person from behind out of the totals and counts them alone.
 
 ```sh
 (cd ../android && ./gradlew :app:installDebug :app:installDebugAndroidTest)          # one device connected
@@ -669,7 +669,27 @@ adb shell am instrument -w -e class com.lastpenguin.pix.generation.PersonCheckEv
 adb pull /sdcard/Android/data/com.lastpenguin.pix/files/phone.json scripts/out/person/phone.json
 uv run --env-file .env scripts/compare_filter_models.py --cases eval/filter_cases.toml --models typesafe/jev-1.14 --rounds 1 --label heldout
 uv run --env-file .env scripts/try_person_check.py --with-person eval/person/with --without-person eval/person/without --label heldout
-uv run scripts/eval_poses.py person --phone scripts/out/person/phone.json --jev scripts/out/person/<timestamp>-heldout/results.json
+uv run scripts/eval_poses.py person --leave-out behind --phone scripts/out/person/phone.json --jev scripts/out/person/<timestamp>-heldout/results.json
+```
+
+The person check also runs on a sample of Wake Vision's test split ([Harvard-Edge/Wake-Vision](https://huggingface.co/datasets/Harvard-Edge/Wake-Vision)), whose photos are labeled person or no person by hand, so we label nothing ourselves. [`sample_wake_vision.py`](scripts/sample_wake_vision.py) draws it with a fixed seed: a core of 300 photos with a person and 300 without, drawn evenly, and 100 photos each of three hard sets drawn apart from it (`far`, `dark`, `depiction`). The draw is in `eval/person_wake_vision.json`, committed, so the script only fetches its 900 photos, 264 MB, into `scripts/out/wake-vision/photos/` with a `labels.json`. They come from Open Images' public bucket, the split's source, at 1024 px on the long side; the photos are not committed. Drawing again (`--redraw`, with `--with pyarrow --with huggingface_hub`) reads the split's labels without its photos, about 30 minutes the first time. Wake Vision also labels a photo person for a hand or a face alone, so the tag `person_box` marks a photo in which Open Images boxes a whole person, and `no_person_box` a photo with a person and no such box. `person --whole core` counts the totals on the core alone, and lists every set and every tag beside them.
+
+```sh
+uv run scripts/sample_wake_vision.py           # about 3 minutes
+adb shell rm -rf /data/local/tmp/pix-eval-person
+adb push scripts/out/wake-vision/photos/. /data/local/tmp/pix-eval-person/
+adb shell am instrument -w -e class com.lastpenguin.pix.generation.PersonCheckEval com.lastpenguin.pix.test/androidx.test.runner.AndroidJUnitRunner
+adb pull /sdcard/Android/data/com.lastpenguin.pix/files/phone.json scripts/out/wake-vision/phone.json
+uv run --env-file .env scripts/try_person_check.py --with-person scripts/out/wake-vision/photos/with --without-person scripts/out/wake-vision/photos/without --label wake-vision
+uv run scripts/eval_poses.py person --labels scripts/out/wake-vision/photos/labels.json --whole core --phone scripts/out/wake-vision/phone.json --jev scripts/out/person/<timestamp>-wake-vision/results.json
+```
+
+The photos of `eval/person/` come from Wikimedia Commons, and we label them by hand. [`collect_person_photos.py`](scripts/collect_person_photos.py) searches each category's queries, takes a photo free of copyright first (CC0, then the public domain, then CC BY or CC BY-SA only when a category is short), and leaves out the photos that are in `eval/person/` already. Each photo is cut at its center to the nearest frame the app sends and made 1024 px on its long side, into `scripts/out/person-candidates/photos/`, with its source, author, and licence in `candidates.json`. A category is only where a photo was looked for, not its label. `page` writes `label.html` with the photos that are still there, mixed and without their category; each of us answers every photo (person, far person, no person, or drop) and downloads the labels, which are kept in `eval/labels/`. `build` replaces the set of `eval/person/` with the photos that every label file answers the same and does not drop: its photos, `labels.json`, and `SOURCES.md`. `--kinds` names a label file that says what each photo without a person shows, which becomes its category.
+
+```sh
+uv run scripts/collect_person_photos.py collect      # about 10 minutes
+uv run scripts/collect_person_photos.py page         # after deleting the photos that are no use
+uv run scripts/collect_person_photos.py build eval/labels/person-joonhyung-jaewan.json --kinds eval/labels/person-kinds.json
 ```
 
 A full run's images cost an estimated $5 through OpenRouter. Its judgments cost about $7.50 with the Batch API, an estimate from the 10-case pilot of 2026-11-05. In that pilot, with direct calls, the judge cost about $0.030 for a pose, $0.018 for a tip, and $0.008 for a set of suggestions. A batch costs half that.

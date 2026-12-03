@@ -1,352 +1,2090 @@
 [
   {
-    "file": "with/near-01.jpg",
-    "label": "with",
-    "category": "near",
-    "source": "File:Pixie Cut (Unsplash).jpg",
-    "notes": ""
-  },
-  {
-    "file": "with/near-02.jpg",
-    "label": "with",
-    "category": "near",
-    "source": "File:Man with a white beard and glasses, by Angelina Litvin, 2015-10-05 (Unsplash).jpg",
-    "notes": "black and white"
-  },
-  {
-    "file": "with/near-03.jpg",
-    "label": "with",
-    "category": "near",
-    "source": "File:Portrait of a man (Unsplash).jpg",
-    "notes": ""
-  },
-  {
-    "file": "with/near-04.jpg",
-    "label": "with",
-    "category": "near",
-    "source": "File:Woman in the Desert (Unsplash).jpg",
-    "notes": "face covered by a scarf up to the eyes"
-  },
-  {
-    "file": "with/full-01.jpg",
-    "label": "with",
-    "category": "full",
-    "source": "File:Man in front of brick wall (Unsplash).jpg",
-    "notes": ""
-  },
-  {
-    "file": "with/full-02.jpg",
-    "label": "with",
-    "category": "full",
-    "source": "File:Los Angeles woman in white (Unsplash).jpg",
-    "notes": ""
-  },
-  {
-    "file": "with/full-03.jpg",
-    "label": "with",
-    "category": "full",
-    "source": "File:Businessman leaving the office (Unsplash).jpg",
-    "notes": ""
-  },
-  {
-    "file": "with/full-04.jpg",
-    "label": "with",
-    "category": "full",
-    "source": "File:Caught In The Middle (Unsplash).jpg",
-    "notes": "walking, seen in profile"
-  },
-  {
-    "file": "with/far-01.jpg",
-    "label": "with",
-    "category": "far",
-    "source": "File:Man and his dog (Unsplash).jpg",
-    "notes": "person about 6% of the frame height, walking a dog on a snowfield"
-  },
-  {
-    "file": "with/far-02.jpg",
-    "label": "with",
-    "category": "far",
-    "source": "File:Lonely Beach Walk (Unsplash).jpg",
-    "notes": "person about 5% of the frame height on a dark beach"
-  },
-  {
-    "file": "with/far-03.jpg",
-    "label": "with",
-    "category": "far",
-    "source": "File:Hiking in the Swiss Alps (Unsplash).jpg",
-    "notes": "person about 16% of the frame height on a snowfield"
-  },
-  {
-    "file": "with/far-04.jpg",
-    "label": "with",
-    "category": "far",
-    "source": "File:Hiking Alone (Unsplash).jpg",
-    "notes": "person about 16% of the frame height near the bottom edge"
-  },
-  {
     "file": "with/behind-01.jpg",
     "label": "with",
     "category": "behind",
-    "source": "File:Looking Yonder (Unsplash).jpg",
-    "notes": "seen from behind, hood up, no face"
+    "source": "File:Facing white smoke (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "behind-06.jpg"
   },
   {
     "file": "with/behind-02.jpg",
     "label": "with",
     "category": "behind",
-    "source": "File:Man in hat facing away (Unsplash).jpg",
-    "notes": "back and side of the head under a hat, no face"
+    "source": "File:Woman red hair looking at sky (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "behind-07.jpg"
   },
   {
     "file": "with/behind-03.jpg",
     "label": "with",
     "category": "behind",
-    "source": "File:Person hiking on trail - Lula Lake Land Trust (Unsplash).jpg",
-    "notes": "back view with backpack and beanie, no face"
+    "source": "File:Woman facing a field (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "behind-11.jpg"
   },
   {
-    "file": "with/sitting-01.jpg",
+    "file": "with/behind-04.jpg",
     "label": "with",
-    "category": "sitting",
-    "source": "File:Chris Benson 2017-03-13 (Unsplash).jpg",
-    "notes": "crouching with the head down and a hand over the face"
+    "category": "behind",
+    "source": "File:Man facing stairs and traffic (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "behind-15.jpg"
   },
   {
-    "file": "with/sitting-02.jpg",
+    "file": "with/behind-05.jpg",
     "label": "with",
-    "category": "sitting",
-    "source": "File:Desert Chic (Unsplash).jpg",
-    "notes": "crouching"
+    "category": "behind",
+    "source": "File:Adventurous Mountain Hikes (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "far-01.jpg"
   },
   {
-    "file": "with/sitting-03.jpg",
+    "file": "with/behind-06.jpg",
     "label": "with",
-    "category": "sitting",
-    "source": "File:Woman sitting on curb (Unsplash).jpg",
-    "notes": "sitting on a ledge at the side of the frame"
+    "category": "behind",
+    "source": "File:Shahdad desert (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "far-03.jpg"
   },
   {
-    "file": "with/selfie-01.jpg",
+    "file": "with/behind-07.jpg",
     "label": "with",
-    "category": "selfie",
-    "source": "File:Cairns home selfie.jpg",
-    "notes": ""
+    "category": "behind",
+    "source": "File:Person on ledge, Lula Lake Land Trust (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "far-07.jpg"
   },
   {
-    "file": "with/selfie-02.jpg",
+    "file": "with/behind-08.jpg",
     "label": "with",
-    "category": "selfie",
-    "source": "File:I badly need a day off selfie (39596221834).jpg",
-    "notes": ""
+    "category": "behind",
+    "source": "File:Person in wheat field by sea (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "far-09.jpg"
   },
   {
-    "file": "with/partial-01.jpg",
+    "file": "with/behind-09.jpg",
     "label": "with",
-    "category": "partial",
-    "source": "File:Redd Angelo 2015-03-17 (Unsplash Iz1N50DpSDs).jpg",
-    "notes": "only the legs and a hand are in the frame"
+    "category": "behind",
+    "source": "File:Man on top of mountain (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "far-16.jpg"
   },
   {
-    "file": "with/partial-02.jpg",
+    "file": "with/behind-10.jpg",
     "label": "with",
-    "category": "partial",
-    "source": "File:Working man behind a mug (Unsplash).jpg",
-    "notes": "behind a mug and a laptop, lower body hidden by the table"
+    "category": "behind",
+    "source": "File:Sunset at Monument Valley (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "far-17.jpg"
   },
   {
-    "file": "with/lowlight-01.jpg",
+    "file": "with/behind-11.jpg",
     "label": "with",
-    "category": "lowlight",
-    "source": "File:Shadow obscures male face (Unsplash).jpg",
-    "notes": "head and shoulders almost black, face not visible"
+    "category": "behind",
+    "source": "File:Expert Rock Climber (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "far-19.jpg"
   },
   {
-    "file": "with/lowlight-02.jpg",
+    "file": "with/behind-12.jpg",
     "label": "with",
-    "category": "lowlight",
-    "source": "File:Neon Shadows (Unsplash).jpg",
-    "notes": "night, dark silhouette from behind against a lit sign"
+    "category": "behind",
+    "source": "File:Exploring Desert Caves (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "far-24.jpg"
   },
   {
-    "file": "with/group-01.jpg",
+    "file": "with/behind-13.jpg",
     "label": "with",
-    "category": "group",
-    "source": "File:Stockholm man with headphones (Unsplash).jpg",
-    "notes": "main person close, blurred crowd behind"
+    "category": "behind",
+    "source": "File:Fog and Forest (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "far-28.jpg"
   },
   {
-    "file": "with/group-02.jpg",
+    "file": "with/behind-14.jpg",
     "label": "with",
-    "category": "group",
-    "source": "File:Man on Venice boardwalk (Unsplash).jpg",
-    "notes": "main person from behind among a crowd"
+    "category": "behind",
+    "source": "File:Meet me at the top (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "far-57.jpg"
   },
   {
-    "file": "without/empty-01.jpg",
-    "label": "without",
-    "category": "empty",
-    "source": "File:Quiet Back Alley (Unsplash).jpg",
-    "notes": "fog"
+    "file": "with/behind-15.jpg",
+    "label": "with",
+    "category": "behind",
+    "source": "File:Lonely woman at beach (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "far-64.jpg"
   },
   {
-    "file": "without/empty-02.jpg",
-    "label": "without",
-    "category": "empty",
-    "source": "File:Bench Accounting 2015-12-04 (Unsplash).jpg",
-    "notes": ""
+    "file": "with/behind-16.jpg",
+    "label": "with",
+    "category": "behind",
+    "source": "File:Watching a Silver Rock Sunrise (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "far-79.jpg"
   },
   {
-    "file": "without/empty-03.jpg",
-    "label": "without",
-    "category": "empty",
-    "source": "File:Empty park bench at dusk (Unsplash).jpg",
-    "notes": "dusk"
+    "file": "with/behind-17.jpg",
+    "label": "with",
+    "category": "behind",
+    "source": "File:Woman standing on a rock near Villa de Leyva, Colombia (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "full-01.jpg"
   },
   {
-    "file": "without/empty-04.jpg",
-    "label": "without",
-    "category": "empty",
-    "source": "File:Desolate boardwalk (Unsplash).jpg",
-    "notes": ""
+    "file": "with/behind-18.jpg",
+    "label": "with",
+    "category": "behind",
+    "source": "File:Woman walking down path (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "full-04.jpg"
   },
   {
-    "file": "without/empty-05.jpg",
-    "label": "without",
-    "category": "empty",
-    "source": "File:Empty subway platform (Unsplash).jpg",
-    "notes": ""
+    "file": "with/behind-19.jpg",
+    "label": "with",
+    "category": "behind",
+    "source": "File:Woman walking on a sand beach (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "full-10.jpg"
   },
   {
-    "file": "without/empty-06.jpg",
-    "label": "without",
-    "category": "empty",
-    "source": "File:Level D1 Concrete Staircase (Unsplash).jpg",
-    "notes": ""
+    "file": "with/behind-20.jpg",
+    "label": "with",
+    "category": "behind",
+    "source": "File:Woman standing in swimsuit (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "full-13.jpg"
   },
   {
-    "file": "without/statue-01.jpg",
-    "label": "without",
-    "category": "statue",
-    "source": "File:Statue of Liberty (Unsplash).jpg",
-    "notes": "large realistic face"
+    "file": "with/behind-21.jpg",
+    "label": "with",
+    "category": "behind",
+    "source": "File:Woman walking on sand beach (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "full-16.jpg"
   },
   {
-    "file": "without/statue-02.jpg",
-    "label": "without",
-    "category": "statue",
-    "source": "File:Golden statue in Milan (Unsplash).jpg",
-    "notes": "full human figure with open arms"
+    "file": "with/behind-22.jpg",
+    "label": "with",
+    "category": "behind",
+    "source": "File:Young woman standing at San Francisco crossroads (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "full-19.jpg"
   },
   {
-    "file": "without/statue-03.jpg",
-    "label": "without",
-    "category": "statue",
-    "source": "File:Outdoor Buddha statue (Unsplash).jpg",
-    "notes": "stone bust with a face"
+    "file": "with/behind-23.jpg",
+    "label": "with",
+    "category": "behind",
+    "source": "File:A woman walking (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "full-22.jpg"
   },
   {
-    "file": "without/statue-04.jpg",
-    "label": "without",
-    "category": "statue",
-    "source": "File:Marble Portrait Bust of a Woman with a Scroll MET 098A CAT56R8.jpg",
-    "notes": "marble bust with a frontal face"
+    "file": "with/behind-24.jpg",
+    "label": "with",
+    "category": "behind",
+    "source": "File:Girl in a jacket near a forest (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "mid-10.jpg"
   },
   {
-    "file": "without/statue-05.jpg",
-    "label": "without",
-    "category": "statue",
-    "source": "File:Lopende man, BK-16083.jpg",
-    "notes": "full-length bronze figure of a walking man"
+    "file": "with/behind-25.jpg",
+    "label": "with",
+    "category": "behind",
+    "source": "File:Man taking a selfie (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "selfie-06.jpg"
   },
   {
-    "file": "without/mannequin-01.jpg",
-    "label": "without",
-    "category": "mannequin",
-    "source": "File:Mannequin oxford st window (Unsplash).jpg",
-    "notes": "very lifelike face, wig and make-up"
+    "file": "with/behind-26.jpg",
+    "label": "with",
+    "category": "behind",
+    "source": "File:Person sitting on a bench (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "sitting-01.jpg"
   },
   {
-    "file": "without/mannequin-02.jpg",
-    "label": "without",
-    "category": "mannequin",
-    "source": "File:Mannequin,Advertising and shop window,A clothing store in Nishapur 08.jpg",
-    "notes": "lifelike male head with a wig"
+    "file": "with/behind-27.jpg",
+    "label": "with",
+    "category": "behind",
+    "source": "File:Hooded man on bench (Unsplash).jpg",
+    "notes": "뒷모습",
+    "candidate": "sitting-15.jpg"
   },
   {
-    "file": "without/mannequin-03.jpg",
-    "label": "without",
-    "category": "mannequin",
-    "source": "File:Mannequin in the shop window. Paris, France.jpg",
-    "notes": "headless seated mannequin in clothes"
+    "file": "with/person-01.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Woman looking out window (Unsplash).jpg",
+    "notes": "",
+    "candidate": "behind-03.jpg"
   },
   {
-    "file": "without/mannequin-04.jpg",
-    "label": "without",
-    "category": "mannequin",
-    "source": "File:Female mannequins at a shop near Yizhong Street, Taichung 20081009.jpg",
-    "notes": "two full-figure mannequins with painted faces"
+    "file": "with/person-02.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Looking Out A Window (Unsplash).jpg",
+    "notes": "",
+    "candidate": "behind-12.jpg"
+  },
+  {
+    "file": "with/person-03.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Drinking coffee on empty street (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-01.jpg"
+  },
+  {
+    "file": "with/person-04.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Riding the crashing waves (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-22.jpg"
+  },
+  {
+    "file": "with/person-05.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Woman in empty pool (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-25.jpg"
+  },
+  {
+    "file": "with/person-06.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Surfer in the ocean (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-05.jpg"
+  },
+  {
+    "file": "with/person-07.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:People walking in snowy valley (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-31.jpg"
+  },
+  {
+    "file": "with/person-08.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Bohemian man on a mossy rock (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-35.jpg"
+  },
+  {
+    "file": "with/person-09.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Mountain Climber In Mountains (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-39.jpg"
+  },
+  {
+    "file": "with/person-10.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Person watching the sunset (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-50.jpg"
+  },
+  {
+    "file": "with/person-11.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Photo of cliff and mountains (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-67.jpg"
+  },
+  {
+    "file": "with/person-12.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:A woman walking the street in Budapest on a snowy day (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-75.jpg"
+  },
+  {
+    "file": "with/person-13.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:New York Street Fashion (Unsplash).jpg",
+    "notes": "",
+    "candidate": "full-03.jpg"
+  },
+  {
+    "file": "with/person-14.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Man walking through a garden (Unsplash).jpg",
+    "notes": "",
+    "candidate": "full-05.jpg"
+  },
+  {
+    "file": "with/person-15.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Man standing on street (Unsplash).jpg",
+    "notes": "",
+    "candidate": "full-08.jpg"
+  },
+  {
+    "file": "with/person-16.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Urban Fashion Shot (Unsplash).jpg",
+    "notes": "",
+    "candidate": "full-09.jpg"
+  },
+  {
+    "file": "with/person-17.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Man Standing Alone (Unsplash).jpg",
+    "notes": "",
+    "candidate": "full-14.jpg"
+  },
+  {
+    "file": "with/person-18.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Upcycle (Unsplash).jpg",
+    "notes": "",
+    "candidate": "full-15.jpg"
+  },
+  {
+    "file": "with/person-19.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Walking Past An Ad (Unsplash).jpg",
+    "notes": "",
+    "candidate": "full-17.jpg"
+  },
+  {
+    "file": "with/person-20.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Man standing with bike (Unsplash).jpg",
+    "notes": "",
+    "candidate": "full-20.jpg"
+  },
+  {
+    "file": "with/person-21.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Faux Fur Fashion (Unsplash).jpg",
+    "notes": "",
+    "candidate": "full-21.jpg"
+  },
+  {
+    "file": "with/person-22.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Asian man and duffel (Unsplash).jpg",
+    "notes": "",
+    "candidate": "full-23.jpg"
+  },
+  {
+    "file": "with/person-23.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Woman in a dress (Unsplash).jpg",
+    "notes": "",
+    "candidate": "full-25.jpg"
+  },
+  {
+    "file": "with/person-24.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Indian man standing in doorway (Unsplash).jpg",
+    "notes": "",
+    "candidate": "full-26.jpg"
+  },
+  {
+    "file": "with/person-25.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:New Friends (Unsplash).jpg",
+    "notes": "",
+    "candidate": "group-16.jpg"
+  },
+  {
+    "file": "with/person-26.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Dark-haired woman by a tree (Unsplash).jpg",
+    "notes": "",
+    "candidate": "lowlight-03.jpg"
+  },
+  {
+    "file": "with/person-27.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Concert photos (Unsplash).jpg",
+    "notes": "",
+    "candidate": "lowlight-08.jpg"
+  },
+  {
+    "file": "with/person-28.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Black and white portrait (Unsplash).jpg",
+    "notes": "",
+    "candidate": "lowlight-09.jpg"
+  },
+  {
+    "file": "with/person-29.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Curly hair and freckles man (Unsplash).jpg",
+    "notes": "",
+    "candidate": "lowlight-12.jpg"
+  },
+  {
+    "file": "with/person-30.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Performing For The Crowd (Unsplash XUdIi04ohps).jpg",
+    "notes": "",
+    "candidate": "lowlight-13.jpg"
+  },
+  {
+    "file": "with/person-31.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Shadowed Portrait (Unsplash).jpg",
+    "notes": "",
+    "candidate": "lowlight-14.jpg"
+  },
+  {
+    "file": "with/person-32.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Woman in a field in monochrome (Unsplash).jpg",
+    "notes": "",
+    "candidate": "mid-03.jpg"
+  },
+  {
+    "file": "with/person-33.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Girl in Snow (Unsplash).jpg",
+    "notes": "",
+    "candidate": "mid-04.jpg"
+  },
+  {
+    "file": "with/person-34.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Woman in front of historic Scioto River Railway bridge in Columbus, Ohio 2015 (Unsplash).jpg",
+    "notes": "",
+    "candidate": "mid-05.jpg"
+  },
+  {
+    "file": "with/person-35.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Woman in a field (Unsplash).jpg",
+    "notes": "",
+    "candidate": "mid-08.jpg"
+  },
+  {
+    "file": "with/person-36.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Young man at Palm Beach (Unsplash).jpg",
+    "notes": "",
+    "candidate": "mid-09.jpg"
+  },
+  {
+    "file": "with/person-37.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Woman in black in a flower field (Unsplash).jpg",
+    "notes": "",
+    "candidate": "mid-14.jpg"
+  },
+  {
+    "file": "with/person-38.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Man sitting on the beach (Unsplash).jpg",
+    "notes": "",
+    "candidate": "mid-15.jpg"
+  },
+  {
+    "file": "with/person-39.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Portrait of elderly woman (Unsplash).jpg",
+    "notes": "",
+    "candidate": "near-01.jpg"
+  },
+  {
+    "file": "with/person-40.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Partial Smile (Unsplash).jpg",
+    "notes": "",
+    "candidate": "near-02.jpg"
+  },
+  {
+    "file": "with/person-41.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Olsztyn, Poland (Unsplash 8a95EVm0ovQ).jpg",
+    "notes": "",
+    "candidate": "near-03.jpg"
+  },
+  {
+    "file": "with/person-42.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Little boy blue (Unsplash).jpg",
+    "notes": "",
+    "candidate": "near-04.jpg"
+  },
+  {
+    "file": "with/person-43.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Brunette woman portrait (Unsplash).jpg",
+    "notes": "",
+    "candidate": "near-05.jpg"
+  },
+  {
+    "file": "with/person-44.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Gray-haired man portrait (Unsplash).jpg",
+    "notes": "",
+    "candidate": "near-06.jpg"
+  },
+  {
+    "file": "with/person-45.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Close-up of woman's face (Unsplash).jpg",
+    "notes": "",
+    "candidate": "near-07.jpg"
+  },
+  {
+    "file": "with/person-46.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Child portrait 2016 (Unsplash).jpg",
+    "notes": "",
+    "candidate": "near-08.jpg"
+  },
+  {
+    "file": "with/person-47.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Monochrome boy in straw hat (Unsplash).jpg",
+    "notes": "",
+    "candidate": "near-09.jpg"
+  },
+  {
+    "file": "with/person-48.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Woman Sketch Man Portrait (Unsplash).jpg",
+    "notes": "",
+    "candidate": "near-10.jpg"
+  },
+  {
+    "file": "with/person-49.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Child with thumbs in her mouth (Unsplash).jpg",
+    "notes": "",
+    "candidate": "near-11.jpg"
+  },
+  {
+    "file": "with/person-50.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Golden sunset girl (Unsplash).jpg",
+    "notes": "",
+    "candidate": "near-12.jpg"
+  },
+  {
+    "file": "with/person-51.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Face portrait (Unsplash).jpg",
+    "notes": "",
+    "candidate": "near-13.jpg"
+  },
+  {
+    "file": "with/person-52.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Mother Nature, Summer (Unsplash).jpg",
+    "notes": "",
+    "candidate": "near-14.jpg"
+  },
+  {
+    "file": "with/person-53.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Hiding Behind Leaves (Unsplash).jpg",
+    "notes": "",
+    "candidate": "partial-02.jpg"
+  },
+  {
+    "file": "with/person-54.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:GIrl covering her face (Unsplash).jpg",
+    "notes": "",
+    "candidate": "partial-03.jpg"
+  },
+  {
+    "file": "with/person-55.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Man covering his face (Unsplash).jpg",
+    "notes": "",
+    "candidate": "partial-07.jpg"
+  },
+  {
+    "file": "with/person-56.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Man with hat in autumn (Unsplash).jpg",
+    "notes": "",
+    "candidate": "partial-10.jpg"
+  },
+  {
+    "file": "with/person-57.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Kimono selfie in Ebisu.jpg",
+    "notes": "",
+    "candidate": "selfie-01.jpg"
+  },
+  {
+    "file": "with/person-58.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Man taking whole body selfie in mirror and looking strangely due to status of high concentration.jpg",
+    "notes": "",
+    "candidate": "selfie-02.jpg"
+  },
+  {
+    "file": "with/person-59.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Selfie at a mirror of the hotel.jpg",
+    "notes": "",
+    "candidate": "selfie-07.jpg"
+  },
+  {
+    "file": "with/person-60.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Seth Doyle 2017-01-11 (Unsplash hF2XIzJimtM).jpg",
+    "notes": "",
+    "candidate": "sitting-02.jpg"
+  },
+  {
+    "file": "with/person-61.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Woman sitting on grass (Unsplash).jpg",
+    "notes": "",
+    "candidate": "sitting-03.jpg"
+  },
+  {
+    "file": "with/person-62.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Man sitting on sand (Unsplash).jpg",
+    "notes": "",
+    "candidate": "sitting-04.jpg"
+  },
+  {
+    "file": "with/person-63.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Woman sitting by a lake (Unsplash).jpg",
+    "notes": "",
+    "candidate": "sitting-07.jpg"
+  },
+  {
+    "file": "with/person-64.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Man with ripped jeans sitting (Unsplash).jpg",
+    "notes": "",
+    "candidate": "sitting-08.jpg"
+  },
+  {
+    "file": "with/person-65.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Expecting mother on the grass (Unsplash).jpg",
+    "notes": "",
+    "candidate": "sitting-09.jpg"
+  },
+  {
+    "file": "with/person-66.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Man smiling on steps (Unsplash).jpg",
+    "notes": "",
+    "candidate": "sitting-11.jpg"
+  },
+  {
+    "file": "with/person-67.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Woman sitting against car (Unsplash).jpg",
+    "notes": "",
+    "candidate": "sitting-12.jpg"
+  },
+  {
+    "file": "with/person-68.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Man sitting with laptop (Unsplash).jpg",
+    "notes": "",
+    "candidate": "sitting-13.jpg"
+  },
+  {
+    "file": "with/person-69.jpg",
+    "label": "with",
+    "category": "person",
+    "source": "File:Summer Outfit (Unsplash).jpg",
+    "notes": "",
+    "candidate": "sitting-16.jpg"
   },
   {
     "file": "without/animal-01.jpg",
     "label": "without",
     "category": "animal",
-    "source": "File:Farm Dog in the Rain (Unsplash).jpg",
-    "notes": ""
+    "source": "File:Resting cat in black and white (Unsplash).jpg",
+    "notes": "",
+    "candidate": "animal-01.jpg"
   },
   {
     "file": "without/animal-02.jpg",
     "label": "without",
     "category": "animal",
-    "source": "File:Ottawa dog (Unsplash).jpg",
-    "notes": "frontal face"
+    "source": "File:Monkey Meditation (Unsplash).jpg",
+    "notes": "",
+    "candidate": "animal-02.jpg"
   },
   {
     "file": "without/animal-03.jpg",
     "label": "without",
     "category": "animal",
-    "source": "File:Startled blue-eyed cat (Unsplash).jpg",
-    "notes": ""
+    "source": "File:Horse Whispers (Unsplash).jpg",
+    "notes": "",
+    "candidate": "animal-03.jpg"
   },
   {
     "file": "without/animal-04.jpg",
     "label": "without",
     "category": "animal",
-    "source": "File:Portrait of an Ape (Unsplash).jpg",
-    "notes": "gorilla face and hand, human-like pose"
+    "source": "File:Point Arena, United States (Unsplash).jpg",
+    "notes": "",
+    "candidate": "animal-04.jpg"
+  },
+  {
+    "file": "without/animal-05.jpg",
+    "label": "without",
+    "category": "animal",
+    "source": "File:Barlow Ganj dog (Unsplash).jpg",
+    "notes": "",
+    "candidate": "animal-05.jpg"
+  },
+  {
+    "file": "without/animal-06.jpg",
+    "label": "without",
+    "category": "animal",
+    "source": "File:Cat unsplash.jpg",
+    "notes": "",
+    "candidate": "animal-06.jpg"
+  },
+  {
+    "file": "without/animal-07.jpg",
+    "label": "without",
+    "category": "animal",
+    "source": "File:Monkey Mia Dolphin Resort, Monkey Mia, Australia (Unsplash).jpg",
+    "notes": "",
+    "candidate": "animal-07.jpg"
+  },
+  {
+    "file": "without/animal-08.jpg",
+    "label": "without",
+    "category": "animal",
+    "source": "File:Horse muzzle in black and white (Unsplash).jpg",
+    "notes": "",
+    "candidate": "animal-08.jpg"
+  },
+  {
+    "file": "without/animal-09.jpg",
+    "label": "without",
+    "category": "animal",
+    "source": "File:Bird on branch (Unsplash).jpg",
+    "notes": "",
+    "candidate": "animal-09.jpg"
+  },
+  {
+    "file": "without/animal-10.jpg",
+    "label": "without",
+    "category": "animal",
+    "source": "File:Dog on a snowy plain (Unsplash).jpg",
+    "notes": "",
+    "candidate": "animal-10.jpg"
+  },
+  {
+    "file": "without/animal-11.jpg",
+    "label": "without",
+    "category": "animal",
+    "source": "File:Cat (Unsplash).jpg",
+    "notes": "",
+    "candidate": "animal-11.jpg"
+  },
+  {
+    "file": "without/animal-12.jpg",
+    "label": "without",
+    "category": "animal",
+    "source": "File:Sheep dog and fence Lipoglav (Unsplash).jpg",
+    "notes": "",
+    "candidate": "behind-09.jpg"
+  },
+  {
+    "file": "without/animal-13.jpg",
+    "label": "without",
+    "category": "animal",
+    "source": "File:Cat and street art (Unsplash) (2017; cropped 2024).jpg",
+    "notes": "",
+    "candidate": "drawn-07.jpg"
+  },
+  {
+    "file": "without/animal-14.jpg",
+    "label": "without",
+    "category": "animal",
+    "source": "File:Tiny Tree Frog (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-32.jpg"
+  },
+  {
+    "file": "without/animal-15.jpg",
+    "label": "without",
+    "category": "animal",
+    "source": "File:Siberian portrait (Unsplash).jpg",
+    "notes": "",
+    "candidate": "lowlight-05.jpg"
+  },
+  {
+    "file": "without/animal-16.jpg",
+    "label": "without",
+    "category": "animal",
+    "source": "File:Peeking leopard (Unsplash).jpg",
+    "notes": "",
+    "candidate": "partial-04.jpg"
+  },
+  {
+    "file": "without/animal-17.jpg",
+    "label": "without",
+    "category": "animal",
+    "source": "File:Hidden Bird (Unsplash).jpg",
+    "notes": "",
+    "candidate": "partial-06.jpg"
+  },
+  {
+    "file": "without/animal-18.jpg",
+    "label": "without",
+    "category": "animal",
+    "source": "File:Cat peeking above the roof (Unsplash).jpg",
+    "notes": "",
+    "candidate": "partial-08.jpg"
+  },
+  {
+    "file": "without/animal-19.jpg",
+    "label": "without",
+    "category": "animal",
+    "source": "File:White rabbit on grass (Unsplash).jpg",
+    "notes": "",
+    "candidate": "sitting-14.jpg"
   },
   {
     "file": "without/drawn-01.jpg",
     "label": "without",
     "category": "drawn",
-    "source": "File:Street Art @ Sant Martí, Barcelona - 2.jpg",
-    "notes": "painted mural of a human face"
+    "source": "File:Murals Bülowstraße 31 Berlin-Schöneberg.jpg",
+    "notes": "",
+    "candidate": "drawn-01.jpg"
   },
   {
     "file": "without/drawn-02.jpg",
     "label": "without",
     "category": "drawn",
-    "source": "File:Face on a Wall - panoramio.jpg",
-    "notes": "cartoon character with face and hands on a wall"
+    "source": "File:Oval portrait miniature of girl oil painting by Valentine Manchon Duchesne - with scale.jpg",
+    "notes": "",
+    "candidate": "drawn-02.jpg"
   },
   {
     "file": "without/drawn-03.jpg",
     "label": "without",
     "category": "drawn",
-    "source": "File:Pedestrian crossing sign in Kyiv at Olesia Honchara Street.jpg",
-    "notes": "pedestrian pictogram on a road sign"
+    "source": "File:Graffiti Eme Freethinker Face BIPOC Mauerpark Berlin.jpg",
+    "notes": "",
+    "candidate": "drawn-03.jpg"
+  },
+  {
+    "file": "without/drawn-04.jpg",
+    "label": "without",
+    "category": "drawn",
+    "source": "File:Long Tack Sam poster by Adolph Friedlander.jpg",
+    "notes": "",
+    "candidate": "drawn-04.jpg"
+  },
+  {
+    "file": "without/drawn-05.jpg",
+    "label": "without",
+    "category": "drawn",
+    "source": "File:Murals Bülowstraße 30-32 Berlin-Schöneberg.jpg",
+    "notes": "",
+    "candidate": "drawn-06.jpg"
+  },
+  {
+    "file": "without/drawn-06.jpg",
+    "label": "without",
+    "category": "drawn",
+    "source": "File:Vitoria - Graffiti face.jpg",
+    "notes": "",
+    "candidate": "drawn-08.jpg"
+  },
+  {
+    "file": "without/drawn-07.jpg",
+    "label": "without",
+    "category": "drawn",
+    "source": "File:I Am Coming (Buffalo Bill Cody) by Courier Lithography Company after Charles E. Stacy, 1900, chromolithographic poster, from the National Portrait Gallery - NPG-8700110B 1.jpg",
+    "notes": "",
+    "candidate": "drawn-09.jpg"
+  },
+  {
+    "file": "without/drawn-08.jpg",
+    "label": "without",
+    "category": "drawn",
+    "source": "File:Briviesca - Mural 1.jpg",
+    "notes": "",
+    "candidate": "drawn-11.jpg"
+  },
+  {
+    "file": "without/drawn-09.jpg",
+    "label": "without",
+    "category": "drawn",
+    "source": "File:Post Alley graffiti (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-17.jpg"
+  },
+  {
+    "file": "without/drawn-10.jpg",
+    "label": "without",
+    "category": "drawn",
+    "source": "File:Alice Cosgrove, Mannequin, c. 1941, NGA 13284.jpg",
+    "notes": "",
+    "candidate": "mannequin-07.jpg"
+  },
+  {
+    "file": "without/drawn-11.jpg",
+    "label": "without",
+    "category": "drawn",
+    "source": "File:Child Holding a Doll MET DP801172.jpg",
+    "notes": "",
+    "candidate": "toy-06.jpg"
+  },
+  {
+    "file": "without/drawn-12.jpg",
+    "label": "without",
+    "category": "drawn",
+    "source": "File:娘義太夫-Female Chanter for Jōruri Puppet Theater MET DP700761.jpg",
+    "notes": "",
+    "candidate": "toy-10.jpg"
+  },
+  {
+    "file": "without/empty-01.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Rear view mirror Snæfellsjökull (Unsplash).jpg",
+    "notes": "",
+    "candidate": "behind-01.jpg"
+  },
+  {
+    "file": "without/empty-02.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Rear of a vintage car (Unsplash).jpg",
+    "notes": "",
+    "candidate": "behind-10.jpg"
+  },
+  {
+    "file": "without/empty-03.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Norway Spruce behind lake - Unsplash.jpg",
+    "notes": "",
+    "candidate": "behind-13.jpg"
+  },
+  {
+    "file": "without/empty-04.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Surf-station (Unsplash).jpg",
+    "notes": "",
+    "candidate": "behind-14.jpg"
+  },
+  {
+    "file": "without/empty-05.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Looking up the center of the Eiffel Tower in 2015.jpg",
+    "notes": "",
+    "candidate": "behind-16.jpg"
+  },
+  {
+    "file": "without/empty-06.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Billboard reading \"Illinois Democrats Legalized Marijuana\".jpg",
+    "notes": "",
+    "candidate": "drawn-05.jpg"
+  },
+  {
+    "file": "without/empty-07.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Billboard with the Headline \"Report- You Slept Through Your Alarm And This Is All A Dream.jpg",
+    "notes": "",
+    "candidate": "drawn-10.jpg"
+  },
+  {
+    "file": "without/empty-08.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Quiet meeting room (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-02.jpg"
+  },
+  {
+    "file": "without/empty-09.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Airport hall interior (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-03.jpg"
+  },
+  {
+    "file": "without/empty-10.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Overgrown forest path (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-04.jpg"
+  },
+  {
+    "file": "without/empty-11.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Laptop in the living room (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-06.jpg"
+  },
+  {
+    "file": "without/empty-12.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Pure white stairway (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-08.jpg"
+  },
+  {
+    "file": "without/empty-13.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Seattle Landmark (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-09.jpg"
+  },
+  {
+    "file": "without/empty-14.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Waves crashing on rocky coast at Heceta Beach (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-10.jpg"
+  },
+  {
+    "file": "without/empty-15.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Side by side high rises (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-11.jpg"
+  },
+  {
+    "file": "without/empty-16.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Blue white kitchen interior (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-12.jpg"
+  },
+  {
+    "file": "without/empty-17.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Adventure in an empty hotel (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-13.jpg"
+  },
+  {
+    "file": "without/empty-18.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Door in a white room (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-14.jpg"
+  },
+  {
+    "file": "without/empty-19.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Vintage car interior (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-15.jpg"
+  },
+  {
+    "file": "without/empty-20.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Woodland path (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-16.jpg"
+  },
+  {
+    "file": "without/empty-21.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Living room (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-18.jpg"
+  },
+  {
+    "file": "without/empty-22.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Leather sofa in a café (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-19.jpg"
+  },
+  {
+    "file": "without/empty-23.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Spiral staircase (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-20.jpg"
+  },
+  {
+    "file": "without/empty-24.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Étienne Beauregard-Riverin 2015 (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-23.jpg"
+  },
+  {
+    "file": "without/empty-25.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Hell's Kitchen (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-24.jpg"
+  },
+  {
+    "file": "without/empty-26.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Minimalist meeting room (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-26.jpg"
+  },
+  {
+    "file": "without/empty-27.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Communal Coworking interior (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-27.jpg"
+  },
+  {
+    "file": "without/empty-28.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Urban alley in the evening (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-29.jpg"
+  },
+  {
+    "file": "without/empty-29.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Furnished living room. (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-30.jpg"
+  },
+  {
+    "file": "without/empty-30.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Planted alone (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-02.jpg"
+  },
+  {
+    "file": "without/empty-31.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Flight Over Sea Cliff Bridge (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-04.jpg"
+  },
+  {
+    "file": "without/empty-32.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Fog (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-08.jpg"
+  },
+  {
+    "file": "without/empty-33.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Peaceful waterfall (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-11.jpg"
+  },
+  {
+    "file": "without/empty-34.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Long distance view of Eiffel Tower from the Basilique du Sacré-Cœur de Montmartre.jpg",
+    "notes": "",
+    "candidate": "far-14.jpg"
+  },
+  {
+    "file": "without/empty-35.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Canyon (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-21.jpg"
+  },
+  {
+    "file": "without/empty-36.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Lofoten, Norway (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-23.jpg"
+  },
+  {
+    "file": "without/empty-37.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Misty cliff (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-25.jpg"
+  },
+  {
+    "file": "without/empty-38.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Mountains stretching to the horizon 1 (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-37.jpg"
+  },
+  {
+    "file": "without/empty-39.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Kayaks on a lake (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-38.jpg"
+  },
+  {
+    "file": "without/empty-40.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Bryce Canyon (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-41.jpg"
+  },
+  {
+    "file": "without/empty-41.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Wintry landscape in Kalavryta (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-43.jpg"
+  },
+  {
+    "file": "without/empty-42.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Desert Stargazing (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-44.jpg"
+  },
+  {
+    "file": "without/empty-43.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Beautiful cliff around beach (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-45.jpg"
+  },
+  {
+    "file": "without/empty-44.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Lake Louise Autumn (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-48.jpg"
+  },
+  {
+    "file": "without/empty-45.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Fog In Desertland (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-49.jpg"
+  },
+  {
+    "file": "without/empty-46.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Spectacular waterfall (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-52.jpg"
+  },
+  {
+    "file": "without/empty-47.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Tiny video camera (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-54.jpg"
+  },
+  {
+    "file": "without/empty-48.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Horizon (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-58.jpg"
+  },
+  {
+    "file": "without/empty-49.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Yellow kayak lake (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-59.jpg"
+  },
+  {
+    "file": "without/empty-50.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Sunset Over The Grand Canyon (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-62.jpg"
+  },
+  {
+    "file": "without/empty-51.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Landscape (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-65.jpg"
+  },
+  {
+    "file": "without/empty-52.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Namib Desert, Namibia (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-66.jpg"
+  },
+  {
+    "file": "without/empty-53.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Lake Oeschinen (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-70.jpg"
+  },
+  {
+    "file": "without/empty-54.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Sea of dunes (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-73.jpg"
+  },
+  {
+    "file": "without/empty-55.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Manhattan in the distance (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-77.jpg"
+  },
+  {
+    "file": "without/empty-56.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Snowy mountain top with trees (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-80.jpg"
+  },
+  {
+    "file": "without/empty-57.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:CN Tower, Toronto, Canada (Unsplash DJ kOgH5u0o).jpg",
+    "notes": "",
+    "candidate": "full-12.jpg"
+  },
+  {
+    "file": "without/empty-58.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Frozen soap bubble behind fir twigs (Unsplash BojuZpqw4zM).jpg",
+    "notes": "",
+    "candidate": "full-24.jpg"
+  },
+  {
+    "file": "without/empty-59.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Stimpson Family Nature Reserve, Bellingham, United States (Unsplash).jpg",
+    "notes": "",
+    "candidate": "group-10.jpg"
+  },
+  {
+    "file": "without/empty-60.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Neon love sign (Unsplash).jpg",
+    "notes": "",
+    "candidate": "lowlight-02.jpg"
+  },
+  {
+    "file": "without/empty-61.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Red neon coin sign (Unsplash).jpg",
+    "notes": "",
+    "candidate": "lowlight-07.jpg"
+  },
+  {
+    "file": "without/empty-62.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Neon Dollar Sign (Unsplash).jpg",
+    "notes": "",
+    "candidate": "lowlight-11.jpg"
+  },
+  {
+    "file": "without/empty-63.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Neon park sign (Unsplash).jpg",
+    "notes": "",
+    "candidate": "lowlight-16.jpg"
+  },
+  {
+    "file": "without/empty-64.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Playing a tourist in my own city (Unsplash).jpg",
+    "notes": "",
+    "candidate": "mid-13.jpg"
+  },
+  {
+    "file": "without/empty-65.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Passenger airplane (Unsplash).jpg",
+    "notes": "",
+    "candidate": "mid-18.jpg"
+  },
+  {
+    "file": "without/empty-66.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Selfie Point Deggendorf.jpg",
+    "notes": "",
+    "candidate": "selfie-04.jpg"
+  },
+  {
+    "file": "without/empty-67.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Église Saint-Charles-Borromée de Québec.jpg",
+    "notes": "",
+    "candidate": "statue-12.jpg"
+  },
+  {
+    "file": "without/empty-68.jpg",
+    "label": "without",
+    "category": "empty",
+    "source": "File:Snuffbox with theatrical scenes of a rope dancer and a puppet show MET DP211748.jpg",
+    "notes": "",
+    "candidate": "toy-05.jpg"
+  },
+  {
+    "file": "without/far-01.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Surfer looking at the ocean (Unsplash).jpg",
+    "notes": "",
+    "candidate": "behind-02.jpg"
+  },
+  {
+    "file": "without/far-02.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Surfer walking in the alley (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-05.jpg"
+  },
+  {
+    "file": "without/far-03.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Behind A LA Landmark (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-21.jpg"
+  },
+  {
+    "file": "without/far-04.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Misty path (Unsplash).jpg",
+    "notes": "",
+    "candidate": "empty-28.jpg"
+  },
+  {
+    "file": "without/far-05.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Ski racers (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-06.jpg"
+  },
+  {
+    "file": "without/far-06.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Death Dunes (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-10.jpg"
+  },
+  {
+    "file": "without/far-07.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Walking in snow (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-12.jpg"
+  },
+  {
+    "file": "without/far-08.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Tiny Bikerides (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-13.jpg"
+  },
+  {
+    "file": "without/far-09.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Mountain hiker (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-15.jpg"
+  },
+  {
+    "file": "without/far-10.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Kayak on a mountain lake (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-18.jpg"
+  },
+  {
+    "file": "without/far-11.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Beach Life (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-20.jpg"
+  },
+  {
+    "file": "without/far-12.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:A surfer surfing on the ocean (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-26.jpg"
+  },
+  {
+    "file": "without/far-13.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Flipping skier (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-27.jpg"
+  },
+  {
+    "file": "without/far-14.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Dune footprints at Great Sand Dunes National Park.jpg",
+    "notes": "",
+    "candidate": "far-29.jpg"
+  },
+  {
+    "file": "without/far-15.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Hiking in the Scandinavian Mountains (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-34.jpg"
+  },
+  {
+    "file": "without/far-16.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Top of a snowy mountain (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-36.jpg"
+  },
+  {
+    "file": "without/far-17.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Holiday on a wet beach (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-40.jpg"
+  },
+  {
+    "file": "without/far-18.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Mountain hiker in snow (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-42.jpg"
+  },
+  {
+    "file": "without/far-19.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Surfer walking into the ocean (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-46.jpg"
+  },
+  {
+    "file": "without/far-20.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Skiing in the remote mountains (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-47.jpg"
+  },
+  {
+    "file": "without/far-21.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Great Sand Dunes National Park and Preserve, United States (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-51.jpg"
+  },
+  {
+    "file": "without/far-22.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Monochrome pier in distance (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-55.jpg"
+  },
+  {
+    "file": "without/far-23.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Trail through the wilderness in black and white (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-56.jpg"
+  },
+  {
+    "file": "without/far-24.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Surfers (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-61.jpg"
+  },
+  {
+    "file": "without/far-25.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Rural Mountain Hiking (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-63.jpg"
+  },
+  {
+    "file": "without/far-26.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Surfer standing in ocean at Point Dume State Beach, Malibu (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-68.jpg"
+  },
+  {
+    "file": "without/far-27.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Skiing between the snow-topped trees (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-69.jpg"
+  },
+  {
+    "file": "without/far-28.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Fog over a bridge (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-71.jpg"
+  },
+  {
+    "file": "without/far-29.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Waterfall 1 (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-74.jpg"
+  },
+  {
+    "file": "without/far-30.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Tiny Urban Ukraine (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-76.jpg"
+  },
+  {
+    "file": "without/far-31.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:On a tall ridge at dusk (Unsplash).jpg",
+    "notes": "",
+    "candidate": "far-78.jpg"
+  },
+  {
+    "file": "without/far-32.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Alone in the unspoilt wilderness (Unsplash).jpg",
+    "notes": "",
+    "candidate": "full-18.jpg"
+  },
+  {
+    "file": "without/far-33.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Group of people at Jasper Mountain (Unsplash).jpg",
+    "notes": "",
+    "candidate": "group-07.jpg"
+  },
+  {
+    "file": "without/far-34.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Horizon person silhouette (Unsplash).jpg",
+    "notes": "",
+    "candidate": "lowlight-01.jpg"
+  },
+  {
+    "file": "without/far-35.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Ocean shaped coastline and silhouette person (Unsplash).jpg",
+    "notes": "",
+    "candidate": "lowlight-10.jpg"
+  },
+  {
+    "file": "without/far-36.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Tourist beach chairs at Rantum beach (Unsplash).jpg",
+    "notes": "",
+    "candidate": "mid-07.jpg"
+  },
+  {
+    "file": "without/far-37.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Woman and child on the steps (Unsplash).jpg",
+    "notes": "",
+    "candidate": "sitting-06.jpg"
+  },
+  {
+    "file": "without/far-38.jpg",
+    "label": "without",
+    "category": "far",
+    "source": "File:Man sitting bench sunset (Unsplash).jpg",
+    "notes": "",
+    "candidate": "sitting-10.jpg"
+  },
+  {
+    "file": "without/mannequin-01.jpg",
+    "label": "without",
+    "category": "mannequin",
+    "source": "File:-Arrangement of 12 Female Mannequin Heads, Each with Distinct Physiognomy and Period Hair Style- MET DP106354.jpg",
+    "notes": "",
+    "candidate": "mannequin-01.jpg"
+  },
+  {
+    "file": "without/mannequin-02.jpg",
+    "label": "without",
+    "category": "mannequin",
+    "source": "File:Mannequin,Advertising and shop window,A clothing store in Nishapur 16.jpg",
+    "notes": "",
+    "candidate": "mannequin-02.jpg"
+  },
+  {
+    "file": "without/mannequin-03.jpg",
+    "label": "without",
+    "category": "mannequin",
+    "source": "File:Dresses form escape maps1.jpg",
+    "notes": "",
+    "candidate": "mannequin-03.jpg"
+  },
+  {
+    "file": "without/mannequin-04.jpg",
+    "label": "without",
+    "category": "mannequin",
+    "source": "File:Mannequin with a pioneer tie, a Komsomol badge, and a school uniform of the Estonian SSR.jpg",
+    "notes": "",
+    "candidate": "mannequin-04.jpg"
+  },
+  {
+    "file": "without/mannequin-05.jpg",
+    "label": "without",
+    "category": "mannequin",
+    "source": "File:Dresses form escape maps3.jpg",
+    "notes": "",
+    "candidate": "mannequin-06.jpg"
+  },
+  {
+    "file": "without/mannequin-06.jpg",
+    "label": "without",
+    "category": "mannequin",
+    "source": "File:Mannequin,Advertising and shop window,A clothing store in Nishapur 14.jpg",
+    "notes": "",
+    "candidate": "mannequin-08.jpg"
+  },
+  {
+    "file": "without/statue-01.jpg",
+    "label": "without",
+    "category": "statue",
+    "source": "File:Portrait Bust of Antinous as Osiris (Chicago Art Institute 230470).jpg",
+    "notes": "",
+    "candidate": "drawn-12.jpg"
+  },
+  {
+    "file": "without/statue-02.jpg",
+    "label": "without",
+    "category": "statue",
+    "source": "File:Statue escalier fer à cheval Fontainebleau.jpg",
+    "notes": "",
+    "candidate": "statue-01.jpg"
+  },
+  {
+    "file": "without/statue-03.jpg",
+    "label": "without",
+    "category": "statue",
+    "source": "File:Ice sculpture in Quebec city downtown.jpg",
+    "notes": "",
+    "candidate": "statue-02.jpg"
+  },
+  {
+    "file": "without/statue-04.jpg",
+    "label": "without",
+    "category": "statue",
+    "source": "File:Bust of Germanicus, front - Getty Museum (2021.66).jpg",
+    "notes": "",
+    "candidate": "statue-03.jpg"
+  },
+  {
+    "file": "without/statue-05.jpg",
+    "label": "without",
+    "category": "statue",
+    "source": "File:Statue of Saint Paul by Ignazio Marabitti and Syracuse Cathedral's Baroque Facade.jpg",
+    "notes": "",
+    "candidate": "statue-04.jpg"
+  },
+  {
+    "file": "without/statue-06.jpg",
+    "label": "without",
+    "category": "statue",
+    "source": "File:Charlotte catherine de la Trémoille de Condé Guillain Louvre LP 400.JPG",
+    "notes": "",
+    "candidate": "statue-05.jpg"
+  },
+  {
+    "file": "without/statue-07.jpg",
+    "label": "without",
+    "category": "statue",
+    "source": "File:Reclining Figure Arch Leg San Diego Museum of Art May S. Marcy Sculpture Garden.jpg",
+    "notes": "",
+    "candidate": "statue-06.jpg"
+  },
+  {
+    "file": "without/statue-08.jpg",
+    "label": "without",
+    "category": "statue",
+    "source": "File:Portrait Bust with Inscription, front - Getty Museum (85.AA.352).jpg",
+    "notes": "",
+    "candidate": "statue-07.jpg"
+  },
+  {
+    "file": "without/statue-09.jpg",
+    "label": "without",
+    "category": "statue",
+    "source": "File:Statue of Liberty (Unsplash UGi Ng56FRI).jpg",
+    "notes": "",
+    "candidate": "statue-08.jpg"
+  },
+  {
+    "file": "without/statue-10.jpg",
+    "label": "without",
+    "category": "statue",
+    "source": "File:Statues of St. John Chrysostom and Blessed Mainardo, Urbino Cathedral, Italy.jpg",
+    "notes": "",
+    "candidate": "statue-09.jpg"
+  },
+  {
+    "file": "without/statue-11.jpg",
+    "label": "without",
+    "category": "statue",
+    "source": "File:Reclining Figure, elmwood sculpture by Henry Moore 04.jpg",
+    "notes": "",
+    "candidate": "statue-10.jpg"
+  },
+  {
+    "file": "without/statue-12.jpg",
+    "label": "without",
+    "category": "statue",
+    "source": "File:Marble Portrait Bust of a Woman with a Scroll MET DP345057.jpg",
+    "notes": "",
+    "candidate": "statue-11.jpg"
+  },
+  {
+    "file": "without/statue-13.jpg",
+    "label": "without",
+    "category": "statue",
+    "source": "File:Reclining Figure, elmwood sculpture by Henry Moore 03.jpg",
+    "notes": "",
+    "candidate": "statue-13.jpg"
+  },
+  {
+    "file": "without/statue-14.jpg",
+    "label": "without",
+    "category": "statue",
+    "source": "File:Marble Portrait Bust of a Woman with a Scroll MET DP345059.jpg",
+    "notes": "",
+    "candidate": "statue-14.jpg"
+  },
+  {
+    "file": "without/statue-15.jpg",
+    "label": "without",
+    "category": "statue",
+    "source": "File:Statue of Liberty National Monument, New York, United States (Unsplash 72AmipMdx0Q).jpg",
+    "notes": "",
+    "candidate": "statue-15.jpg"
+  },
+  {
+    "file": "without/statue-16.jpg",
+    "label": "without",
+    "category": "statue",
+    "source": "File:Augustus Bronze X23322 NAMAthens.jpg",
+    "notes": "",
+    "candidate": "statue-16.jpg"
   },
   {
     "file": "without/toy-01.jpg",
     "label": "without",
     "category": "toy",
-    "source": "File:Realistic Doll (Unsplash).jpg",
-    "notes": "ball-jointed doll with a realistic face"
+    "source": "File:Christmas holiday model (Unsplash).jpg",
+    "notes": "",
+    "candidate": "full-06.jpg"
   },
   {
     "file": "without/toy-02.jpg",
     "label": "without",
     "category": "toy",
-    "source": "File:Minifigure in Offroad.jpg",
-    "notes": "toy figure on a toy motorbike"
+    "source": "File:Mother-and-Child Doll MET DT258529.jpg",
+    "notes": "",
+    "candidate": "toy-01.jpg"
+  },
+  {
+    "file": "without/toy-03.jpg",
+    "label": "without",
+    "category": "toy",
+    "source": "File:MET 23 225 56 a O1 sf.jpg",
+    "notes": "",
+    "candidate": "toy-03.jpg"
+  },
+  {
+    "file": "without/toy-04.jpg",
+    "label": "without",
+    "category": "toy",
+    "source": "File:Stanley Chin, Toy Figure, c. 1941, NGA 27726.jpg",
+    "notes": "",
+    "candidate": "toy-04.jpg"
+  },
+  {
+    "file": "without/toy-05.jpg",
+    "label": "without",
+    "category": "toy",
+    "source": "File:Toys 2013-056-006 (15590190581).jpg",
+    "notes": "",
+    "candidate": "toy-07.jpg"
+  },
+  {
+    "file": "without/toy-06.jpg",
+    "label": "without",
+    "category": "toy",
+    "source": "File:Toy in the form of a male(?) figure MET DP364725.jpg",
+    "notes": "",
+    "candidate": "toy-09.jpg"
   }
 ]

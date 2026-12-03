@@ -42,10 +42,19 @@ Back to [[AI Collaboration Report – Iteration 5|AI-Collaboration-Report-–-It
 - [Sungmin, 11-29] "Lastly, check that it matches the plan guideline well."
 - [Sungmin, 11-29] "Fix it well. Update the PR too."
 
+## Design patterns in the Design Documentation ([#282], [#339])
+
+- [Sungmin, 12-03] "Now I want to do #282 too. First make the implementation plan; don't do it yet."
+- [Sungmin, 12-03] "Put this part in the document briefly too: "Observer (StateFlow): it is a built-in Kotlin feature, so there is little to describe. Facade (SessionManager): a good candidate; it can be the third if there is time.""
+- [Sungmin, 12-03] "First commit it and open the PR."
+- [Sungmin, 12-03] "Add the prompt log for this design pattern work too."
+
 [#265]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/265
 [#267]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/267
 [#278]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/278
+[#282]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/282
 [#286]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/286
 [#299]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/299
 [#325]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/325
 [#333]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/333
+[#339]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/339

@@ -154,6 +154,7 @@
 | 4.31 | 2026-12-02 | The person check's own photos: 261 photos from Wikimedia Commons, labeled by hand, replace the 50 of Iteration 3, a far person counts as no person, and the server's question was chosen on them ([#281]; 3.1). |
 | 4.32 | 2026-12-02 | The person check: the pass mark on our own photos leaves out the 27 from behind, which are reported alone, and photos without a person let through fall from ≤ 10 % to ≤ 5 % ([#281]; 3.1). |
 | 4.33 | 2026-12-02 | The Iteration 5 AI module tests in one layout: the plan by iteration, the status, and the results, the person check's included (Iter5-P16, P17; [#280], [#281]): 1.1, 1.2, 3, 6, Appendix B. |
+| 4.34 | 2026-12-03 | The alpha test of 11/30 (Iter5-P15, [#279]): the run, each scenario's result, the problems and what follows, *Changed* notes on the alpha plan and the beta build, the alpha plan's screen recording removed as never planned, and the Test Log row (5.1, 5.1.2, 5.2, 6). |
 
 </details>
 
@@ -1333,8 +1334,8 @@ To be completed in Iteration 5. Alpha testing is in class on 11/30: people in th
 
 ### 5.1 Plan
 
-- **Alpha: participants and setting.** Who, how many, and how the sessions run (in person with two phones, with screen recording).
-- **Alpha: scenarios.** The UAT stories of section 4 plus free exploration. Recorded: task completion, observed confusion, errors, and time per task.
+- **Alpha: participants and setting.** Who, how many, and how the sessions run (in person with two phones). *Changed in Iter5-P15 ([#279]):* two students of the course, each on their own phone with Pix 0.2.0 from ONE store; one of them tested alone (5.2).
+- **Alpha: scenarios.** The UAT stories of section 4 plus free exploration. Recorded: task completion, observed confusion, errors, and time per task. *Changed in Iter5-P15 ([#279]):* the five scenarios of the course's Alpha Testing Sheet, from UAT cycle 2's stories (4.3). Recorded: completion, where the tester got stuck, the SUS, and five questions of ours; not the time per task (5.2).
 - **Beta: release.** How the build is distributed (a GitHub release tag with the APK), its version and commit, and the release date. *Changed in Iter5-P14 ([#278]):* a ONE store update, not a GitHub release ([#277]); 5.1.2.
 - **Beta: participants and schedule.** The target number of external testers, how they are recruited, and the testing period. *Planned in Iter5-P14:* 5.1.2.
 - **Feedback and bugs (both).** How feedback is collected (a form, interviews, GitHub issues with the `bug` label), how bugs are triaged by severity, and how fixes are verified (a test that fails before the fix, then a rerun of the scenario). *Planned for the beta in Iter5-P14:* 5.1.5.
@@ -1398,7 +1399,7 @@ We split the UAT stories (4.3) by the number of phones they need.
 
 Both members of the pair take both roles, the photographer and the subject. Every tester does each of their stories at least once, in their own places and on their own networks, and then uses Pix freely. Among the out-of-class testers, only the pair gives data for O1.
 
-The beta build is the ONE store update after 0.2.0, with the fixes from the alpha test on 11/30. We submit it by 12/3, because the last review took two days (11/23 to 11/25). If it is not approved by 12/7, testers use 0.2.0. Its version and commit will be recorded in 5.2.
+The beta build is the ONE store update after 0.2.0, with the fixes from the alpha test on 11/30. We submit it by 12/3, because the last review took two days (11/23 to 11/25). If it is not approved by 12/7, testers use 0.2.0. Its version and commit will be recorded in 5.2. *Changed in Iter5-P15 ([#279]):* the beta uses 0.2.0 (`ea2ccdb`), since the alpha test found nothing to fix (5.2).
 
 Release builds use the main AWS server. For 12/6–12/11, 박재완 raises its pose limit per address (`PIX_POSE_RATE_LIMIT`) from 5 to 20 requests an hour, the server's default (Design 2.8). A pair on the same Wi-Fi shares one address, so a limit of 5 would block them quickly. The daily limit for all users stays the same.
 
@@ -1465,6 +1466,44 @@ If the server goes down, the CloudWatch alarm emails the team about the 5xx resp
 - **Alpha.** Dates, number of testers, issues found with their severity, and which were fixed before the beta release, with links to issues and PRs.
 - **Beta.** The release used (tag; *changed in Iter5-P14:* the ONE store version), number of participants, and period; quantitative results (task completion, ratings) and the main qualitative feedback; bugs found with their severity and which were fixed before the final release, with links.
 
+#### Alpha test (In-Class, Iteration 5)
+
+The alpha test of 11/30 (Iter5-P15, [#279]). Two students of the course outside the team ran the five scenarios of the course's Alpha Testing Sheet as T1 and T2.
+
+**Run.** The testers used Pix 0.2.0 from ONE store (`ea2ccdb`) on their own phones, against the main AWS server. T1 tested on 11/30 and T2 on 12/1, as their sheets record. Both finished the setup before testing. The sheet's five scenarios are UAT cycle 2's stories (4.3). For each scenario, the tester marked the completion and wrote where they got stuck. Then they filled in the SUS, five questions of ours, and free comments. The filled sheets are kept outside the repository.
+
+| Scenario | T1 | T2 | Where the tester got stuck |
+|---|---|---|---|
+| S1 · US-13 · Join with a room code | Success, unaided | Not tested | T1: connecting took about 15 s |
+| S2 · US-10, US-12 · Live view and remote control | Success, with difficulty | Not tested | T1: a pinch on the live video did nothing, the flash button was not found, and A's phone did not change after B left |
+| S3 · US-2 · Pose guide from a gallery photo | Success, unaided | Success, unaided | — |
+| S4 · US-4 · AI pose suggestions | Success, unaided | Success, unaided | — |
+| S5 · FR-3.8, FR-3.11 · Saved guides in *My library* | Success, unaided | Success, unaided | — |
+
+**Summary.**
+
+- Every scenario that was tried was completed. Only S2 was hard, for T1.
+- T1 ran S1 and S2 as the subject (B). T2 had no partner and skipped them, as our notice in the test's Slack channel allowed.
+- SUS: 90 from T1 and 92.5 from T2, a mean of 91.3. The user test of Iteration 3 scored 77.9 (4.1).
+- Both rated the AI poses, the outline's fit, and the tip 5 out of 5. T1 was not sure which tip the question meant.
+- As the subject, T1 found moving the guide the most helpful control.
+- T1 would use Pix to find poses in a self-service photo booth, and T2 for full-length photos.
+- Both liked the number of AI poses. T1 found four just right. T2 thought it would help people who struggle to choose a pose.
+
+**Problems found and what follows.** The testers' comments in the sheet. None was reproduced, so none got a severity (5.1.5) or an issue, and nothing was fixed before the beta.
+
+| Problem | Scenario · tester | What follows |
+|---|---|---|
+| Connecting took about 15 s; the sheet expects 10 s | S1 · T1 | Not reproduced: two of us tried on two phones on 12/3. The beta measures the connection time (5.1.1, O1) |
+| A pinch on the live video did not change the zoom | S2 · T1 | Not reproduced, as above. No issue |
+| A's phone did not change after B left | S2 · T1 | Not reproduced, as above. No issue |
+| The flash button was not found | S2 · T1 | No change to Pix. The step said "the flash button at the top", but flash has been inside the camera menu since [#272] |
+| The tester did not know which tip Q4 meant | Q4 · T1 | No change. The beta's survey rates the tip again (5.1.5) |
+| AI poses for several people should keep the number of people | T1's comment | No fix decided |
+| The original photo, shown faintly, would help to copy details such as the facial expression | T1's comment | No fix decided |
+
+**For the beta.** The beta uses 0.2.0, since the alpha test found nothing to fix (5.1.2).
+
 ---
 
 ## 6. Test Log
@@ -1475,6 +1514,7 @@ One row per recorded run, newest first, so the history of the numbers shows at a
 |---|---|---|---|---|---|
 | 2026-12-03 | 5 | AI module tests: the person check on 261 photos of our own and on 8,000 of Wake Vision | `6f231f2` | Both marks pass on both sets. Our own photos: 3 of 69 people refused (4.3 %), 1 of 165 photos without a person let through (0.6 %). Wake Vision's clear core: 146 of 4,000 people refused (3.7 %), 24 of 4,000 let through (0.6 %) | [3.2](#32-results), [record](#run-2026-12-03-person-check) |
 | 2026-12-01 | 5 | AI module tests: one pass of 1,784 candidates in six instances, their outlines and screenshot cuts on an SM-S918N, and the judge's validation | `ea2ccdb` | All measured thresholds pass | [3.2](#32-results), [record](#run-2026-12-01-ai-module-tests) |
+| 2026-11-30 | 5 | Alpha test: two students of the course on their own phones, the five scenarios of the course's sheet; T2's sheet dated 12/1 | `ea2ccdb` | Every scenario tried was completed; T2 skipped S1–S2 without a partner. SUS 90 and 92.5. Three problems not reproduced, a step out of date, and two requests; nothing fixed before the beta | 5.2 |
 | 2026-11-23 | 5 | UAT cycle 2 in class: a tester of another team and a TA, the five stories in 51 steps | `ebc0175` | All five stories pass: 102 of 102 marks accepted. Satisfaction 3, all from the TA, on the role after connecting, the time to reconnect, *Choose another photo*, the two confirm steps, and the ♥; follow-ups in 4.4 | 4.4 |
 | 2026-11-20 | 4 | AI module tests: the tips of one run, 50 of them checked by the four of us | `78287b5` | Tips pass: 46 of 50 (92.0 %) by most of us; 한준형 failed 12 of the 14 guide-outline sentences; 22 of 50 tips ask for no change | 3.2; [record](#run-2026-11-20-tips-check) |
 | 2026-11-20 | 4 | Integration scripts on the phones (IT-6, 7, 10, 14–18, 20–24, 26, 35–38), from 11/19 | `44de211`, `752b7c3` | 18 of 18 pass; the other scripts gained no step and were not rerun. Times by eye, not measured; NFR-1 1.15 s and the shutter 0.26 s from [#208] | 2.2.2, 2.2.3; [record](#run-2026-11-20-integration-scripts) |

@@ -143,6 +143,7 @@
 | 4.26 | 2026-11-26 | Iter5-A15 ([#329]): `SessionGuideKeeper` and `poseGuideId`, so both phones keep each other's guides and candidates; `guide.restore` and *Undo* on both phones; *Subject view*'s tip beside the toggle; the dialogs' buttons (2.5.1, 2.6.3, 2.6.5, 2.8). |
 | 4.27 | 2026-11-26 | Two-phone sync fixes: a guide gesture without a final value settles on the mirror, the description field asks again after a one-sided drop, each reader of `incoming` has its own queue, an unmoved finger sends no brightness, 0 EV is reported when the camera opens, and Back undoes the pick of a subject who left (2.4, 2.6.5, 2.8). |
 | 4.28 | 2026-12-02 | The server's person check refuses a far person: its question asks for a real, living person taller than a fifth of the photo ([#281]; 2.6.3). |
+| 4.29 | 2026-12-03 | Design patterns (Iter5-P18, [#282]): Adapter (`CameraFrameSource`) and Command (the subject's requests and `RemoteControlHandler`) in detail, and why the other candidates are not (3). |
 
 </details>
 
@@ -3773,7 +3774,9 @@ swpp-2026-project-team-10/
 
 ## 3. Design Patterns (Iteration 5)
 
-To be written in Iteration 5, with at least two patterns in detail. Each lists its location, the problem it solves, why it was chosen, its benefit, a short snippet, and the component roles. Candidates the code already uses:
+Two patterns are described in detail: Adapter (3.1) and Command (3.2). Each gives its place in the code, the problem, why it was chosen, its benefit, the roles, a class diagram, and a snippet from the code at `8c3c820`. In the snippets, doc comments are left out, and other lines left out are marked `// …`.
+
+Candidates the code already uses:
 
 | Pattern | Where | Problem it addresses |
 |----|----|----|
@@ -3783,6 +3786,223 @@ To be written in Iteration 5, with at least two patterns in detail. Each lists i
 | **Strategy** | `SessionEntry` (room code, invitation); mask smoothing (one set of functions in `MaskSmoothing.kt` today) | Change how a session starts, or how the mask is cleaned, without changing callers |
 | **Command** | `camera.*` and `guide.move` messages, handled by `RemoteControlHandler` | Remote actions as objects that can be validated, queued, cancelled, and logged |
 | **Repository / Facade** | `GuideRepository`, `SessionManager` | A simple interface over CameraX, ML Kit, WebRTC, and the network, which also makes fakes possible |
+
+The other candidates are not described in detail:
+
+- **State and Strategy.** `SessionState` and `SessionEntry` are sealed data types. `RtcSessionManager` reads them in `when` branches, so no state or strategy object has behavior of its own, as the GoF patterns need. Mask smoothing is one set of functions.
+- **Observer.** `StateFlow` is Kotlin's own form of the pattern, so Pix adds little to describe. Screens and syncers collect it, as `SessionViewModel` does with `session.state.collect { onState(it) }`.
+- **Facade.** `SessionManager` fits: one interface over the signaling socket, the peer connection, and the data channels (`RtcSessionManager`), which also lets tests use a fake. It is not described in detail in this iteration.
+
+### 3.1 Adapter: camera frames into WebRTC
+
+**Where.** `session/CameraFrameSource.kt` adapts the camera module's `FrameSink` (`camera/CameraController.kt`) to WebRTC's `CapturerObserver`. `WebRtcPeerConnectionClient` and `SessionViewModel` connect the two sides (2.6.4).
+
+**Problem.** The photographer's camera must feed the video stream. CameraX gives `ImageProxy` frames in YUV_420_888 on its analysis thread. WebRTC takes `VideoFrame`s through a video source's `CapturerObserver`. The two interfaces do not match. The frames also need the front camera's flip and the crop to what the preview shows. The camera module must not depend on WebRTC.
+
+**Why this pattern.** CameraX must stay the only camera owner, so WebRTC's own camera capturer is not an option (AD-4). The camera module already hands each frame to one small interface, `FrameSink`. An adapter that implements it and calls `CapturerObserver` joins the two sides without changing either.
+
+**Benefit.**
+
+- `camera/` has no WebRTC import. Its tests run without WebRTC, and `CameraFrameSourceTest` tests the adapter alone.
+- The format work (NV21, the flip, the crop, the buffer pool) is in one class.
+- Streaming starts and stops by setting the sink and clearing it (`setFrameSink(null)`). With no video source, `observer` is null and frames are dropped.
+
+| Role | Class | What it does |
+|---|---|---|
+| Client | `CameraXController` | Calls `frameSink?.onFrame(frame, mirrored)` for each analysis frame |
+| Target | `FrameSink` | `onFrame(image, mirrored)`: the interface the client knows |
+| Adapter | `CameraFrameSource` | Converts YUV_420_888 to NV21, flips front-camera frames, crops to the preview's area, and passes a `VideoFrame` with its rotation and time |
+| Adaptee | WebRTC `CapturerObserver` | `onFrameCaptured(frame)`: the video source's input |
+| Wiring | `WebRtcPeerConnectionClient`, `SessionViewModel` | Set `observer` to the video source's `capturerObserver`, and pass `session.videoSink()` to `setFrameSink` while the photographer is in a session |
+
+```mermaid
+classDiagram
+  direction LR
+  class CameraXController {
+    -frameSink FrameSink?
+    +setFrameSink(sink)
+  }
+  class FrameSink {
+    <<interface>>
+    +onFrame(image, mirrored)
+  }
+  class CameraFrameSource {
+    +observer CapturerObserver?
+    -pool ArrayBlockingQueue
+    +onFrame(image, mirrored)
+  }
+  class CapturerObserver {
+    <<interface>>
+    +onFrameCaptured(frame)
+  }
+  CameraXController --> FrameSink : calls
+  FrameSink <|.. CameraFrameSource : implements
+  CameraFrameSource --> CapturerObserver : adapts to
+```
+
+```kotlin
+// camera/CameraController.kt: the Target
+fun interface FrameSink {
+    fun onFrame(image: ImageProxy, mirrored: Boolean)
+}
+
+// session/CameraFrameSource.kt: the Adapter
+class CameraFrameSource(private val clock: () -> Long = System::nanoTime) : FrameSink {
+
+    @Volatile
+    var observer: CapturerObserver? = null
+
+    // …
+
+    override fun onFrame(image: ImageProxy, mirrored: Boolean) {
+        try {
+            val observer = observer ?: return
+            if (image.format != ImageFormat.YUV_420_888) return
+            // … YUV_420_888 to NV21, the front camera's flip, and the crop to the preview's area
+            val frame = VideoFrame(buffer, rotation, clock())
+            observer.onFrameCaptured(frame)
+            frame.release()
+            // …
+        } finally {
+            image.close()
+        }
+    }
+}
+
+// session/WebRtcPeerConnectionClient.kt: the Adaptee joined
+frameSource.observer = source.capturerObserver
+```
+
+### 3.2 Command: the subject's remote control
+
+**Where.** The commands are the subject's requests among the `SessionMessage` types (`session/protocol/SessionMessage.kt`), such as `camera.flash.set`, `guide.remove`, and `guide.restore` (2.5.1). `SubjectViewModel` creates them on the subject's phone. `RemoteControlHandler` runs them on the photographer's phone (2.6.5).
+
+**Problem.** The subject changes a camera and a guide that are on another phone. Each request crosses the data channel and may arrive after the photographer changed the same value. The photographer's phone owns the camera and the guide state (AD-7), so it must check each request before it applies it, and answer it.
+
+**Why this pattern.** Each request is a command object: a `SessionMessage` that holds everything needed to carry it out. The subject only creates and sends it. One handler on the photographer's phone decides whether and how to run it. In GoF Command, the command runs itself. Here the handler runs it, because the command crosses the network as JSON, and only the photographer's phone has the camera and the guide.
+
+**Benefit.**
+
+- The subject's screens know nothing of CameraX or the guide store. They only send messages.
+- All checks are in one place: a camera without a flash, the timer's countdown, a guide since replaced, and the zoom held by the other phone (FR-7.6).
+- Each command is answered with `camera.state`, so a refused request puts the subject's control back. Each applied command becomes a `RemoteAction`, which Camera shows as a notice (FR-7.4).
+- A command can be undone: `guide.remove` keeps the guide and its state, so `guide.restore` puts it back (FR-7.2).
+- `RemoteControlHandlerTest` feeds commands to the handler with fakes, without a network.
+
+| Role | Class | What it does |
+|---|---|---|
+| Client | `SubjectViewModel` (subject) | Creates a command from a tap, such as `SessionMessage.FlashSet(next)`, and sends it |
+| Command | `SessionMessage` subtypes: `ZoomSet`, `FlashSet`, `GuideRemove`, `GuideRestore`, … | Holds the request's data. It travels in the envelope of 2.5.1 |
+| Transport | `SessionManager` | `send` on one phone, `incoming` on the other |
+| Invoker | `SessionViewModel` (photographer) | Passes each received message to `handle` |
+| Handler | `RemoteControlHandler` | Checks the command, runs it on the receivers, confirms it as a `RemoteAction`, and answers with `camera.state` |
+| Receivers | `CameraController`, `GuideRepository` | Do the work: `setZoom`, `setFlash`, `setGuide`, … |
+
+```mermaid
+classDiagram
+  direction LR
+  class SubjectViewModel {
+    +onFlashTap()
+  }
+  class SessionMessage {
+    <<sealed interface>>
+  }
+  class FlashSet {
+    +mode FlashMode
+  }
+  class GuideRemove {
+    +guideId String
+  }
+  class GuideRestore {
+    +guideId String
+  }
+  class SessionManager {
+    <<interface>>
+    +incoming Flow
+    +send(message)
+  }
+  class RemoteControlHandler {
+    -removed Pair?
+    +actions SharedFlow
+    +handle(message)
+  }
+  class CameraController {
+    <<interface>>
+    +setZoom(ratio, final)
+    +setFlash(mode)
+  }
+  class GuideRepository {
+    <<interface>>
+    +setGuide(guide)
+    +update(final, change)
+  }
+  SessionMessage <|.. FlashSet
+  SessionMessage <|.. GuideRemove
+  SessionMessage <|.. GuideRestore
+  SubjectViewModel ..> FlashSet : creates
+  SubjectViewModel --> SessionManager : send
+  SessionManager ..> RemoteControlHandler : incoming
+  RemoteControlHandler --> CameraController
+  RemoteControlHandler --> GuideRepository
+```
+
+```kotlin
+// ui/session/SubjectViewModel.kt (subject): the Client creates and sends a command
+fun onFlashTap() {
+    // …
+    _uiState.update { it.copy(flash = next) }
+    session.send(SessionMessage.FlashSet(next))
+    Timings.mark("flash.sent", "$next")
+}
+
+// session/protocol/SessionMessage.kt: a Command
+@Serializable
+@SerialName("camera.flash.set")
+data class FlashSet(val mode: FlashMode) : SessionMessage
+
+// ui/session/SessionViewModel.kt (photographer): the Invoker
+launch { session.incoming.collect { remoteControl.handle(it) } }
+
+// session/RemoteControlHandler.kt (photographer): the Handler checks each command and runs it
+fun handle(message: SessionMessage) {
+    when (message) {
+        // …
+        is SessionMessage.FlashSet -> handleFlash(message)
+        // …
+        is SessionMessage.GuideRemove -> handleGuideRemove(message)
+        is SessionMessage.GuideRestore -> handleGuideRestore(message)
+        // …
+    }
+}
+
+private fun handleFlash(request: SessionMessage.FlashSet) {
+    Timings.mark("flash.received", "${request.mode}")
+    if (camera.capabilities.value?.hasFlash != true || photographerCounting) {
+        send(camera.zoom.value, Role.PHOTOGRAPHER, final = true)
+        return
+    }
+    // … the newest request wins: camera.setFlash(request.mode), then the answer
+}
+
+private fun handleGuideRemove(request: SessionMessage.GuideRemove) {
+    val guide = guides.guide.value ?: return
+    if (guide.id != request.guideId) return
+    val state = guides.state.value
+    removed = guide to state
+    guides.setGuide(null)
+    confirm(RemoteAction.GuideRemove(guide, state), "guide.remove.applied", guide.id)
+}
+
+private fun handleGuideRestore(request: SessionMessage.GuideRestore) {
+    val (guide, state) = removed ?: return
+    if (guide.id != request.guideId || guides.guide.value != null) return
+    removed = null
+    attributeGuideChanges(Role.SUBJECT)
+    guides.setGuide(guide)
+    guides.update(final = true) { state }
+    confirm(RemoteAction.GuideRestore, "guide.restore.applied", guide.id)
+}
+```
 
 [#13]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/13
 [#45]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/45

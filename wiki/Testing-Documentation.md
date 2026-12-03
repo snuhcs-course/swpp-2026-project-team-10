@@ -155,6 +155,7 @@
 | 4.32 | 2026-12-02 | The person check: the pass mark on our own photos leaves out the 27 from behind, which are reported alone, and photos without a person let through fall from ≤ 10 % to ≤ 5 % ([#281]; 3.1). |
 | 4.33 | 2026-12-02 | The Iteration 5 AI module tests in one layout: the plan by iteration, the status, and the results, the person check's included (Iter5-P16, P17; [#280], [#281]): 1.1, 1.2, 3, 6, Appendix B. |
 | 4.34 | 2026-12-03 | The alpha test of 11/30 (Iter5-P15, [#279]): the run, each scenario's result, the problems and what follows, *Changed* notes on the alpha plan and the beta build, the alpha plan's screen recording removed as never planned, and the Test Log row (5.1, 5.1.2, 5.2, 6). |
+| 4.35 | 2026-12-03 | Iteration 5 results (Iter5-P19, [#283]): unit tests and coverage at `0de1a6d`, the integration scripts with Iteration 5 steps and IT-40 to IT-44 on the phones, the store's build on cellular data, the NFRs, the dropped cutout and live-view measure, and the Test Log rows (2.2, 4.4, 6, Appendix B). |
 
 </details>
 
@@ -677,11 +678,11 @@ The repository's `CLAUDE.md` files keep the short form.
 
 ### 2.2 Results
 
-Results are recorded at the close of each iteration and never overwritten; each table below gains a row or a column per iteration. Each run's details (devices, builds, networks, per-step results, and reruns) are in Appendix B: for Iteration 2, the [unit tests](#run-2026-10-23-unit-tests-and-coverage) and the [integration scripts](#run-2026-10-23-integration-scripts); for Iteration 3, the [unit tests](#run-2026-11-06-unit-tests-and-coverage) and the [integration scripts](#run-2026-11-06-integration-scripts); for Iteration 4, the [unit tests](#run-2026-11-20-unit-tests-and-coverage) and the [integration scripts](#run-2026-11-20-integration-scripts).
+Results are recorded at the close of each iteration and never overwritten; each table below gains a row or a column per iteration. Each run's details (devices, builds, networks, per-step results, and reruns) are in Appendix B: for Iteration 2, the [unit tests](#run-2026-10-23-unit-tests-and-coverage) and the [integration scripts](#run-2026-10-23-integration-scripts); for Iteration 3, the [unit tests](#run-2026-11-06-unit-tests-and-coverage) and the [integration scripts](#run-2026-11-06-integration-scripts); for Iteration 4, the [unit tests](#run-2026-11-20-unit-tests-and-coverage) and the [integration scripts](#run-2026-11-20-integration-scripts); for Iteration 5, the [unit tests](#run-2026-12-03-unit-tests-and-coverage) and the [integration scripts](#run-2026-12-03-integration-scripts).
 
 #### 2.2.1 Unit tests and coverage
 
-Each row is the run that closed an iteration, with the commands of 2.1.4. The Android suite is `:app:testDebugUnitTest` (JVM, Robolectric, and screen tests); the server suite is `uv run pytest` on fakeredis and SQLite. Coverage cells give line % / branch % for each layer of 2.1.2, and the first row gives the line targets. *Server core* is `signaling`, `store`, `accounts`, `invitations`, and `turn`; *server glue* is `main`, `config`, `errors`, and `db`. The class-to-layer assignment is in the [2026-10-23 record](#run-2026-10-23-unit-tests-and-coverage).
+Each row is the run that closed an iteration, with the commands of 2.1.4. The Android suite is `:app:testDebugUnitTest` (JVM, Robolectric, and screen tests); the server suite is `uv run pytest` on fakeredis and SQLite. Coverage cells give line % / branch % for each layer of 2.1.2, and the first row gives the line targets. *Server core* is `signaling`, `store`, `accounts`, `invitations`, and `turn`, with `privacy` and `retention` from Iteration 5; *server glue* is `main`, `config`, `errors`, and `db`. The class-to-layer assignment is in the [2026-10-23 record](#run-2026-10-23-unit-tests-and-coverage).
 
 | Run | Android tests passed | Server tests passed | App managers | App ViewModels | App Views | App adapters | App total | Server core | Server `poses` | Server glue | Server total |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -689,64 +690,70 @@ Each row is the run that closed an iteration, with the commands of 2.1.4. The An
 | Iteration 2 · 2026-10-23 · `23c620a` | 755 / 755 | 431 / 431 | 93.5 / 74.0 | 95.4 / 79.2 | 91.1 / 75.7 | 43.2 / 35.9 | 79.6 / 64.7 | 97.4 / 91.2 | 99.3 / 98.6 | 98.9 / 84.6 | 98.1 / 92.5 |
 | Iteration 3 · 2026-11-06 · `c842fa1` | 1,711 / 1,711 | 791 / 791 | 94.4 / 78.6 | 97.7 / 82.0 | 93.7 / 78.1 | 50.4 / 44.7 | 86.9 / 72.2 | 97.5 / 89.8 | 99.7 / 99.3 | 99.1 / 86.7 | 98.3 / 92.9 |
 | Iteration 4 · 2026-11-20 · `752b7c3` | 2,108 / 2,108 | 881 / 881 | 94.7 / 79.4 | 97.9 / 83.4 | 94.5 / 79.0 | 49.9 / 44.5 | 88.3 / 73.8 | 97.5 / 89.8 | 99.6 / 99.0 | 99.1 / 86.7 | 98.4 / 93.4 |
+| Iteration 5 · 2026-12-03 · `0de1a6d` | 2,791 / 2,791 | 911 / 911 | 94.9 / 80.0 | 98.2 / 84.5 | 95.6 / 80.7 | 53.6 / 46.0 | 90.0 / 75.8 | 97.4 / 90.2 | 99.6 / 99.0 | 99.1 / 86.7 | 98.3 / 93.3 |
 
-Evidence for Iteration 2: [Android tests](images/testing/it2_android_tests.png), [server tests](images/testing/it2_server_tests.png), [JaCoCo report](images/testing/it2_jacoco.png), and [pytest-cov report](images/testing/it2_pytest_cov.png). Evidence for Iteration 3: [Android tests](images/testing/it3_android_tests.png), [server tests](images/testing/it3_server_tests.png), [JaCoCo report](images/testing/it3_jacoco.png), and [pytest-cov report](images/testing/it3_pytest_cov.png). Evidence for Iteration 4: [Android tests](images/testing/it4_android_tests.png), [server tests](images/testing/it4_server_tests.png), [JaCoCo report](images/testing/it4_jacoco.png), and [pytest-cov report](images/testing/it4_pytest_cov.png). The earlier runs of each iteration are in the Test Log (6).
+Evidence for Iteration 2: [Android tests](images/testing/it2_android_tests.png), [server tests](images/testing/it2_server_tests.png), [JaCoCo report](images/testing/it2_jacoco.png), and [pytest-cov report](images/testing/it2_pytest_cov.png). Evidence for Iteration 3: [Android tests](images/testing/it3_android_tests.png), [server tests](images/testing/it3_server_tests.png), [JaCoCo report](images/testing/it3_jacoco.png), and [pytest-cov report](images/testing/it3_pytest_cov.png). Evidence for Iteration 4: [Android tests](images/testing/it4_android_tests.png), [server tests](images/testing/it4_server_tests.png), [JaCoCo report](images/testing/it4_jacoco.png), and [pytest-cov report](images/testing/it4_pytest_cov.png). Evidence for Iteration 5: [Android tests](images/testing/it5_android_tests.png), [server tests](images/testing/it5_server_tests.png), [JaCoCo report](images/testing/it5_jacoco.png), and [pytest-cov report](images/testing/it5_pytest_cov.png). The earlier runs of each iteration are in the Test Log (6).
 
 Failures, gaps, and follow-ups:
 
-- **Failed or skipped tests:** none in any of the three runs. No test is quarantined.
-- **Shortfalls against the targets:** none. The closest layer was Views at 91.1 % in Iteration 2, 93.7 % in Iteration 3, and 94.5 % in Iteration 4. Every app layer rose in Iteration 3, and every server group held or rose in lines. In Iteration 4 the three app layers with a 90 % target rose; the adapters fell from 50.4 % to 49.9 %, above their 30 % target, as the new `SensorPhoneTurns` runs only on a phone; the server groups held in lines, `poses` at 99.6 % against 99.7 %. The server core's branches were 89.8 % in the runs of Iterations 3 and 4, and 91.8 % and 90.6 % in first runs of the same commits (91.2 % in Iteration 2): some of its branches are taken only by timing. There is no branch target (2.1.2).
+- **Failed or skipped tests:** none in any of the four runs. No test is quarantined.
+- **Shortfalls against the targets:** none. The closest layer was Views at 91.1 % in Iteration 2, 93.7 % in Iteration 3, and 94.5 % in Iteration 4, and the managers at 94.9 % in Iteration 5. Every app layer rose in Iteration 3, and every server group held or rose in lines. In Iteration 4 the three app layers with a 90 % target rose; the adapters fell from 50.4 % to 49.9 %, above their 30 % target, as the new `SensorPhoneTurns` runs only on a phone; the server groups held in lines, `poses` at 99.6 % against 99.7 %. In Iteration 5 every app layer rose. The adapters count the phone's photos (`PhonePhotos`, [#320]) as `PhotoSaver` is counted, and stand at 51.0 % without them. The server core fell from 97.5 % to 97.4 % of lines with the new `privacy` and `retention`, and stays at 97.5 % without them; `poses` and the glue held. The server core's branches were 89.8 % in the runs of Iterations 3 and 4, and 91.8 % and 90.6 % in first runs of the same commits (91.2 % in Iteration 2): some of its branches are taken only by timing. There is no branch target (2.1.2).
 - **Server core in Iteration 2:** `invitations` and `turn` had no code yet, so the row covers three modules (Iter2-P15, Iter2-P16). The migration versions are omitted in both runs (2.1.3).
-- **Adapters:** `CameraXController`, `WebRtcPeerConnectionClient`, and `WebRtcRuntime` have no JVM test, because CameraX and libwebrtc do not load on the JVM. The integration scripts (2.1.5) run them. Without these three, the layer stood at 80.0 % in Iteration 3 and 78.9 % in Iteration 4. The plan to raise the layer is in 2.1.2.
+- **Adapters:** `CameraXController`, `WebRtcPeerConnectionClient`, and `WebRtcRuntime` have no JVM test, because CameraX and libwebrtc do not load on the JVM. The integration scripts (2.1.5) run them. Without these three, the layer stood at 80.0 % in Iteration 3, 78.9 % in Iteration 4, and 81.2 % in Iteration 5. The plan to raise the layer is in 2.1.2.
 - **Other untested regions:** calls into ML Kit, Credential Manager, and the signed-in socket; failure paths a fake does not raise (a Redis outage, FCM unreachable); the photo picker's callbacks; and glue that runs only in the app. Each run's list, with line counts, is in its record.
 - **Follow-ups:** `AppContainer.create` is a candidate for the exclusion list (2.1.3). The Iteration 2 acceptance cases without an automated test are listed in the [2026-10-23 integration record](#run-2026-10-23-integration-scripts).
-- **Mutation analysis:** not run in Iterations 2 to 4. It was first planned for Iteration 3, moved to Iteration 4, and then to Iteration 5 (2.1.7). The kickoff of Iteration 5 on 11/21 left it out too: not planned.
+- **Mutation analysis:** not run in Iterations 2 to 5. It was first planned for Iteration 3, moved to Iteration 4, and then to Iteration 5 (2.1.7). The kickoff of Iteration 5 on 11/21 left it out too: not planned.
 
 #### 2.2.2 Integration scripts
 
 Each cell is the phone run of a script of 2.1.5 in that iteration. *pass* means every step ran and passed; *pass, step not run* means the steps that ran passed and one did not run; *partial* means only part of the script ran; *covered by* names the later scripts that check the same flow; *not rerun* means the script gained no step in that iteration, so its last result stands; *—* means the script was not yet planned. Each iteration's column is one run; its record in Appendix B gives each script's date and build.
 
-| Script | Flow | Iteration 2 | Iteration 3 | Iteration 4 |
-|---|---|---|---|---|
-| IT-1 | Room-code session, same Wi-Fi | pass, one observation | pass | not rerun |
-| IT-2 | Invitation across networks | not run | pass | not rerun |
-| IT-3 | Invite link fallback | not run | pass | not rerun |
-| IT-4 | Reconnection | not run | pass | not rerun |
-| IT-5 | Guide sync and moves from both phones | pass, step not run | covered by IT-15, IT-32 | not rerun |
-| IT-6 | Remote zoom, brightness, flash, guide moves | partial | pass | pass |
-| IT-7 | Pose description | pass, step not run | covered by IT-17, IT-32, and the AI test (3.2) | pass |
-| IT-8 | Aspect ratios and saved photo | pass | pass | not rerun |
-| IT-9 | Saved guides | pass, step not run | covered by IT-26 | not rerun |
-| IT-10 | Zoom without stutter | pass on the S23 Ultra, S21 not run | pass | pass |
-| IT-11 | Sign-in and friends | partial, one phone | pass | not rerun |
-| IT-12 | Room-code session across networks | — | pass, one note | not rerun |
-| IT-13 | Korean | — | pass | not rerun |
-| IT-14 | Reference thumbnail on Subject view | — | pass | pass |
-| IT-15 | Guide from the subject's phone | — | pass | pass |
-| IT-16 | Network switch during a session | — | pass | pass |
-| IT-17 | Pose screens on both phones, *Save guide* on Subject view | — | pass | pass |
-| IT-18 | Selfie mode | — | pass | pass |
-| IT-19 | Candidates in each ratio | — | pass | not rerun |
-| IT-20 | Session photos on both phones | — | pass | pass |
-| IT-21 | Settings | — | pass, one note | pass |
-| IT-22 | Description filter | — | pass, one defect | pass |
-| IT-23 | First-use tutorial | — | pass | pass |
-| IT-24 | Prompt history on both phones | — | pass | pass |
-| IT-25 | Person check | — | pass | not rerun |
-| IT-26 | Guide library | — | pass | pass |
-| IT-27 | Saved poses | — | pass | not rerun |
-| IT-28 | Screenshot cut | — | pass | not rerun |
-| IT-29 | Screenshots from other apps | — | pass | not rerun |
-| IT-30 | Changes on screen | — | pass | not rerun |
-| IT-31 | Transitions between screens | — | pass | not rerun |
-| IT-32 | The guide and the pose flow | — | pass | not rerun |
-| IT-33 | Who takes the photo | — | pass | not rerun |
-| IT-34 | Camera's controls after the heuristic evaluation | — | pass | not rerun |
-| IT-35 | Back on the pose screens and the top bar | — | — | pass |
-| IT-36 | Why poses failed | — | — | pass |
-| IT-37 | Landscape photos and landscape poses | — | — | pass |
-| IT-38 | The controls that turn | — | — | pass |
-| IT-39 | Crash reports and usage data | — | — | partial, on emulators |
+| Script | Flow | Iteration 2 | Iteration 3 | Iteration 4 | Iteration 5 |
+|---|---|---|---|---|---|
+| IT-1 | Room-code session, same Wi-Fi | pass, one observation | pass | not rerun | not rerun |
+| IT-2 | Invitation across networks | not run | pass | not rerun | not rerun |
+| IT-3 | Invite link fallback | not run | pass | not rerun | not rerun |
+| IT-4 | Reconnection | not run | pass | not rerun | pass |
+| IT-5 | Guide sync and moves from both phones | pass, step not run | covered by IT-15, IT-32 | not rerun | pass |
+| IT-6 | Remote zoom, brightness, flash, guide moves | partial | pass | pass | pass |
+| IT-7 | Pose description | pass, step not run | covered by IT-17, IT-32, and the AI test (3.2) | pass | pass |
+| IT-8 | Aspect ratios and saved photo | pass | pass | not rerun | pass |
+| IT-9 | Saved guides | pass, step not run | covered by IT-26 | not rerun | not rerun |
+| IT-10 | Zoom without stutter | pass on the S23 Ultra, S21 not run | pass | pass | pass |
+| IT-11 | Sign-in and friends | partial, one phone | pass | not rerun | not rerun |
+| IT-12 | Room-code session across networks | — | pass, one note | not rerun | not rerun |
+| IT-13 | Korean | — | pass | not rerun | not rerun |
+| IT-14 | Reference thumbnail on Subject view | — | pass | pass | pass |
+| IT-15 | Guide from the subject's phone | — | pass | pass | not rerun |
+| IT-16 | Network switch during a session | — | pass | pass | pass |
+| IT-17 | Pose screens on both phones, *Save guide* on Subject view | — | pass | pass | pass |
+| IT-18 | Selfie mode | — | pass | pass | not rerun |
+| IT-19 | Candidates in each ratio | — | pass | not rerun | not rerun |
+| IT-20 | Session photos on both phones | — | pass | pass | pass |
+| IT-21 | Settings | — | pass, one note | pass | pass |
+| IT-22 | Description filter | — | pass, one defect | pass | not rerun |
+| IT-23 | First-use tutorial | — | pass | pass | not rerun |
+| IT-24 | Prompt history on both phones | — | pass | pass | not rerun |
+| IT-25 | Person check | — | pass | not rerun | pass |
+| IT-26 | Guide library | — | pass | pass | pass |
+| IT-27 | Saved poses | — | pass | not rerun | pass |
+| IT-28 | Screenshot cut | — | pass | not rerun | pass |
+| IT-29 | Screenshots from other apps | — | pass | not rerun | not rerun |
+| IT-30 | Changes on screen | — | pass | not rerun | pass |
+| IT-31 | Transitions between screens | — | pass | not rerun | covered by IT-43 |
+| IT-32 | The guide and the pose flow | — | pass | not rerun | pass |
+| IT-33 | Who takes the photo | — | pass | not rerun | pass |
+| IT-34 | Camera's controls after the heuristic evaluation | — | pass | not rerun | pass |
+| IT-35 | Back on the pose screens and the top bar | — | — | pass | pass |
+| IT-36 | Why poses failed | — | — | pass | not rerun |
+| IT-37 | Landscape photos and landscape poses | — | — | pass | not rerun |
+| IT-38 | The controls that turn | — | — | pass | not rerun |
+| IT-39 | Crash reports and usage data | — | — | partial, on emulators | not rerun |
+| IT-40 | What an account keeps, deleting it, the privacy policy | — | — | — | pass |
+| IT-41 | Remote focus, with the brightness beside the focus box | — | — | — | pass |
+| IT-42 | The self-timer and the camera menu | — | — | — | pass |
+| IT-43 | The phone's photos, and the pose flow's screens | — | — | — | pass |
+| IT-44 | The two phones in step through a short drop and at a shared control | — | — | — | pass |
 
 Notes:
 
@@ -766,6 +773,10 @@ Notes:
 - **Iteration 4:** the scripts that gained steps in Iteration 4 (IT-6, IT-7, IT-10, IT-14 to IT-18, IT-20 to IT-24, IT-26) and the new IT-35 to IT-38 ran on 11/19 at `44de211`. IT-6's two pinches at once (Iter4-A3) and the steps of Iter4-A6 on IT-7, IT-23, and IT-26 were merged on 11/20 and ran that day at `752b7c3`. Times by eye, not measured.
 - **IT-39, Iteration 4:** added on 11/20 with [#254], after the run above. It ran that day on two emulators against the AWS server: every event but `poses_ended` reached DebugView, nothing was sent with *Share usage data* off, and a test crash reached Crashlytics ([#256]). It did not run on the phones.
 - **Dropped in Iteration 4:** light mode ([#212]) and the QR connection ([#214]) were dropped on 11/20. Neither has a script, and NFR-5 over the QR hotspot was not measured.
+- **Iteration 5:** the scripts that gained steps in Iteration 5 (IT-4 to IT-8, IT-10, IT-14, IT-16, IT-17, IT-20, IT-21, IT-25 to IT-28, IT-30, IT-32 to IT-35) and the new IT-40 to IT-44 ran on 12/3, on a debug build of `dev` whose app code is that of 0.2.0 (`ea2ccdb`). IT-29 and IT-36 gained only new button names, and IT-43 checks IT-31's changed fade. Times by eye, not measured.
+- **IT-25, Iteration 5:** the friend at about 10 m still passed with the server's question that refuses a far person ([#336]).
+- **The store's build, Iteration 5:** 0.2.0 from ONE store, on cellular data against the main server: sign-in, a session, and poses passed.
+- **Dropped in Iteration 5:** the live view's sharpness after a reconnection ([#269]), as there was no time left for it, and the cutout as a guide ([#275]), judged not important enough, were closed on 11/26. Neither has a script.
 
 Of the 13 Iteration 2 user stories (R&S 4.4, Iter2-P21), 7 passed on the phones (US-1, 2, 3, 5, 10, 11, 13), 3 were partial (US-4, 6, 12), 2 had automated tests only (US-7, 8), and US-9 was not built. The [2026-10-23 record](#run-2026-10-23-integration-scripts) maps each story and each acceptance case to its tests and scripts.
 
@@ -773,18 +784,18 @@ Of the 13 Iteration 2 user stories (R&S 4.4, Iter2-P21), 7 passed on the phones 
 
 One row per NFR that the runs' scripts touch, measured by the method in R&S 5 ("How we check it"). The devices and logs are in the run records of 2.2.2.
 
-| NFR | Target | Iteration 2 (10/22–10/23) | Iteration 3 (11/04–11/06) | Iteration 4 (11/16–11/20) |
-|---|---|---|---|---|
-| NFR-1 | preview ≤ 2 s after a cold start | — | — | 1.15 s, the median of 10 cold starts on the S22, from the process start to the first preview frame (`PixTimings`, [#208]); not timed from the tap by screen recording |
-| NFR-2 | ≥ 30 fps while a guide is shown, dragged, or pinched | — | — | Not measured |
-| NFR-5 | ≤ 0.5 s on Wi-Fi; ≤ 0.8 s on cellular or relay | Not measured (no `Timings` log). The live view in `Streaming.mov` followed without a visible lag (IT-1) | 0.2 s on the same Wi-Fi and 0.3 s across networks (stopwatch); 0.3 s cellular with cellular and 0.5 s over the relay (IT-12). Sample count not recorded; about 0.3 s on one Wi-Fi by eye (IT-1) | Not run: no script with Iteration 4 steps measures it, and the QR hotspot was dropped ([#214]) |
-| NFR-6 | 720p and ≥ 24 fps on Wi-Fi; ≥ 480p and 15 fps on a weak network | — | Above the floor in the `stats` lines while photos went, on Wi-Fi and with the subject on cellular; values not noted (IT-20) | By eye, not measured (IT-20) |
-| NFR-7 | ≤ 0.3 s guide; ≤ 0.5 s remote action | Not measured. The guide and the brightness change followed without a visible lag (IT-5, IT-6) | The subject's guide on both phones at once, by eye; not computed from the two phones' logs (IT-15). Typed text on the other phone in about 0.3 s, and a guide drag shown at once while a photo was sent, by eye (IT-17, IT-20); the subject's zoom, brightness, flash, and guide moves applied in about 0.3 s, by eye (IT-6) | By eye, not measured (IT-6, IT-15, IT-17) |
-| NFR-8 | guide offset ≤ 3 % of the frame width | — | — | By eye, not measured (IT-37) |
-| NFR-9 | push ≤ 5 s (95 %); live ≤ 10 s | Not run (Iter2-P15 moved to Iteration 3) | Push 2 s; live view 2 s after *Accept* from the push and about 1 s from *See their camera*; 3 s from the invite link to the live view. Invitation count not recorded (IT-2, IT-3, IT-33) | Not run: IT-2, IT-3, and IT-33 gained no step |
-| NFR-10 | ≥ 90 % per network pair | Same Wi-Fi: every session connected, fewer than 10 per pair. Other pairs not run: campus-only server, no relay (Iter2-P16) | 10 of 10 in each of different Wi-Fi, Wi-Fi with cellular, cellular with cellular, and `relayOnly`; every same-Wi-Fi session connected (IT-12) | Not run: IT-12 gained no step |
-| NFR-11 | recover ≤ 10 s; no crash on a network switch. *Changed in Iter5-A2 ([#293]): a drop shorter than 30 s recovers.* | Not run (Iter2-P16 moved to Iteration 3) | About 5 s after 5 s of airplane mode on either phone, on one Wi-Fi and with the subject on cellular (IT-4); about 4 s from Wi-Fi to cellular, no crash (IT-16) | By eye, not measured (IT-16) |
-| NFR-19 | no stutter, no blank preview | S23 Ultra (10/22): no stutter before or after the fix, 30 fps, no lens switch (native 0.6×). S21 not run ([#93], `zoom_timings.py`) | On the S21 and the S22: no stutter or blank preview, and the last frame shown at a lens switch, by eye; frame intervals not measured (IT-10) | By eye, not measured (IT-10). The shutter, measured for [#208] on the S22 on 11/16, medians of 8: the photo taken 0.26 s after the press with the front camera and 0.39 s with the rear one in the dark; the preview without a new frame 0.13 s and 0.19 s |
+| NFR | Target | Iteration 2 (10/22–10/23) | Iteration 3 (11/04–11/06) | Iteration 4 (11/16–11/20) | Iteration 5 (12/03) |
+|---|---|---|---|---|---|
+| NFR-1 | preview ≤ 2 s after a cold start | — | — | 1.15 s, the median of 10 cold starts on the S22, from the process start to the first preview frame (`PixTimings`, [#208]); not timed from the tap by screen recording | Not measured: no script with Iteration 5 steps times a cold start |
+| NFR-2 | ≥ 30 fps while a guide is shown, dragged, or pinched | — | — | Not measured | Not measured |
+| NFR-5 | ≤ 0.5 s on Wi-Fi; ≤ 0.8 s on cellular or relay | Not measured (no `Timings` log). The live view in `Streaming.mov` followed without a visible lag (IT-1) | 0.2 s on the same Wi-Fi and 0.3 s across networks (stopwatch); 0.3 s cellular with cellular and 0.5 s over the relay (IT-12). Sample count not recorded; about 0.3 s on one Wi-Fi by eye (IT-1) | Not run: no script with Iteration 4 steps measures it, and the QR hotspot was dropped ([#214]) | Not run: IT-1 and IT-12 gained no step |
+| NFR-6 | 720p and ≥ 24 fps on Wi-Fi; ≥ 480p and 15 fps on a weak network | — | Above the floor in the `stats` lines while photos went, on Wi-Fi and with the subject on cellular; values not noted (IT-20) | By eye, not measured (IT-20) | By eye, not measured (IT-20). The live view after a reconnection was not measured: [#269] was dropped |
+| NFR-7 | ≤ 0.3 s guide; ≤ 0.5 s remote action | Not measured. The guide and the brightness change followed without a visible lag (IT-5, IT-6) | The subject's guide on both phones at once, by eye; not computed from the two phones' logs (IT-15). Typed text on the other phone in about 0.3 s, and a guide drag shown at once while a photo was sent, by eye (IT-17, IT-20); the subject's zoom, brightness, flash, and guide moves applied in about 0.3 s, by eye (IT-6) | By eye, not measured (IT-6, IT-15, IT-17) | By eye, not measured (IT-6, IT-17, IT-41, IT-42, IT-44) |
+| NFR-8 | guide offset ≤ 3 % of the frame width | — | — | By eye, not measured (IT-37) | By eye, not measured (IT-5) |
+| NFR-9 | push ≤ 5 s (95 %); live ≤ 10 s | Not run (Iter2-P15 moved to Iteration 3) | Push 2 s; live view 2 s after *Accept* from the push and about 1 s from *See their camera*; 3 s from the invite link to the live view. Invitation count not recorded (IT-2, IT-3, IT-33) | Not run: IT-2, IT-3, and IT-33 gained no step | Not measured: IT-2 and IT-3 gained no step; the live view in IT-33 by eye |
+| NFR-10 | ≥ 90 % per network pair | Same Wi-Fi: every session connected, fewer than 10 per pair. Other pairs not run: campus-only server, no relay (Iter2-P16) | 10 of 10 in each of different Wi-Fi, Wi-Fi with cellular, cellular with cellular, and `relayOnly`; every same-Wi-Fi session connected (IT-12) | Not run: IT-12 gained no step | Not run: IT-12 gained no step |
+| NFR-11 | recover ≤ 10 s; no crash on a network switch. *Changed in Iter5-A2 ([#293]): a drop shorter than 30 s recovers.* | Not run (Iter2-P16 moved to Iteration 3) | About 5 s after 5 s of airplane mode on either phone, on one Wi-Fi and with the subject on cellular (IT-4); about 4 s from Wi-Fi to cellular, no crash (IT-16) | By eye, not measured (IT-16) | By eye, not measured: drops recovered within 30 s, with no crash (IT-4, IT-16, IT-44) |
+| NFR-19 | no stutter, no blank preview | S23 Ultra (10/22): no stutter before or after the fix, 30 fps, no lens switch (native 0.6×). S21 not run ([#93], `zoom_timings.py`) | On the S21 and the S22: no stutter or blank preview, and the last frame shown at a lens switch, by eye; frame intervals not measured (IT-10) | By eye, not measured (IT-10). The shutter, measured for [#208] on the S22 on 11/16, medians of 8: the photo taken 0.26 s after the press with the front camera and 0.39 s with the rear one in the dark; the preview without a new frame 0.13 s and 0.19 s | By eye, not measured: no stutter, and a tapped zoom step glided on the S22 and the S21 (IT-10) |
 
 ---
 
@@ -1259,9 +1270,9 @@ UAT cycle 1, held in class on 11/16. Two students of other teams ran the five st
 |---|---|---|
 | While both phones pinch the zoom at once, the zoom jumps back and forth between the two, so the image shakes and the readout flickers. T2 suggests that while one phone zooms, the other cannot | US-12 · 3 · T1, T2 · 3, 3 | Built: the pinch that starts first holds the zoom until its fingers lift, and the other phone says who is zooming (Iter4-A3, [#236]) |
 | The subject cannot see the session's photos in Pix. *Subject view* has no thumbnail, and after leaving, Camera's thumbnail does not show them: they are only in the phone's gallery | US-12 · 11 · T1, T2 · 3, 4 | Built: in a session, *Subject view* and Camera show the session's photos as their thumbnail and open them in Pix's own viewer; outside a session, Camera's thumbnail opens Pix's album (Iter4-A2, [#235]; Iter4-A7, [#247]) |
-| The guide's outline is too simple: only a cutout, so hair or clothes blur or distort it. T2 would like the limbs and the face drawn | US-12 · 5 · T2 · 3 | *Open after Iteration 4:* on hold, as for the same feedback in 4.1: ML Kit's detection may err too much, and the tips help instead ([#213]). *Iteration 5:* a guide can show the person's cutout instead of the outline alone ([#275]) |
+| The guide's outline is too simple: only a cutout, so hair or clothes blur or distort it. T2 would like the limbs and the face drawn | US-12 · 5 · T2 · 3 | *Open after Iteration 4:* on hold, as for the same feedback in 4.1: ML Kit's detection may err too much, and the tips help instead ([#213]). *Iteration 5:* a guide can show the person's cutout instead of the outline alone ([#275]). *Dropped on 11/26:* judged not important enough |
 | The notice that the subject left shows only briefly on the photographer's phone. A photographer who is not looking at the screen misses it | US-10 · 6 · T1 · 4 | Built: the notice stays 10 s instead of 3 s, and goes once the subject is back (Iter4-A5, [#238]) |
-| The live view is a little less sharp after reconnecting | US-10 · 5 · T2 · 5 | *Open after Iteration 4:* not measured; [#238] was closed with the notice alone. *Iteration 5:* measured first, then decided ([#269]) |
+| The live view is a little less sharp after reconnecting | US-10 · 5 · T2 · 5 | *Open after Iteration 4:* not measured; [#238] was closed with the notice alone. *Iteration 5:* measured first, then decided ([#269]). *Dropped on 11/26:* not possible in the time left, so it was not measured |
 | Group photos, selfies, and video; swapping the photographer and the subject | T2's overall comment | No fix decided. A guide from a photo keeps every person in it (FR-2.5), and selfie mode works in a session too (FR-1.14), but no UAT step showed them. Video is out of scope before Iteration 5, and the roles are set for each session (R&S 2.3, 7) |
 | A guide that the subject adds shows no reference thumbnail on the photographer's phone (FR-3.9): the guide's image is sent without its photo | Said by the testers in the session | Built: the subject's phone sends the guide's photo just before its image (Iter4-A1, [#234]) |
 | The reference thumbnail cannot be hidden | Said by the testers in the session | Built: a drag past the side or a flick hides it and leaves a strip to bring it back, and its changes are animated (Iter4-A4, [#237]) |
@@ -1512,6 +1523,8 @@ One row per recorded run, newest first, so the history of the numbers shows at a
 
 | Date | Iteration | What ran | Commit | Outcome | Section |
 |---|---|---|---|---|---|
+| 2026-12-03 | 5 | Integration scripts on the phones (IT-4–8, 10, 14, 16, 17, 20, 21, 25–28, 30, 32–35, 40–44); the store's 0.2.0 on cellular data | `ea2ccdb` | 25 of 25 pass, and the store's build passes; the other scripts gained no step and were not rerun. Times by eye, not measured. The cutout ([#275]) and the live view after a reconnection ([#269]) were dropped and have no script | 2.2.2, 2.2.3; [record](#run-2026-12-03-integration-scripts) |
+| 2026-12-03 | 5 | Unit, Robolectric, screen, and adapter tests; server; coverage | `0de1a6d` | 2,791 + 911 tests, 0 failed; app 90.0 % (94.9 / 98.2 / 95.6 / 53.6); server 98.3 % | 2.2.1; [record](#run-2026-12-03-unit-tests-and-coverage) |
 | 2026-12-03 | 5 | AI module tests: the person check on 261 photos of our own and on 8,000 of Wake Vision | `6f231f2` | Both marks pass on both sets. Our own photos: 3 of 69 people refused (4.3 %), 1 of 165 photos without a person let through (0.6 %). Wake Vision's clear core: 146 of 4,000 people refused (3.7 %), 24 of 4,000 let through (0.6 %) | [3.2](#32-results), [record](#run-2026-12-03-person-check) |
 | 2026-12-01 | 5 | AI module tests: one pass of 1,784 candidates in six instances, their outlines and screenshot cuts on an SM-S918N, and the judge's validation | `ea2ccdb` | All measured thresholds pass | [3.2](#32-results), [record](#run-2026-12-01-ai-module-tests) |
 | 2026-11-30 | 5 | Alpha test: two students of the course on their own phones, the five scenarios of the course's sheet; T2's sheet dated 12/1 | `ea2ccdb` | Every scenario tried was completed; T2 skipped S1–S2 without a partner. SUS 90 and 92.5. Three problems not reproduced, a step out of date, and two requests; nothing fixed before the beta | 5.2 |
@@ -3027,6 +3040,90 @@ The photos the new question gets wrong are at the border: a person about a fifth
 
 By Wake Vision's distance label, the app finds 3,190 of the core's 3,299 near people, 623 of 653 at a medium distance, and 41 of 48 far.
 
+### Run 2026-12-03 unit tests and coverage
+
+- **Build:** `0de1a6d` on `dev`. Its app code is that of 0.2.0 (`ea2ccdb`); the server has the person check's question that refuses a far person ([#336]).
+- **Tester and machine:** Sungmin Jo, with Claude Code, on a MacBook Pro (Apple M5) with Android Studio's JBR 25.0.3 and Python 3.11.18.
+- **What ran:** the commands of 2.1.4, after a clean build; the server suite on fakeredis and SQLite, after `uv sync --locked`.
+- **Layers:** as in the [2026-10-23 record](#run-2026-10-23-unit-tests-and-coverage). The phone's photos from MediaStore (`PhonePhotos`, [#320]) count as an adapter, as `PhotoSaver` does. The server's `privacy` and `retention` ([#266]) count as server core. The same split, applied to `752b7c3`, gives Iteration 4's numbers exactly.
+- **Evidence:** [Android tests](images/testing/it5_android_tests.png), [server tests](images/testing/it5_server_tests.png), [JaCoCo report](images/testing/it5_jacoco.png), and [pytest-cov report](images/testing/it5_pytest_cov.png).
+
+| Suite | Tests | Passed | Failed | Skipped | Time |
+|---|---|---|---|---|---|
+| Android (`:app:testDebugUnitTest`) | 2,791 | 2,791 | 0 | 0 | 1 min 47 s of tests; 2 min 26 s with a clean build and the JaCoCo report |
+| Server (`uv run pytest`) | 911 | 911 | 0 | 0 | 61 s |
+
+Since the close of Iteration 4 (2,108 and 881), Iteration 5 added 683 Android and 30 server tests.
+
+| Layer | Line | Branch |
+|---|---|---|
+| App · managers and repositories | 94.9 % (4,480/4,719) | 80.0 % |
+| App · ViewModels | 98.2 % (2,637/2,686) | 84.5 % |
+| App · Views and Fragments | 95.6 % (9,513/9,946) | 80.7 % |
+| App · platform adapters | 53.6 % (1,430/2,669) | 46.0 % |
+| App · whole module | 90.0 % (17,785/19,759) | 75.8 % (11,647/15,358) |
+| Server · `signaling`, `store`, `accounts`, `invitations`, `turn`, `privacy`, `retention` | 97.4 % (1,487/1,527) | 90.2 % |
+| Server · `poses` | 99.6 % (783/786) | 99.0 % |
+| Server · `main`, `config`, `errors`, `db` | 99.1 % (330/333) | 86.7 % |
+| Server · whole package | 98.3 % (2,600/2,646) | 93.3 % (500/536) |
+
+The migration versions are omitted (2.1.3). Without `PhonePhotos`, the adapters stand at 51.0 % and the managers at 94.8 %. Without `privacy` and `retention`, the server core stands at 97.5 % (1,350/1,384).
+
+Untested regions, read from the untaken lines and branches and not yet added as cases:
+
+- **Adapters:** `CameraXController` (0 of 682 lines), `WebRtcPeerConnectionClient` (0 of 201), and `WebRtcRuntime` (0 of 25) need CameraX or libwebrtc, which do not load on the JVM; the scripts of 2.1.5 run them on the phones. Without these three, the layer stands at 81.2 % (1,430 of 1,761 lines). Most of the rest are calls into ML Kit (`SubjectSegmenter` 2 of 50, `MlKitPersonSignals` 0 of 22), Credential Manager (`CredentialManagerGoogleIdTokens` 0 of 20), the signed-in socket (`OkHttpPresenceSockets` 0 of 23), `DataStoreSignInStore` (0 of 23), the sensors (`CameraLevelMonitor` 19 of 36, `SensorPhoneTurns` 0 of 21), and Firebase (`FirebaseTelemetry` 0 of 16). `PhonePhotos` misses 15 of 169 lines, 10 of them in the functions that read the phone's permissions. `RtcSessionManager` misses 58 of 671 lines and 127 of 526 branches.
+- **Managers:** `SessionMessage` misses 63 of 294 lines and 187 of 420 branches, most of them in the code kotlinx.serialization generates (not checked case by case).
+- **Screens:** `ExposureBarView` (115 of 154 lines), `PhotoThumbnail.kt` (38 of 54), and `InlineIconSpan` (0 of 9); `SubjectFragment` 93.3 %, `CoachMarkLayout` 95.6 %, and `CameraFragment` 97.9 % of lines, with 180 untaken branches in `SubjectFragment` and 215 in `CameraFragment`. New in Iteration 5: `PhotoToGuideView` (140 of 153) and `ScenePhotoFragment` (24 of 30).
+- **Glue:** `core/`, `MainActivity`, and `PixApplication` (43.5 % of 363 lines; `AppContainer` 37 of 180) wire the real modules and run only in the app (2.1.3).
+- **Server:** `store/session_store.py` 91.9 % of lines (the Redis-outage branch, lines 35–42), `invitations/push.py` 90.7 % (FCM unreachable, and the database failing around a push), `signaling/registry.py` 93.7 %, and the new `retention.py` 88.5 % (a database failure during a pass, and the hourly pass).
+
+Shortfalls: none. The closest layer was the app's managers at 94.9 %. Every app layer rose since Iteration 4. The server core fell from 97.5 % to 97.4 % of lines with `privacy` and `retention`; `poses` and the glue held.
+
+Mutation analysis (2.1.7) did not run; the kickoff of Iteration 5 left it out.
+
+### Run 2026-12-03 integration scripts
+
+- **Build:** a debug build of `dev` on 12/3. Its app code is that of 0.2.0 (`ea2ccdb`), as no app change was merged after it.
+- **Phones:** a Galaxy S22 as the photographer and a Galaxy S23 Ultra as the subject, as in Iteration 4; a Galaxy S21 for IT-10.
+- **Server:** the AWS dev server, which deploys each push to `dev`.
+- **Testers:** Sungmin Jo and Joonhyung Han.
+- **Evidence:** no recording or log is attached. Times by eye, not measured.
+- **What ran:** the scripts that gained steps in Iteration 5, and the new IT-40 to IT-44. The other scripts gained no step and were not run again; their last results stand (2.2.2). IT-29 and IT-36 gained only new button names, and IT-43 checks IT-31's changed fade. The cutout ([#275]) and the live view after a reconnection ([#269]) were dropped on 11/26 and have no script.
+
+Each script ran with its setup in 2.1.5, except where the table says otherwise.
+
+| Script | Iteration 5 steps | Setup | Result |
+|---|---|---|---|
+| IT-4 | Reconnecting for 30 s, and the photographer's Camera saying who it reconnects with ([#293]) | — | pass |
+| IT-5 | A new guide with the camera's gestures ([#304]); *Remove guide* and *Undo* ([#298]), in the zoom row's place ([#327]) | — | pass |
+| IT-6 | Remote focus and the brightness beside it ([#273]); the zoom notice while the subject pinches ([#292]); the zoom readout's steps ([#310]); the subject's shutter ([#314]); the timer from the subject's phone ([#318]); the subject's guide panel ([#329]) | — | pass |
+| IT-7 | The options on *Generate poses* ([#274]); the scene photo straight to *Generate poses* ([#296]); the ratio during the shot ([#317]) | — | pass |
+| IT-8 | The subject's 1:1 in its 4:3 ([#329]) | — | pass |
+| IT-10 | A tapped zoom step glides ([#310]) | The S22 and the S21, the current build only | pass |
+| IT-14 | No guide of an earlier session while the next connects ([#268]) | Two phones and the AWS dev server, in place of the emulator and the server on the Mac | pass |
+| IT-16 | Back within 30 s ([#293]) | — | pass |
+| IT-17 | An option shown on the other phone ([#274]); a situation picked on the subject's phone, and its poses on both ([#276]); the tip closed by its button ([#327]) | — | pass |
+| IT-20 | "Receiving photo…" on Subject view ([#271]); *End session* asks first ([#298]); the phone's photos ([#320]) | — | pass |
+| IT-21 | *Settings* in the camera menu ([#272]); the grid and the horizon bar off ([#271]) | — | pass |
+| IT-25 | The message on the camera ([#296]); the friend at about 10 m with the server's question for a far person ([#336]) | — | pass |
+| IT-26 | Situations and memos ([#270]); history, favorites, and selecting several ([#297]) | — | pass |
+| IT-27 | Every candidate kept, a ♥ for a favorite ([#297]); both libraries in a session ([#329]) | — | pass |
+| IT-28 | The outline drawn as the photo goes to the corner ([#295]); photos from *Guide* › *Choose from the gallery* ([#297]) | — | pass |
+| IT-30 | A ratio change with an open tip, the focus box, and the subject's tap ([#317]) | — | pass |
+| IT-32 | *Reference confirm* with *Remove animations* ([#295]) | — | pass |
+| IT-33 | Whose camera each phone shows, and the red *Leave* ([#271]) | — | pass |
+| IT-34 | The guide-edit toggle and the guide's tint ([#271]); a new guide with the toggle off ([#304]); no hint over the image ([#306]); the largest font size ([#298]) | The S22 and the S23 Ultra, in place of the emulator | pass |
+| IT-35 | Back without a question, and *View* ([#297]); Back from *Generate poses* to the camera ([#296]); *No person found*'s Back ([#294]); the flow's steps ([#320]) | — | pass |
+| IT-40 | The whole script ([#266]) | — | pass |
+| IT-41 | The whole script ([#273]) | — | pass |
+| IT-42 | The whole script ([#272]), with the timer's ring ([#327]) | — | pass |
+| IT-43 | The whole script ([#320]) | — | pass |
+| IT-44 | The whole script ([#326]) | — | pass |
+
+**The store's build.** Pix 0.2.0 from ONE store, against the main server, on cellular data: sign-in, a session, and AI poses. Result: pass.
+
+Observations: every Iteration 5 step held, and no defect was found.
+
 [#47]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/47
 [#48]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/48
 [#50]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/50
@@ -3128,6 +3225,7 @@ By Wake Vision's distance label, the app finds 3,190 of the core's 3,299 near pe
 [#279]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/279
 [#280]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/280
 [#281]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/281
+[#283]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/283
 [#292]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/292
 [#293]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/293
 [#294]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/294
@@ -3139,8 +3237,10 @@ By Wake Vision's distance label, the app finds 3,190 of the core's 3,299 near pe
 [#306]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/306
 [#310]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/310
 [#314]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/314
+[#317]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/317
 [#318]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/318
 [#320]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/320
+[#326]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/326
 [#327]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/327
 [#329]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/329
 [#336]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/336

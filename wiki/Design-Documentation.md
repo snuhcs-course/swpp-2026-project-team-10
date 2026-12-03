@@ -144,17 +144,15 @@
 | 4.27 | 2026-11-26 | Two-phone sync fixes: a guide gesture without a final value settles on the mirror, the description field asks again after a one-sided drop, each reader of `incoming` has its own queue, an unmoved finger sends no brightness, 0 EV is reported when the camera opens, and Back undoes the pick of a subject who left (2.4, 2.6.5, 2.8). |
 | 4.28 | 2026-12-02 | The server's person check refuses a far person: its question asks for a real, living person taller than a fifth of the photo ([#281]; 2.6.3). |
 | 4.29 | 2026-12-03 | Design patterns (Iter5-P18, [#282]): Adapter (`CameraFrameSource`) and Command (the subject's requests and `RemoteControlHandler`) in detail, and why the other candidates are not (3). |
+| 4.30 | 2026-12-03 | The design as built through Iteration 5: the cutout ([#275]) and the live view's sharpness after a reconnection ([#269]) dropped on 11/26, so *Still open* is empty; `control.permission` dropped with FR-7.5; the Iteration 5 tasks' status, with UAT cycle 2's fixes, and what is left for the beta (2.5.1, 2.9). |
 
 </details>
 
-Audience: the development team. This page describes Pix's design as built through Iteration 4, and the plan for later iterations (2.9; R&S 4.1). The PR that builds a feature updates its design here. **TBD** and **TODO** mark open decisions. *Still open* below lists each with an owner, who updates this page in the PR that settles it. Requirement IDs (FR-, NFR-, US-) refer to the [Requirements and Specifications](Requirements-and-Specifications). Testing is described in the [Testing Documentation](Testing-Documentation).
+Audience: the development team. This page describes Pix's design as built through Iteration 5, and the plan for later iterations (2.9; R&S 4.1). The PR that builds a feature updates its design here. **TBD** and **TODO** mark open decisions. *Still open* below lists each with an owner, who updates this page in the PR that settles it. Requirement IDs (FR-, NFR-, US-) refer to the [Requirements and Specifications](Requirements-and-Specifications). Testing is described in the [Testing Documentation](Testing-Documentation).
 
 **Still open**
 
-| Decision | Current proposal | Owner | Decide by |
-|----|----|----|----|
-| The cutout as a guide (FR-2.2) | A guide can show the person's cutout from the reference photo, on both phones, drawn with the guide's opacity and never in a photo or the stream. Open: how the user switches between the outline and the cutout, for each guide or in the settings, and what is sent to the subject's phone, the reference copy it already gets or a larger one (AD-6, NFR-13; [#275]). | 한준형 | Iteration 5 |
-| The live view after a reconnection (NFR-6) | Measure the resolution, bitrate, and frame rate before a drop and after the reconnection first. Open: fix it, show a notice while the quality is low, or record it as a limit ([#269]). | 박재완 | Iteration 5 |
+None at the close of Iteration 5. The cutout as a guide ([#275]) was dropped on 11/26 as not important enough, and the live view after a reconnection ([#269]) as not possible in the time left.
 
 The tips' open question (Testing Documentation 3.2) is not planned: the kickoff of 11/21 left it out.
 
@@ -2033,7 +2031,7 @@ The situation the subject picked for AI poses, and whether the photographer's Ca
 { "v": 3, "t": "control.permission", "seq": 1, "ts": 1759212340000, "b": { "allowed": false } }
 ```
 
-Planned (FR-7.5, Could): sent after `hello` and at each change of the photographer's switch. While `allowed` is false, the subject's controls are disabled and the photographer drops every request. The type is in `SessionMessage`, but no phone sends it yet, so remote control is always allowed.
+Dropped with FR-7.5 at the kickoff of 11/21. It was planned to go after `hello` and at each change of the photographer's switch, with the subject's controls disabled and every request dropped while `allowed` is false. The type is in `SessionMessage`, but no phone sends it, so remote control is always allowed.
 
 </details>
 
@@ -3712,29 +3710,44 @@ Left out of Iteration 4 at its kickoff, for the UAT and its fixes: the remote-co
 
 | Task | Owner | Due | Status | Design |
 |----|----|----|----|----|
-| The documents and the issues (Iter5-P1, [#265]) | 조성민 | 11/23 | Open | — |
-| Privacy in the app: what Sign up collects, and deleting an account (Iter5-P2, [#266]) | 박재완 | 11/22 | Open | 2.5.3, 2.7, *Still open* |
-| UAT cycle 2 (Iter5-P3, [#267]) | 조성민 | 11/23 | Open | Testing Documentation 4.3, 4.4 |
-| A guide from an earlier session stays on the subject's phone (Iter5-P4, [#268]) | 박동제 | 11/25 | Open | 2.5.1, 2.6.5 |
-| The live view's sharpness after a reconnection (Iter5-P5, [#269]) | 박재완 | 11/25 | Open | 2.6.7, *Still open* |
-| The library's situations and memos (Iter5-P6, [#270]) | 한준형 | 11/26 | Open | 2.6.2, AD-16 |
-| UI fixes: switches for the grid and the horizon bar, "up to 30 s", and UAT cycle 2's opinions (Iter5-P7, [#271]) | 박재완 | 11/27 | Open | 2.6.2, 2.6.8 |
-| A self-timer for the shutter (Iter5-P8, [#272]) | 박재완 | 11/27 | Open | 2.2, 2.5.1, 2.6.2, 2.6.5, 2.6.8 |
-| Remote focus, with the brightness beside the focus box (Iter5-P9, [#273]) | 박동제 | 11/27 | Open | 2.5.1, 2.6.5, 2.6.8, 2.8 |
-| Options to choose on *Generate poses* (Iter5-P10, [#274]) | 박동제 | 11/27 | Open | 2.6.3, 2.6.5 |
-| The cutout as a guide (Iter5-P11, [#275]) | 한준형 | 11/27 | Open | AD-6, 2.5.1, 2.6.1, 2.6.8, *Still open* |
-| Pose generation started by the subject (Iter5-P12, [#276]) | 박동제 | 11/27 | Open | 2.5.1, 2.6.3, 2.6.5 |
-| ONE store: requested by 11/22, registered by 11/29 (Iter5-P13, [#277]) | 조성민 | 11/29 | Open | 2.8 |
-| The beta testing plan (Iter5-P14, [#278]) | 조성민 | 11/29 | Open | Testing Documentation 5 |
-| The alpha test in class (Iter5-P15, [#279]) | 조성민 | 11/30 | Open | Testing Documentation 5 |
-| AI module test: the outline on 100 photos (Iter5-P16, [#280]) | 박재완 | 12/1 | Open | 2.6.1; Testing Documentation 3 |
-| AI module test: the person check's precision and recall (Iter5-P17, [#281]) | 한준형 | 12/1 | Open | 2.6.3; Testing Documentation 3 |
-| Design patterns (Iter5-P18, [#282]) | 조성민 | 12/2 | Open | 3 |
-| Integration tests for the Iteration 5 flows (Iter5-P19, [#283]) | 조성민 | 12/3 | Open | Testing Documentation |
-| Integrate the Iteration 5 features (Iter5-P20, [#284]) | 조성민 | 12/3 | Open | — |
-| The Iteration 5 documents, demo README, and `iteration-5-demo` (Iter5-P21, [#285]) | All | 12/4 | Open | — |
+| The documents and the issues (Iter5-P1, [#265]) | 조성민 | 11/23 | Done | — |
+| Privacy in the app: what Sign up collects, and deleting an account (Iter5-P2, [#266]) | 박재완 | 11/22 | Done | 2.1, 2.5.3, 2.6.8, 2.7, 2.8 |
+| UAT cycle 2 (Iter5-P3, [#267]) | 조성민 | 11/23 | Done | Testing Documentation 4.3, 4.4 |
+| A guide from an earlier session stays on the subject's phone (Iter5-P4, [#268]) | 박동제 | 11/25 | Done | 2.1, 2.2, 2.5.1, 2.6.7 |
+| The live view's sharpness after a reconnection (Iter5-P5, [#269]) | 박재완 | 11/25 | Dropped | — |
+| The library's situations and memos (Iter5-P6, [#270]) | 한준형 | 11/26 | Done | AD-16, 2.1, 2.3, 2.5.1, 2.6.2, 2.6.3, 2.8 |
+| UI fixes: switches for the grid and the horizon bar, "up to 30 s", and UAT cycle 2's opinions (Iter5-P7, [#271]) | 박재완 | 11/27 | Done | 2.5.1, 2.6.2, 2.6.5, 2.6.8 |
+| A self-timer for the shutter (Iter5-P8, [#272]) | 박재완 | 11/27 | Done | 2.1, 2.2, 2.3, 2.5.1, 2.6.2, 2.6.5, 2.6.8, 2.8 |
+| Remote focus, with the brightness beside the focus box (Iter5-P9, [#273]) | 박동제 | 11/27 | Done | 2.2, 2.5.1, 2.6.5, 2.6.8, 2.8 |
+| Options to choose on *Generate poses* (Iter5-P10, [#274]) | 박동제 | 11/27 | Done | 2.1, 2.4, 2.6.3, 2.6.5 |
+| The cutout as a guide (Iter5-P11, [#275]) | 한준형 | 11/27 | Dropped | — |
+| Pose generation started by the subject (Iter5-P12, [#276]) | 박동제 | 11/27 | Done | 2.5.1, 2.6.3, 2.6.5 |
+| The zoom notice shows while the subject pinches (Iter5-A1, [#292]) | 박동제 | 11/27 | Done | 2.2, 2.5.1, 2.6.5, 2.8 |
+| Reconnecting lasts 30 s (Iter5-A2, [#293]) | 박동제 | 11/27 | Done | 1.1.3, 1.1.4, 2.3, 2.4, 2.6.7, 2.8 |
+| *No person found*: Back returns to *Add a pose guide* (Iter5-A3, [#294]) | 박동제 | 11/27 | Done | 2.6.2 |
+| A photo turns into its guide: it shrinks to the thumbnail, and the outline is drawn (Iter5-A4, [#295]) | 조성민 | 11/28 | Done | 2.3, 2.6.1 |
+| The scene photo goes straight to *Generate poses* (Iter5-A5, [#296]) | 박동제 | 11/28 | Done | 2.2, 2.4, 2.6.2, 2.6.3, 2.6.5 |
+| The library: history, favorites, and selecting several (Iter5-A6, [#297]) | 한준형 | 12/1 | Done | AD-16, 2.1, 2.3, 2.4, 2.6.2, 2.6.3, 2.8 |
+| Impeccable on Pix's screens (Iter5-A7, [#298]) | 조성민 | 12/2 | Done | 2.6.2, 2.6.3, 2.6.7, 2.8 |
+| A new guide starts with the camera's gestures (Iter5-A8, [#304]) | 박동제 | 11/28 | Done | 2.6.2 |
+| Camera drops the "Pinch to zoom" hint (Iter5-A9, [#306]) | 박동제 | 11/28 | Done | 2.6.8 |
+| A tap on the zoom readout glides to its step (Iter5-A10, [#310]) | 박동제 | 11/28 | Done | 2.2, 2.5.1, 2.6.5, 2.8 |
+| A shutter on *Subject view*: the subject takes the photo too (Iter5-A11, [#314]) | 박동제 | 11/29 | Done | 1.1.4, 2.5.1, 2.6.5, 2.6.8 |
+| The timer set from the subject's phone (Iter5-A12, [#318]) | 박동제 | 11/30 | Done | 2.5.1, 2.6.2, 2.6.5, 2.6.8 |
+| The phone's photos in Pix, and the pose flow's screens as one flow (Iter5-A13, [#320]) | 박재완 | 11/27 | Done | 2.1, 2.6.2, 2.6.3, 2.6.5, 2.8 |
+| Notices in the zoom row's place, the timer's ring, the tip's button, and the photo viewer (Iter5-A14, [#327]) | 박재완 | — | Done | 2.6.2, 2.6.3, 2.6.5, 2.8 |
+| Camera's line that says who watches, the guide's toolbar on *Subject view*, and 1:1 in its 4:3 (Iter5-A15, [#329]) | 박재완 | — | Done | 2.1, 2.5.1, 2.6.2, 2.6.3, 2.6.4, 2.6.5, 2.6.8, 2.8 |
+| ONE store: requested by 11/22, registered by 11/29 (Iter5-P13, [#277]) | 조성민 | 11/29 | Done | 2.8 |
+| The beta testing plan (Iter5-P14, [#278]) | 조성민 | 11/29 | Done | Testing Documentation 5 |
+| The alpha test in class (Iter5-P15, [#279]) | 조성민 | 11/30 | Done | Testing Documentation 5 |
+| AI module test: the outline on 100 photos (Iter5-P16, [#280]) | 박재완 | 12/1 | Done | Testing Documentation 3 |
+| AI module test: the person check's precision and recall (Iter5-P17, [#281]) | 한준형 | 12/1 | Done | 2.6.3; Testing Documentation 3 |
+| Design patterns (Iter5-P18, [#282]) | 조성민 | 12/2 | Done | 3 |
+| Integration tests for the Iteration 5 flows (Iter5-P19, [#283]) | 조성민 | 12/3 | Done | Testing Documentation |
+| Integrate the Iteration 5 features (Iter5-P20, [#284]) | 조성민 | 12/3 | Done | — |
+| The Iteration 5 documents, demo README, and `iteration-5-demo` (Iter5-P21, [#285]) | All | 12/4 | Done | — |
 
-Done before the kickoff, as part of [#277]: release builds on the AWS servers over HTTPS ([#261]) and the privacy policy ([#264]). Dropped at the kickoff of 11/21, short of time and judged less important: the remote-control switch (FR-7.5), the library's search (FR-3.11), a zoom slider, more work on latency, and the UAT's suggestions of group photos, video, and switching roles. Light mode stays dropped. The coverage measures and the mutation run are not planned either (Testing Documentation 2.1.2, 2.1.7).
+Done before the kickoff, as part of [#277]: release builds on the AWS servers over HTTPS ([#261]) and the privacy policy ([#264]). Dropped at the kickoff of 11/21, short of time and judged less important: the remote-control switch (FR-7.5), the library's search (FR-3.11), a zoom slider, more work on latency, and the UAT's suggestions of group photos, video, and switching roles. Light mode stays dropped. The coverage measures and the mutation run are not planned either (Testing Documentation 2.1.2, 2.1.7). Dropped on 11/26: the cutout ([#275]), judged not important enough, and the live view's sharpness after a reconnection ([#269]), not possible in the time left. A14 and A15 were opened and closed on 11/26 with no due date. The alpha test of 11/30 found nothing to fix (Testing Documentation 5.2). Left for after Iteration 5: the beta test of 12/7–12/11 and its findings (Testing Documentation 5.1).
 
 **Iteration 2 build order** (the schedule of 2026-10-11; the issues' due dates). All was delivered by 10/23, except as noted:
 

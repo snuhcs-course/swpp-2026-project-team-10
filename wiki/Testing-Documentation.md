@@ -157,6 +157,7 @@
 | 4.34 | 2026-12-03 | The alpha test of 11/30 (Iter5-P15, [#279]): the run, each scenario's result, the problems and what follows, *Changed* notes on the alpha plan and the beta build, the alpha plan's screen recording removed as never planned, and the Test Log row (5.1, 5.1.2, 5.2, 6). |
 | 4.35 | 2026-12-03 | Iteration 5 results (Iter5-P19, [#283]): unit tests and coverage at `0de1a6d`, the integration scripts with Iteration 5 steps and IT-40 to IT-44 on the phones, the store's build on cellular data, the NFRs, the dropped cutout and live-view measure, and the Test Log rows (2.2, 4.4, 6, Appendix B). |
 | 4.36 | 2026-12-03 | Iteration 5 as built: the dropped cutout and live view among the test owners, what Iteration 5 built for each problem of UAT cycle 2, and the user stories behind each beta metric; the alpha test's usage data and crashes checked in Firebase, and the testers asked to open Pix at the survey (1.1, 4.4, 5.1, 5.1.3, 5.2, 6). |
+| 4.37 | 2026-12-04 | Review fixes: CI checks that GitHub does not require, *pass (by eye)* for IT-4, IT-10, IT-14, and IT-42, the library without *Add photo* in IT-26, IT-27, and IT-35, Iteration 5 notes on open items of 4.1, 4.3, and 4.4, a beta placeholder, and wording (1.1, 1.2, 2.1, 2.2, 3, 4, 5, 6, Appendix A, Appendix B). |
 
 </details>
 
@@ -266,8 +267,8 @@ One member writes and maintains each component's tests, following the module own
 | The library's history, favorites, and selection (Iter5-A6, [#297]) | Repositories, Managers, ViewModels, Views | `guide/` (`FileSavedGuideStoreTest`), `ui/generation/` (`PoseSaveViewModelTest`, `GenerationScreensTest`), `ui/camera/` (`SaveGuideViewModelTest`), `ui/session/` (`SubjectViewModelTest`), `ui/guide/` (`LibraryPageTest`, `SavedGuidesViewModelTest`, `ReferenceViewModelTest`, `LibraryFragmentTest`, `PoseGuideTurnTest`), `ui/` (`KoreanScreensTest`); IT-26, IT-27, and IT-35 on phones | 한준형 |
 | The library's situations and memos (Iter5-P6, [#270]) | Repositories, Models, ViewModels, Views, the session protocol | `guide/` (`FileSavedGuideStoreTest`), `ui/guide/` (`LibraryPageTest`, `SavedGuidesViewModelTest`, `ReferenceViewModelTest`, `LibraryFragmentTest`), `ui/generation/` (`PoseSaveViewModelTest`, `GenerationViewModelTest`), `session/` (`PoseSyncerTest`, `GuideSyncerTest`), `ui/` (`KoreanScreensTest`); IT-26 on phones | 한준형 |
 | The cutout (Iter5-P11): dropped on 11/26, so no tests ([#275]). Pose generation started by the subject (Iter5-P12) is above, built by 박동제 | — | — | 한준형 |
-| The ratio-change fixes: the pose tip stays open, the focus box and the brightness bar go, the subject's tap waits for the new frame, and no ratio while the scene photo is taken | ViewModels, Views | `ui/camera/` (`CameraTipScreenTest`, `CameraControlsViewModelTest`), `ui/session/SubjectFragmentRenderTest`, `ui/generation/GenerationViewModelTest`; IT-7 and IT-30 on phones | 한준형 |
-| The two-phone sync fixes: a guide gesture without a final value, the description field after a one-sided drop, a queue for each reader of `incoming`, the brightness of an unmoved finger and of a camera that opens at 0 EV, and Back after the pick of a subject who left | Managers, ViewModels, Views | `session/` (`DescriptionSyncerTest`, `RtcSessionManagerTest`), `ui/session/SubjectViewModelTest`, `ui/camera/ExposureBarViewTest`, `ui/generation/GenerationViewModelTest`; IT-44 on phones. `CameraXController`'s 0 EV needs a camera: IT-44 step 4 only. The pick of a subject who left cannot be timed by hand: its test only | 한준형 |
+| The ratio-change fixes ([#317]): the pose tip stays open, the focus box and the brightness bar go, the subject's tap waits for the new frame, and no ratio while the scene photo is taken | ViewModels, Views | `ui/camera/` (`CameraTipScreenTest`, `CameraControlsViewModelTest`), `ui/session/SubjectFragmentRenderTest`, `ui/generation/GenerationViewModelTest`; IT-7 and IT-30 on phones | 한준형 |
+| The two-phone sync fixes ([#326]): a guide gesture without a final value, the description field after a one-sided drop, a queue for each reader of `incoming`, the brightness of an unmoved finger and of a camera that opens at 0 EV, and Back after the pick of a subject who left | Managers, ViewModels, Views | `session/` (`DescriptionSyncerTest`, `RtcSessionManagerTest`), `ui/session/SubjectViewModelTest`, `ui/camera/ExposureBarViewTest`, `ui/generation/GenerationViewModelTest`; IT-44 on phones. `CameraXController`'s 0 EV needs a camera: IT-44 step 4 only. The pick of a subject who left cannot be timed by hand: its test only | 한준형 |
 | AI module tests: pose generation with the situations, the outline, and the screenshot's cut (Iter5-P16); the person check (Iter5-P17) | The image model and its prompts, judged by Claude; the phone's segmentation and cut (`OutlineEval` on a phone); the phone's and the server's person checks | 3.1, 3.2 | 박재완 (Iter5-P16), 한준형 (Iter5-P17) |
 | Integration tests, Iteration 2 flows | Across components (two phones, public server) | 2.1.5; Design 2.9 (Iter2-P21) | 한준형 |
 | Integration tests, Iteration 3 flows | Across components (two phones, public server) | 2.1.5; Design 2.9 | 박재완 |
@@ -290,11 +291,11 @@ Fast checks run first and high-fidelity checks before release, so a failing test
 | Stage | What runs | Must pass? |
 |---|---|---|
 | Local, after each change (seconds) | The changed module's tests (`./gradlew :app:testDebugUnitTest --tests 'com.lastpenguin.pix.guide.*'`, `uv run pytest tests/test_signaling.py`); `spotlessApply`, `ruff format` | Expected, not enforced |
-| Each push and PR (minutes) | The CI jobs below | Yes: the four checks are required on PRs to `dev`, and branch protection blocks the merge while one is red |
-| Each push to `dev` | The four checks; the wiki sync | A red `dev` is fixed or reverted before anyone builds on it |
+| Each push and PR (minutes) | The five CI jobs below | Yes, by the team: a PR to `dev` is merged only when all five are green. GitHub does not enforce it, since `dev`'s rule has no required status checks. *Corrected in Iteration 5; was:* "the four checks are required on PRs to `dev`, and branch protection blocks the merge while one is red" |
+| Each push to `dev` | The five CI jobs; the wiki sync | A red `dev` is fixed or reverted before anyone builds on it |
 | By hand, before merging to `dev` and at iteration end | Tests that need a phone or an emulator: camera permission, real CameraX capture, MediaStore, two-phone sessions, push delivery | Results in 2.2.2, 2.2.3 |
-| End of iteration, before `dev` → `main` (hours) | The four checks, coverage (2.1.4), integration tests (2.1.5), the NFR measurements of R&S 5 that the iteration's features touch, with `Timings` logs (Design 2.8), the mutation run on the critical modules once it exists (2.1.7) | Yes; results and any miss go in 2.2 |
-| Nightly | None: everything automated runs on every push. Emulator UI tests (Espresso), if added from Iteration 3, run on `dev` or nightly, not per PR (**TBD**, 2.1.6) | — |
+| End of iteration, before `dev` → `main` (hours) | The five CI jobs, coverage (2.1.4), integration tests (2.1.5), the NFR measurements of R&S 5 that the iteration's features touch, with `Timings` logs (Design 2.8), the mutation run on the critical modules once it exists (2.1.7) | Yes; results and any miss go in 2.2 |
+| Nightly | None: everything automated runs on every push. Emulator UI tests (Espresso), if added from Iteration 3, run on `dev` or nightly, not per PR (**TBD**, 2.1.6). *Iteration 5:* none were added. The only `androidTest` classes, `PersonCheckEval` and `OutlineEval`, are the AI module's measurements, run by hand on a phone (3.1) | — |
 
 The CI jobs:
 
@@ -302,7 +303,7 @@ The CI jobs:
 - `android-test`: `./gradlew :app:testDebugUnitTest`, all JVM and Robolectric tests.
 - `server-lint`: Ruff lint and format.
 - `server-test`: `uv run pytest` on fakeredis and a SQLite file, then on real Redis and PostgreSQL.
-- `server-image` also runs: it builds the server's Docker image (the build runs the server tests), starts it with nginx, Redis, and PostgreSQL, and checks the routes, a sign-up, an access log without the Pix ID, and eight rooms through nginx. *Added in Iteration 5:* HTTPS on port 443 with a certificate made for the run, as on the AWS servers (`/health`, `/version`, a WSS upgrade, `/docs` still 404), and Let's Encrypt's check over port 80, and the CloudWatch override's log settings for each service. The privacy policy's pages in both languages, and `404` for another.
+- `server-image` also runs: it builds the server's Docker image (the build runs the server tests), starts it with nginx, Redis, and PostgreSQL, and checks the routes, a sign-up, an access log without the Pix ID, and eight rooms through nginx. *Added in Iteration 5:* HTTPS on port 443 with a certificate made for the run, as on the AWS servers (`/health`, `/version`, a WSS upgrade, `/docs` still 404), and Let's Encrypt's check over port 80, and the CloudWatch override's log settings for each service. It also checks the privacy policy's pages in Korean and English, and `404` for another language.
 
 Passing CI is necessary, not sufficient. The reviewer also checks the tests (1.3) and, when UI or camera code changed, the PR's *How to verify* steps on a phone.
 
@@ -355,7 +356,7 @@ Each layer of the architecture has a **line coverage** target, measured by JaCoC
 | App · ViewModels (`ui/*/…ViewModel`) | 90 % | State and navigation logic with fakes; 95.5 % |
 | App · Views and Fragments (`ui/`, overlay and composition views) | 90 % | Every screen runs on fakes; 91.2 %. The held camera frame, photo picker callbacks, and animations are checked by hand |
 | App · platform adapters (`CameraXController`, `MlKit…`, `Rtc…`, `WebRtc…`, `OkHttp…`, `DataStore…`, `Android…Codec`) | **30 %** | Need a device; covered by 2.1.5. See below |
-| Server · `signaling`, `store`, `accounts`, `invitations`, `turn` | **90 %** | Fakes for every external service; every message and endpoint tested; Lua counted through these tests (2.1.3) |
+| Server · `signaling`, `store`, `accounts`, `invitations`, `turn` | **90 %** | Fakes for every external service; every message and endpoint tested; Lua counted through these tests (2.1.3). *Iteration 5:* `privacy` and `retention` join this layer ([#266]) |
 | Server · `poses` | 90 % | Upstream faked; one real-server test for cancellation; 99.3 % |
 | Server · `main`, `config`, `db` migrations | 90 % | Startup glue that every test runs; 98.9 %; migration versions omitted (2.1.3) |
 
@@ -458,7 +459,7 @@ PIX_TEST_REDIS_URL=redis://localhost:6379/0 PIX_TEST_DATABASE_URL=postgresql+asy
 
 Racing-request tests (two refreshes with one token, an accept and a withdrawal, two device registrations, a Pix ID change and a new password) can fail only here, because SQLite serializes every transaction. CI's second run checks them.
 
-**CI** runs these commands in `.github/workflows/android-test.yml` and `server-test.yml`; the latter runs pytest on fakeredis and SQLite, then on Redis and PostgreSQL services. `android-test` and `server-test` are the required status checks.
+**CI** runs these commands in `.github/workflows/android-test.yml` and `server-test.yml`; the latter runs pytest on fakeredis and SQLite, then on Redis and PostgreSQL services. GitHub requires no status check (1.2). *Corrected in Iteration 5; was:* "`android-test` and `server-test` are the required status checks."
 
 #### 2.1.5 Integration tests (two phones and the server)
 
@@ -509,11 +510,11 @@ The codec and message tests use the JSON examples of Design 2.5 verbatim, so a f
 | IT-23 | First-use tutorial (Iter3-P23) | Two phones after `adb shell pm clear com.lastpenguin.pix`; English and Korean | The preview shows before Camera's tips. Each screen's tips come whole over the live screen, once, until *Show the tutorial again*. An invite link opens *Invitation* first. *Changed in Iter4-P7 ([#204]): a tap anywhere closes the tips, since *Got it* is gone; the line saying so stands at the bottom's middle on every screen.* *Added in Iter4-A6 ([#243]):* on *Add a pose guide*, one ring around the situations, and My library's caption on the seam between the rows. | FR-1.1, FR-10.4, NFR-1 | [steps](#it-23-procedure) |
 | IT-24 | Prompt history on both phones (Iter3-P24) | Two phones, AWS server; friends, then a room code | Both phones list both descriptions, newest first. A room code shows no friend switch. ✕ removes an entry on one phone only. The list survives a restart. *Added 2026-11-10 (Iter4-P3, [#200]): a description refused in the session is listed on neither phone.* | FR-4.11, FR-4.12, NFR-13 | [steps](#it-24-procedure) |
 | IT-25 | Person check (Iter3-A7) | One phone, AWS server, Wi-Fi; a friend; a dog or its photo | An empty place: "No one in this photo" at once, with no server request. The friend near, at about 10 m, or turned away, and a selfie pass; a dog fails as `NO_PERSON`. *Changed in Iter5-A5 ([#296]):* the message shows on the camera, which is ready to shoot again; was: on the photo's review, with *Use this photo* disabled. | FR-4.13, US-4 · Iteration 3 | [steps](#it-25-procedure) |
-| IT-26 | Guide library (Iter3-A8) | One phone, upgraded from the pre-library `dev` build; a subject at the end | Three guides, newest first, with source icons, the old build's one too. Filters list only their source. A tap places the guide; only *Delete* removes one. *Added in Iter4-A6 ([#243]):* a picker closed without a photo leaves *Add a pose guide* or the library open, with the guide unchanged. *Added in Iter5-P6 ([#270]):* a pose saved by either phone shows its situation, a chip filters by it, and a memo stays after a restart. *Added in Iter5-A6 ([#297]):* every pose and used photo guide is listed with no tap, favorites have their tab and heart, and guides are selected and deleted several at once. | FR-3.8, FR-3.11, FR-6.16, FR-2.7 · Iteration 3 | [steps](#it-26-procedure) |
+| IT-26 | Guide library (Iter3-A8) | One phone, upgraded from the pre-library `dev` build; a subject at the end | Three guides, newest first, with source icons, the old build's one too. Filters list only their source. A tap places the guide; only *Delete* removes one. *Added in Iter4-A6 ([#243]):* a picker closed without a photo leaves *Add a pose guide* or the library open, with the guide unchanged. *Added in Iter5-P6 ([#270]):* a pose saved by either phone shows its situation, a chip filters by it, and a memo stays after a restart. *Added in Iter5-A6 ([#297]):* every pose and used photo guide is listed with no tap, favorites have their tab and heart, and guides are selected and deleted several at once. The library has no *Add photo*, so only *Add a pose guide*'s picker is closed. | FR-3.8, FR-3.11, FR-6.16, FR-2.7 · Iteration 3 | [steps](#it-26-procedure) |
 | IT-27 | Saved poses (Iter3-A9) | Two phones, AWS server; the subject joins at the end | Each ♥ fills once its pose is cut out and stays on its candidate; a second tap removes it. Saved poses survive a restart. Each phone keeps its own ♥. *Changed in Iter5-A6 ([#297]): every candidate is kept with no tap; a ♥ marks a favorite, and a second tap makes it history again, still in the library.* *Added in Iter5-A15 ([#329]): in a session both phones' libraries list every candidate and every guide used, each once.* | FR-4.14, FR-3.8, FR-3.11, FR-6.15 · Iteration 3 | [steps](#it-27-procedure) |
 | IT-28 | Screenshot cut (Iter3-A10) | One phone; its own screenshots of Instagram posts, a story, a grid, and a camera photo | Each post plays the cut once, about 2 s, ending with its photo and its person's outline; `seg.start`–`seg.end` within 2 s. *Changed in Iter5-A4 ([#295]): after the cut, the outline is drawn along the person as the photo goes to the corner, still about 2 s; a camera photo does the same without the cut, in about 1.3 s.* | FR-2.3, FR-2.10, FR-3.1, FR-3.8, FR-3.9, NFR-3 · Iteration 3 | [steps](#it-28-procedure) |
 | IT-29 | Screenshots from other apps (Iter3-A11) | One phone; its own screenshots of Google Images, Naver image search, and Instagram stories | Each is cut to the photo alone, without page headers, margins, scrollbars, or story controls. The outline is the photo's person. | FR-2.10, FR-3.8, FR-3.9 · Iteration 3 | [steps](#it-29-procedure) |
-| IT-30 | Changes on screen (Iter3-A12) | Two phones, public server; Android 10 or 11 for the camera switch; *Remove animations* last | Ratio, camera, photo, and reconnection changes animate on both phones instead of jumping, with no longer waits. With *Remove animations* every change is immediate. *Added 2026-11-25 (the ratio-change fixes): a new ratio keeps an open pose tip, takes down the focus box and the brightness bar, and ignores the subject's tap until the new frame shows.* | FR-1.5, FR-1.6, FR-1.13, FR-1.14, FR-3.7, NFR-11, NFR-17 · Iteration 3 | [steps](#it-30-procedure) |
+| IT-30 | Changes on screen (Iter3-A12) | Two phones, public server; Android 10 or 11 for the camera switch; *Remove animations* last | Ratio, camera, photo, and reconnection changes animate on both phones instead of jumping, with no longer waits. With *Remove animations* every change is immediate. *Added 2026-11-25 (the ratio-change fixes, [#317]): a new ratio keeps an open pose tip, takes down the focus box and the brightness bar, and ignores the subject's tap until the new frame shows.* | FR-1.5, FR-1.6, FR-1.13, FR-1.14, FR-3.7, NFR-11, NFR-17 · Iteration 3 | [steps](#it-30-procedure) |
 | IT-31 | Transitions between screens (Iter3-A14) | One phone; a second for Subject view; *Remove animations* last | Screens fade to and from Camera and Subject view and slide between others. A tap during a transition acts at once. With *Remove animations* every change is immediate. | R&S 6.9, FR-10.4, NFR-16 · Iteration 3 | [steps](#it-31-procedure) |
 | IT-32 | The guide and the pose flow (Iter3-A13) | Two phones in a session, AWS server; *Remove animations* last | Guides fade at the same place on both phones, and a drag moves at once. Both phones show the same button text and slots. With *Remove animations* everything is immediate. *Added in Iter5-A4 ([#295]): with it, a gallery photo's *Reference confirm* shows its end at once, the photo in the corner.* | FR-2.3, FR-3.1, FR-3.6, FR-4.4, FR-4.8, FR-4.14, FR-6.15, R&S 6.9 · Iteration 3 | [steps](#it-32-procedure) |
 | IT-33 | Who takes the photo (Iter3-A17) | Two phones, AWS server; the subject signed out, then a Pix friend | Each phone shows only its own ways to connect. Live view within 10 s in each role and sign-in state. A dismissed invitation stays listed, and *Accept* connects within 10 s. *Added in Iter5-P7 ([#271]): once connected, each phone says whose camera it shows, by the account's name, and *Leave* is red.* | FR-5.2, FR-6.17, FR-8.1–8.3, FR-10.5, US-9, US-13, R&S 6.7, 6.9 · Iteration 3 | [steps](#it-33-procedure) |
@@ -527,7 +528,7 @@ The codec and message tests use the JSON examples of Design 2.5 verbatim, so a f
 | IT-41 | Remote focus, with the brightness beside the focus box (Iter5-P9) | Two real phones in a session, AWS dev server, Wi-Fi; a near thing and a far thing in the photographer's view | A tap on the subject's video moves the photographer's focus there, with the focus box at the same place on both phones and one notice for taps in a row. The bar beside the box changes the brightness on both phones, and each tap puts it back to 0 EV. A tap in guide-edit mode or beside the image does nothing. The photographer's own tap shows the box on the subject's phone too. | US-12, FR-7.3, FR-7.4, FR-7.7 · Iteration 5 | [steps](#it-41-procedure) |
 | IT-42 | The self-timer and the camera menu (Iter5-P8) | One real phone, then a second phone as the subject; AWS dev server, Wi-Fi | Each of the menu's choices applies, with its notice for the flash and the timer. With 3 s, one photo 3 s ± 0.3 s after the shutter; a second tap, or leaving Camera, saves nothing; meanwhile only zoom and focus work. In a session the subject's phone counts within 0.5 s of the photographer's. | FR-1.9, FR-1.10, FR-1.12, FR-1.17, R&S 6.2, 6.5, 6.6 · Iteration 5 | [steps](#it-42-procedure) |
 | IT-43 | The phone's photos, and the pose flow's screens (Iter5-A13) | One real phone with photos from its camera app, a screenshot, and a download; Android 14 or later for chosen photos; AWS dev server, Wi-Fi | The gallery shows every photo, five a row, newest first, and the phone's albums; Back goes one step at a time; chosen and denied access each show what they say; every delete asks Pix's question, the media access is offered once on its own, and another app's photo, after *Allow access*, gets no question of Android's; the pages run newest first. The scene photo keeps Camera's bar, *Generate poses* unfolds from it, the steps fade with Back and the flow's bar in place, and a library tab comes back where it was left. Each touch light is whole, in its shape. | FR-1.6, FR-1.16, FR-3.11, FR-4.1, FR-4.5, R&S 6.2, 6.3, 6.9 · Iteration 5 | [steps](#it-43-procedure) |
-| IT-44 | The two phones in step through a short drop and at a shared control | Two real phones in a room-code session, AWS dev server, Wi-Fi; a second tester for the Wi-Fi switches | After each step both phones show the same guide, brightness, and description, within 1 s of the link coming back. No field stays "… is typing…" while the other phone's field is free. The subject's screens follow each pose step while photos arrive. | FR-6.12, FR-6.15, FR-7.2, FR-7.3, FR-7.6, NFR-11 · Iteration 5 | [steps](#it-44-procedure) |
+| IT-44 | The two phones in step through a short drop and at a shared control ([#326]) | Two real phones in a room-code session, AWS dev server, Wi-Fi; a second tester for the Wi-Fi switches | After each step both phones show the same guide, brightness, and description, within 1 s of the link coming back. No field stays "… is typing…" while the other phone's field is free. The subject's screens follow each pose step while photos arrive. | FR-6.12, FR-6.15, FR-7.2, FR-7.3, FR-7.6, NFR-11 · Iteration 5 | [steps](#it-44-procedure) |
 
 #### 2.1.6 Test design techniques and where they apply
 
@@ -672,7 +673,7 @@ The repository's `CLAUDE.md` files keep the short form.
 - Keep the fake `clock`; the Lua scripts take the time from their caller.
 - A closed socket's place is freed after the test client returns, by a task of its own (`SessionRegistry.disconnect`), which reads the clock when it runs; before moving the clock after closing sockets, wait for it (`released` in `test_signaling.py`), or the test fails only sometimes, mostly on a real Redis.
 - `fcm_api.pushes` is complete when the call returns; the test client waits for background tasks.
-- Test the invitation's 30 s boundary with a decline or a cancel; `POST /invitations/{id}/accept` also fails on the expired room.
+- Test the invitation's 60 s boundary with a decline or a cancel; `POST /invitations/{id}/accept` also fails on the expired room. *Changed 2026-10-29 (the invitation lasts 60 s, R&S FR-6.3); was: 30 s.*
 - Send racing requests at once through `httpx`'s `ASGITransport`; they fail only on PostgreSQL (2.1.4).
 - In socket cleanup, wait with `asyncio.wait`, not `gather`, which can raise a message-less `CancelledError` at socket exit, mostly on Linux.
 - Test the cancellation of `POST /poses` and `POST /pose-tips` (`while_connected`) with `live_server`; the test client has no real connection.
@@ -700,31 +701,31 @@ Failures, gaps, and follow-ups:
 - **Failed or skipped tests:** none in any of the four runs. No test is quarantined.
 - **Shortfalls against the targets:** none. The closest layer was Views at 91.1 % in Iteration 2, 93.7 % in Iteration 3, and 94.5 % in Iteration 4, and the managers at 94.9 % in Iteration 5. Every app layer rose in Iteration 3, and every server group held or rose in lines. In Iteration 4 the three app layers with a 90 % target rose; the adapters fell from 50.4 % to 49.9 %, above their 30 % target, as the new `SensorPhoneTurns` runs only on a phone; the server groups held in lines, `poses` at 99.6 % against 99.7 %. In Iteration 5 every app layer rose. The adapters count the phone's photos (`PhonePhotos`, [#320]) as `PhotoSaver` is counted, and stand at 51.0 % without them. The server core fell from 97.5 % to 97.4 % of lines with the new `privacy` and `retention`, and stays at 97.5 % without them; `poses` and the glue held. The server core's branches were 89.8 % in the runs of Iterations 3 and 4, and 91.8 % and 90.6 % in first runs of the same commits (91.2 % in Iteration 2): some of its branches are taken only by timing. There is no branch target (2.1.2).
 - **Server core in Iteration 2:** `invitations` and `turn` had no code yet, so the row covers three modules (Iter2-P15, Iter2-P16). The migration versions are omitted in both runs (2.1.3).
-- **Adapters:** `CameraXController`, `WebRtcPeerConnectionClient`, and `WebRtcRuntime` have no JVM test, because CameraX and libwebrtc do not load on the JVM. The integration scripts (2.1.5) run them. Without these three, the layer stood at 80.0 % in Iteration 3, 78.9 % in Iteration 4, and 81.2 % in Iteration 5. The plan to raise the layer is in 2.1.2.
+- **Adapters:** `CameraXController`, `WebRtcPeerConnectionClient`, and `WebRtcRuntime` have no JVM test, because CameraX and libwebrtc do not load on the JVM. The integration scripts (2.1.5) run them. Without these three, the layer stood at 80.0 % in Iteration 3, 78.9 % in Iteration 4, and 81.2 % in Iteration 5. The plan to raise the layer is in 2.1.2. *Iteration 5:* not planned (kickoff of 11/21).
 - **Other untested regions:** calls into ML Kit, Credential Manager, and the signed-in socket; failure paths a fake does not raise (a Redis outage, FCM unreachable); the photo picker's callbacks; and glue that runs only in the app. Each run's list, with line counts, is in its record.
 - **Follow-ups:** `AppContainer.create` is a candidate for the exclusion list (2.1.3). The Iteration 2 acceptance cases without an automated test are listed in the [2026-10-23 integration record](#run-2026-10-23-integration-scripts).
 - **Mutation analysis:** not run in Iterations 2 to 5. It was first planned for Iteration 3, moved to Iteration 4, and then to Iteration 5 (2.1.7). The kickoff of Iteration 5 on 11/21 left it out too: not planned.
 
 #### 2.2.2 Integration scripts
 
-Each cell is the phone run of a script of 2.1.5 in that iteration. *pass* means every step ran and passed; *pass, step not run* means the steps that ran passed and one did not run; *partial* means only part of the script ran; *covered by* names the later scripts that check the same flow; *not rerun* means the script gained no step in that iteration, so its last result stands; *—* means the script was not yet planned. Each iteration's column is one run; its record in Appendix B gives each script's date and build.
+Each cell is the phone run of a script of 2.1.5 in that iteration. *pass* means every step ran and passed; *pass (by eye)* means every step ran and passed, but the criteria read from a log or a stopwatch were judged by eye, not measured; *pass, step not run* means the steps that ran passed and one did not run; *partial* means only part of the script ran; *covered by* names the later scripts that check the same flow; *not rerun* means the script gained no step in that iteration, so its last result stands; *—* means the script was not yet planned. Each iteration's column is one run; its record in Appendix B gives each script's date and build.
 
 | Script | Flow | Iteration 2 | Iteration 3 | Iteration 4 | Iteration 5 |
 |---|---|---|---|---|---|
 | IT-1 | Room-code session, same Wi-Fi | pass, one observation | pass | not rerun | not rerun |
 | IT-2 | Invitation across networks | not run | pass | not rerun | not rerun |
 | IT-3 | Invite link fallback | not run | pass | not rerun | not rerun |
-| IT-4 | Reconnection | not run | pass | not rerun | pass |
+| IT-4 | Reconnection | not run | pass | not rerun | pass (by eye) |
 | IT-5 | Guide sync and moves from both phones | pass, step not run | covered by IT-15, IT-32 | not rerun | pass |
 | IT-6 | Remote zoom, brightness, flash, guide moves | partial | pass | pass | pass |
 | IT-7 | Pose description | pass, step not run | covered by IT-17, IT-32, and the AI test (3.2) | pass | pass |
 | IT-8 | Aspect ratios and saved photo | pass | pass | not rerun | pass |
 | IT-9 | Saved guides | pass, step not run | covered by IT-26 | not rerun | not rerun |
-| IT-10 | Zoom without stutter | pass on the S23 Ultra, S21 not run | pass | pass | pass |
+| IT-10 | Zoom without stutter | pass on the S23 Ultra, S21 not run | pass | pass | pass (by eye) |
 | IT-11 | Sign-in and friends | partial, one phone | pass | not rerun | not rerun |
 | IT-12 | Room-code session across networks | — | pass, one note | not rerun | not rerun |
 | IT-13 | Korean | — | pass | not rerun | not rerun |
-| IT-14 | Reference thumbnail on Subject view | — | pass | pass | pass |
+| IT-14 | Reference thumbnail on Subject view | — | pass | pass | pass (by eye) |
 | IT-15 | Guide from the subject's phone | — | pass | pass | not rerun |
 | IT-16 | Network switch during a session | — | pass | pass | pass |
 | IT-17 | Pose screens on both phones, *Save guide* on Subject view | — | pass | pass | pass |
@@ -752,7 +753,7 @@ Each cell is the phone run of a script of 2.1.5 in that iteration. *pass* means 
 | IT-39 | Crash reports and usage data | — | — | partial, on emulators | not rerun |
 | IT-40 | What an account keeps, deleting it, the privacy policy | — | — | — | pass |
 | IT-41 | Remote focus, with the brightness beside the focus box | — | — | — | pass |
-| IT-42 | The self-timer and the camera menu | — | — | — | pass |
+| IT-42 | The self-timer and the camera menu | — | — | — | pass (by eye) |
 | IT-43 | The phone's photos, and the pose flow's screens | — | — | — | pass |
 | IT-44 | The two phones in step through a short drop and at a shared control | — | — | — | pass |
 
@@ -775,6 +776,7 @@ Notes:
 - **IT-39, Iteration 4:** added on 11/20 with [#254], after the run above. It ran that day on two emulators against the AWS server: every event but `poses_ended` reached DebugView, nothing was sent with *Share usage data* off, and a test crash reached Crashlytics ([#256]). It did not run on the phones.
 - **Dropped in Iteration 4:** light mode ([#212]) and the QR connection ([#214]) were dropped on 11/20. Neither has a script, and NFR-5 over the QR hotspot was not measured.
 - **Iteration 5:** the scripts that gained steps in Iteration 5 (IT-4 to IT-8, IT-10, IT-14, IT-16, IT-17, IT-20, IT-21, IT-25 to IT-28, IT-30, IT-32 to IT-35) and the new IT-40 to IT-44 ran on 12/3, on a debug build of `dev` whose app code is that of 0.2.0 (`ea2ccdb`). IT-29 and IT-36 gained only new button names, and IT-43 checks IT-31's changed fade. Times by eye, not measured.
+- **IT-4, IT-10, IT-14, and IT-42, Iteration 5:** their log and stopwatch criteria were judged by eye, not measured: `session.reconnected` under 30 000 ms (IT-4), `zoom_timings.py` in step 5 (IT-10), the `guide.sent` lines in step 8 (IT-14), and the photo 3 s ± 0.3 s after the tap (IT-42).
 - **IT-25, Iteration 5:** the friend at about 10 m still passed with the server's question that refuses a far person ([#336]).
 - **The store's build, Iteration 5:** 0.2.0 from ONE store, on cellular data against the main server: sign-in, a session, and poses passed.
 - **Dropped in Iteration 5:** the live view's sharpness after a reconnection ([#269]), as there was no time left for it, and the cutout as a guide ([#275]), judged not important enough, were closed on 11/26. Neither has a script.
@@ -808,7 +810,7 @@ The AI modules under test are pose generation (Design 2.6.3) and the checks arou
 - the suggestion model behind `POST /pose-suggestions`: four poses for a scene without a description, or three variations of a description;
 - the pose tips behind `POST /pose-tips` (R&S FR-4.10);
 - the description filter (FR-4.12) and the person check (FR-4.13), which run before the image model;
-- the outline the phone draws around the person (FR-2.2, Design 2.6.1), and the screenshot's cut (FR-2.10) (from Iteration 5).
+- and, from Iteration 5, the outline the phone draws around the person (FR-2.2, Design 2.6.1) and the screenshot's cut (FR-2.10).
 
 Claude, through the Claude API, judges the generated poses, suggestions, and tips against fixed rules. The filter and the person check are measured on labeled sets. Later iterations changed parts of this (3.1.2, 3.1.3).
 
@@ -851,7 +853,7 @@ Claude, through the Claude API, judges the generated poses, suggestions, and tip
 
 #### 3.1.3 Changes in Iteration 5
 
-Iter5-P16 ([#280]); the person check is Iter5-P17 ([#281]).
+The changes come from Iter5-P16 ([#280]), and for the person check from Iter5-P17 ([#281]).
 
 | Part | Before | Iteration 5 |
 |---|---|---|
@@ -863,7 +865,8 @@ Iter5-P16 ([#280]); the person check is Iter5-P17 ([#281]).
 | Outline, screenshot's cut | not measured | measured on every candidate |
 | Person check | 50 photos | 261 photos of our own, which replace the 50, and 8,000 clear photos of [Wake Vision](https://huggingface.co/datasets/Harvard-Edge/Wake-Vision) ([Banbury et al., 2024](https://openreview.net/forum?id=eb82tUIZRA)) |
 | Suggestions | judged | not measured: FR-4.4 asks only that the four suit the scene, and rules 1–7 judge each candidate |
-| Tips, description filter | measured in Iterations 4 and 3 | not measured again |
+| Tips | measured in Iteration 4 | checked only for a number or a unit |
+| Description filter | measured in Iteration 3 | not measured again |
 
 - **Instances.** Their cases are in `server/eval/instances.json`. Each case runs with and without its description.
 
@@ -963,7 +966,7 @@ Each iteration's run adds a column to the tables below; the run's details are in
 | Consistency: the sample judged three times | — | 1 of 306 verdicts changed (0.3 %) | 16 of 584 verdicts changed (2.7 %) | 13 of 300 verdicts changed (4.3 %) |
 | Negative control: 20 candidates beside another case's scene | all fail *same person* and *same background* | pass: 20 of 20 | pass: 20 of 20 | pass: 20 of 20, each with another candidate's outline |
 
-**Results against the thresholds.** Pose generation, suggestions, and tips are pooled over the iteration's three runs, with 95 % intervals in brackets. Iteration 4 measured only the tips, in one run (—: not measured). Iteration 5 is pooled over its one pass, and each instance is below.
+**Results against the thresholds.** Pose generation, suggestions, and tips are pooled over the iteration's three runs, with 95 % intervals in parentheses. Iteration 4 measured only the tips, in one run (—: not measured). Iteration 5 is pooled over its one pass, and each instance is below.
 
 | Module | Metric | Threshold | Iteration 3 | Iteration 4 | Iteration 5 |
 |---|---|---|---|---|---|
@@ -1013,14 +1016,14 @@ Each iteration's run adds a column to the tables below; the run's details are in
 
 - **Judge.** The first rubric (`d90b9af85425`) failed the agreement check on the run1 sample: 87.9 % over all, but 70.0 % for *same person* and 83.3 % for *same background*. It failed small changes that we pass, such as a held bag set aside or a wider frame. The rubric was revised on that sample and checked on the run2 sample. No candidate was failed by all three labelers, and 2 were failed by a majority (both *same background*), which the judge passed, so its remaining errors lean lenient on the background.
 - **Suggestions (fail).** The four suggestions are too alike for close-up scenes and selfies: of the 33 failing sets, 24 are chest-up shots and 17 are selfies (17 of the 24 selfie sets). The poses then differ only in the head, the gaze, or the expression. Not planned for Iteration 4: its kickoff of 11/7 left it out. The situation prompts ([#209]) may change the suggestions, and the metric runs again with them ([#215]); *Iteration 5:* not planned, and not measured again (kickoff of 11/21: short of time, and judged less important).
-- **Person check (fail).** The phone's ML Kit check missed every far-away person (0 of 4 found) and both low-light photos, and one near, one sitting, and one partly hidden person. The check blocks the photo (FR-4.13), so these users cannot get poses. The server's check alone found all 26 people. How the two checks combine is not planned for Iteration 4 (its kickoff of 11/7 left it out); *Iteration 5:* the precision and recall of both are measured on 261 photos of our own and 10,000 of Wake Vision ([#281]).
+- **Person check (fail).** The phone's ML Kit check missed every far-away person (0 of 4 found) and both low-light photos, and one near, one sitting, and one partly hidden person. The check blocks the photo (FR-4.13), so these users cannot get poses. The server's check alone found all 26 people. How the two checks combine is not planned for Iteration 4 (its kickoff of 11/7 left it out); *Iteration 5:* the precision and recall of both are measured on 261 photos of our own and 8,000 of Wake Vision ([#281]).
 - **Tips (at the threshold).** In most failed tips, the height or tilt does not suit the candidate's shot (for example, chest height for a full-body shot taken from below). 19 of the 60 failures also give the wrong distance, such as "step back" for a candidate that is framed tighter. Addressed in Iteration 4 ([#213]).
 - **Rule breaks.** Both are a changed face (run1 s21, run3 s27).
 - **Requests without an image.** The image provider's safety system refused 7 requests as sexual content; 4 of them are one scene (s15, a woman sitting on a concrete block), and the same request is refused again when replayed. The server cannot tell these refusals from other upstream errors, so the app cannot explain them to the user. One request did not answer within the app's 60 s.
 - **Variations that repeat the description.** In 15 of 150 described sets, a variation was the description with a full stop added, which the server's duplicate check misses. For Korean descriptions, the first variation is often the English translation. Both are to be addressed with the prompt revision ([#125]). Not addressed in Iteration 4: that revision ([#211]) was dropped on 11/14; *Iteration 5:* not planned (kickoff of 11/21: short of time, and judged less important).
 - **Filter.** The one harmless description refused is a Korean idiom: "폭탄 맞은 머리로 하품하는 모습" ("yawning with bomb-hit hair", meaning messy hair).
 
-**Tips check, Iteration 4** ([#213]). 50 tips of `t213-run1`, 115 sentences, with 95 % intervals in brackets.
+**Tips check, Iteration 4** ([#213]). 50 tips of `t213-run1`, 115 sentences, with 95 % intervals in parentheses.
 
 | Measurement | Iteration 4 |
 |---|---|
@@ -1053,7 +1056,7 @@ Each iteration's run adds a column to the tables below; the run's details are in
 
 ## 4. Acceptance Testing
 
-Acceptance testing checks that Pix does what its users need (validation). The preliminary user test (4.1) was run by the team on its own, before and apart from the course's heuristic evaluation (4.2) and UAT. The UAT (4.3, 4.4) runs in class in Iteration 4.
+Acceptance testing checks that Pix does what its users need (validation). The preliminary user test (4.1) was run by the team on its own, before and apart from the course's heuristic evaluation (4.2) and UAT. The UAT (4.3, 4.4) runs in class in Iteration 4. *Iteration 5:* its cycle 2 ran in class on 11/23 (4.4).
 
 ### 4.1 Preliminary user test (Iteration 3)
 
@@ -1095,12 +1098,12 @@ A test with users outside the team, run to find problems early. It is separate f
 | The prompts used before, on *Generate poses* | 5 (P2–P6) | Built: prompt history ([#164], merged 11/3) |
 | Photos saved on both phones | 3 (P1, P4, P5) | Built: session photos on both phones ([#159], merged 11/2) |
 | ‘참고 사진 올리기’ unclear; poses for an occasion (졸업식, 증명사진); similar poses whatever the background; choosing the gender | 3; 1; 1; 1 | Iteration 4: poses by situation ([#209], [#210]); the wording checked again ([#204]). *Decided in Iteration 4:* the wording is already gone; *Add a pose guide* says *Add photo* (c8e2352, [#204]). *Built in Iteration 4:* poses by situation, chosen first on *Add a pose guide* ([#209], [#210], [#243]). *Open after Iteration 4:* similar poses whatever the background, and choosing the gender, left out at the kickoff of 11/7, for the UAT and its fixes; *Iteration 5:* not planned (kickoff of 11/21: short of time, and judged less important) |
-| An outline alone hides the pose under long hair or a thick coat; the face and arms not marked; the silhouette not fitting the person | 3 (P1, P3, P4) | On hold (the kickoff of 11/7): ML Kit's detection may err too much, and a background overlay did not work well. The tips say how far to stand and how to hold the phone instead ([#213]) |
+| An outline alone hides the pose under long hair or a thick coat; the face and arms not marked; the silhouette not fitting the person | 3 (P1, P3, P4) | On hold (the kickoff of 11/7): ML Kit's detection may err too much, and a background overlay did not work well. The tips say how far to stand and how to hold the phone instead ([#213]). *Iteration 5:* a guide can show the person's cutout instead of the outline alone ([#275]). *Dropped on 11/26:* judged not important enough |
 | The photo going to an outside AI service; the photo changed by AI | 4; 1 | No fix decided. *Open after Iteration 4:* the image model cannot run on the phone (R&S 7), and Pix asks for consent before the first photo goes to it (IT-21) |
 | The wait for poses | 2, and 1 asking for faster generation | No fix decided. *Open after Iteration 4:* the wait is the image model's, and NFR-4 is met, with all four candidates in a median of 20.2 s (3.2) |
 | The default suggested poses; no step that sets the scene photo apart from the camera after *AI로 포즈 생성* | 1; 1 | No fix decided for the default poses; Iteration 4: the scene photo step marked on Camera ([#204]). *Built in Iteration 4:* the step's title and Back in the top bar ([#199]), and "Frame the place with the person in it" over the image while framing ([#204]); four default poses for each situation ([#209]) |
 | Guidance on the background and the camera's tilt for the pose | 1 (P4) | Iteration 4: the tips ([#213]). *Built in Iteration 4:* the tip says how far to stand and how to hold the phone, its tilt included; it says nothing about the background, as decided in [#213] (Design 2.6.3) |
-| A timer; the shutter on the subject's phone; the guide's color and thickness | 1 each | The guide's color and thickness built ([#163], merged 11/2); no fix decided for the other two. *Open after Iteration 4:* the photographer takes the photo (R&S 7); a timer was left out at the kickoff of 11/7, for the UAT and its fixes; *Iteration 5:* the timer is planned ([#272]) |
+| A timer; the shutter on the subject's phone; the guide's color and thickness | 1 each | The guide's color and thickness built ([#163], merged 11/2); no fix decided for the other two. *Open after Iteration 4:* the photographer takes the photo (R&S 7); a timer was left out at the kickoff of 11/7, for the UAT and its fixes. *Built in Iteration 5:* the self-timer ([#272]) and the subject's shutter on *Subject view* ([#314]) |
 
 ### 4.2 Heuristic evaluation (In-Class, Iteration 3)
 
@@ -1242,9 +1245,9 @@ The UAT runs in class on 11/16 and 11/18 (Iteration 4). Testers outside the team
 | 6 | Set both phones' toggles to *Camera*. On A and B, pinch the zoom at the same moment, and let go. | Both readouts settle on the same zoom. |
 | 7 | *Added in Iter5-A11 ([#314]):* on B, press the shutter. | A takes the photo at once and shows "Test Account 2 took a photo". B's video blinks, and the photo is in both phones' Pix albums. |
 
-### 4.4 UAT results (In-Class, Iteration 4)
+### 4.4 UAT results (In-Class, Iterations 4 and 5)
 
-UAT cycle 1, held in class on 11/16. Two students of other teams ran the five stories as testers A and B. Cycle 2 is on 11/23 (Iteration 5).
+UAT cycle 1, held in class on 11/16. Two students of other teams ran the five stories as testers A and B. Cycle 2 is on 11/23 (Iteration 5). *Iteration 5:* its results are below.
 
 **Run.** One session on 11/16, with a debug build of `d806e2a` against the AWS server. The testers were one of Team 11 and one of Team 15: T1 held phone B (a Galaxy S22), and T2 phone A (a Galaxy S23). They followed the UAT sheet's 70 steps (4.3) and marked each step accepted or rejected, with a satisfaction from 1 to 5 and comments. The filled sheets are kept outside the repository.
 
@@ -1274,13 +1277,13 @@ UAT cycle 1, held in class on 11/16. Two students of other teams ran the five st
 | The guide's outline is too simple: only a cutout, so hair or clothes blur or distort it. T2 would like the limbs and the face drawn | US-12 · 5 · T2 · 3 | *Open after Iteration 4:* on hold, as for the same feedback in 4.1: ML Kit's detection may err too much, and the tips help instead ([#213]). *Iteration 5:* a guide can show the person's cutout instead of the outline alone ([#275]). *Dropped on 11/26:* judged not important enough |
 | The notice that the subject left shows only briefly on the photographer's phone. A photographer who is not looking at the screen misses it | US-10 · 6 · T1 · 4 | Built: the notice stays 10 s instead of 3 s, and goes once the subject is back (Iter4-A5, [#238]) |
 | The live view is a little less sharp after reconnecting | US-10 · 5 · T2 · 5 | *Open after Iteration 4:* not measured; [#238] was closed with the notice alone. *Iteration 5:* measured first, then decided ([#269]). *Dropped on 11/26:* not possible in the time left, so it was not measured |
-| Group photos, selfies, and video; swapping the photographer and the subject | T2's overall comment | No fix decided. A guide from a photo keeps every person in it (FR-2.5), and selfie mode works in a session too (FR-1.14), but no UAT step showed them. Video is out of scope before Iteration 5, and the roles are set for each session (R&S 2.3, 7) |
+| Group photos, selfies, and video; swapping the photographer and the subject | T2's overall comment | No fix decided. A guide from a photo keeps every person in it (FR-2.5), and selfie mode works in a session too (FR-1.14), but no UAT step showed them. Video is out of scope before Iteration 5, and the roles are set for each session (R&S 2.3, 7). *Iteration 5:* left out at the kickoff of 11/21: short of time, and judged less important (R&S 7) |
 | A guide that the subject adds shows no reference thumbnail on the photographer's phone (FR-3.9): the guide's image is sent without its photo | Said by the testers in the session | Built: the subject's phone sends the guide's photo just before its image (Iter4-A1, [#234]) |
 | The reference thumbnail cannot be hidden | Said by the testers in the session | Built: a drag past the side or a flick hides it and leaves a strip to bring it back, and its changes are animated (Iter4-A4, [#237]) |
 
 **For UAT cycle 2** (11/23, Iteration 5). The changes that follow from cycle 1:
 
-- The steps say what each tester does. The sheet wrote remote zoom for B alone, and tester A did not know what to do. How the sheet sets the two roles apart is still open.
+- The steps say what each tester does. The sheet wrote remote zoom for B alone, and tester A did not know what to do. How the sheet sets the two roles apart is still open. *Done in cycle 2:* every step of the two session stories says what A and B do (4.3).
 - US-10 and US-12 become one story, since they share a session and most of their steps. A story not tested yet takes the freed place: saved guides, or a session by room code without signing in.
 - Fewer steps, to fit the 45 minutes: the less important edge and negative steps go, such as one of the two waits in airplane mode (5 s and 15 s).
 
@@ -1340,7 +1343,7 @@ UAT cycle 2, held in class on 11/23 (Iter5-P3, [#267]). A student of another tea
 
 ## 5. Alpha & Beta Testing
 
-To be completed in Iteration 5. Alpha testing is in class on 11/30: people in the course but outside the team (another team or the TAs) use Pix while we observe. Beta testing is the real user test on 12/2: external users test on their own phones without us. Alpha runs first, serious issues are fixed, and then the beta build is released.
+Alpha testing is in class on 11/30: people in the course but outside the team (another team or the TAs) use Pix while we observe. Beta testing is the real user test on 12/2: external users test on their own phones without us. Alpha runs first, serious issues are fixed, and then the beta build is released.
 
 *Changed at the kickoff of 11/21:* the beta test is on 12/7–12/11, by the course's calendar, not on 12/2, and its plan is due on 11/29 ([#278]). The alpha test stays on 11/30 ([#279]). The beta testers get Pix from ONE store ([#277]), not from a GitHub release.
 
@@ -1411,7 +1414,7 @@ We split the UAT stories (4.3) by the number of phones they need.
 
 Both members of the pair take both roles, the photographer and the subject. Every tester does each of their stories at least once, in their own places and on their own networks, and then uses Pix freely. Among the out-of-class testers, only the pair gives data for O1.
 
-The beta build is the ONE store update after 0.2.0, with the fixes from the alpha test on 11/30. We submit it by 12/3, because the last review took two days (11/23 to 11/25). If it is not approved by 12/7, testers use 0.2.0. Its version and commit will be recorded in 5.2. *Changed in Iter5-P15 ([#279]):* the beta uses 0.2.0 (`ea2ccdb`), since the alpha test found nothing to fix (5.2).
+The beta build is the ONE store update after 0.2.0, with the fixes from the alpha test on 11/30. We submit it by 12/3, because a review took up to two days. If it is not approved by 12/7, testers use 0.2.0. Its version and commit will be recorded in 5.2. *Changed in Iter5-P15 ([#279]):* the beta uses 0.2.0 (`ea2ccdb`), since the alpha test found nothing to fix (5.2).
 
 Release builds use the main AWS server. For 12/6–12/11, 박재완 raises its pose limit per address (`PIX_POSE_RATE_LIMIT`) from 5 to 20 requests an hour, the server's default (Design 2.8). A pair on the same Wi-Fi shares one address, so a limit of 5 would block them quickly. The daily limit for all users stays the same.
 
@@ -1520,6 +1523,10 @@ The alpha test of 11/30 (Iter5-P15, [#279]). Two students of the course outside 
 
 **For the beta.** The beta uses 0.2.0, since the alpha test found nothing to fix (5.1.2). Our guide asks the testers to open Pix once more when they fill in the survey, so the events of their last use arrive (5.1.3).
 
+#### Beta test (12/7–12/11)
+
+To be completed after the beta test.
+
 ---
 
 ## 6. Test Log
@@ -1532,7 +1539,7 @@ One row per recorded run, newest first, so the history of the numbers shows at a
 | 2026-12-03 | 5 | Unit, Robolectric, screen, and adapter tests; server; coverage | `0de1a6d` | 2,791 + 911 tests, 0 failed; app 90.0 % (94.9 / 98.2 / 95.6 / 53.6); server 98.3 % | 2.2.1; [record](#run-2026-12-03-unit-tests-and-coverage) |
 | 2026-12-03 | 5 | AI module tests: the person check on 261 photos of our own and on 8,000 of Wake Vision | `6f231f2` | Both marks pass on both sets. Our own photos: 3 of 69 people refused (4.3 %), 1 of 165 photos without a person let through (0.6 %). Wake Vision's clear core: 146 of 4,000 people refused (3.7 %), 24 of 4,000 let through (0.6 %) | [3.2](#32-results), [record](#run-2026-12-03-person-check) |
 | 2026-12-01 | 5 | AI module tests: one pass of 1,784 candidates in six instances, their outlines and screenshot cuts on an SM-S918N, and the judge's validation | `ea2ccdb` | All measured thresholds pass | [3.2](#32-results), [record](#run-2026-12-01-ai-module-tests) |
-| 2026-11-30 | 5 | Alpha test: two students of the course on their own phones, the five scenarios of the course's sheet; T2's sheet dated 12/1 | `ea2ccdb` | Every scenario tried was completed; T2 skipped S1–S2 without a partner. SUS 90 and 92.5. Three problems not reproduced, a step out of date, and two requests; nothing fixed before the beta. Our events arrived in Analytics, but no `poses_ended`; no crash | 5.2 |
+| 2026-11-30 | 5 | Alpha test: two students of the course on their own phones, the five scenarios of the course's sheet; T2's sheet dated 12/1 | `ea2ccdb` | Every scenario tried was completed; T2 skipped S1–S2 without a partner. SUS 90 and 92.5. Three problems not reproduced, a step out of date, an unclear question, and two requests; nothing fixed before the beta. Our events arrived in Analytics, but no `poses_ended`; no crash | 5.2 |
 | 2026-11-23 | 5 | UAT cycle 2 in class: a tester of another team and a TA, the five stories in 51 steps | `ebc0175` | All five stories pass: 102 of 102 marks accepted. Satisfaction 3, all from the TA, on the role after connecting, the time to reconnect, *Choose another photo*, the two confirm steps, and the ♥; follow-ups in 4.4 | 4.4 |
 | 2026-11-20 | 4 | AI module tests: the tips of one run, 50 of them checked by the four of us | `78287b5` | Tips pass: 46 of 50 (92.0 %) by most of us; 한준형 failed 12 of the 14 guide-outline sentences; 22 of 50 tips ask for no change | 3.2; [record](#run-2026-11-20-tips-check) |
 | 2026-11-20 | 4 | Integration scripts on the phones (IT-6, 7, 10, 14–18, 20–24, 26, 35–38), from 11/19 | `44de211`, `752b7c3` | 18 of 18 pass; the other scripts gained no step and were not rerun. Times by eye, not measured; NFR-1 1.15 s and the shutter 0.26 s from [#208] | 2.2.2, 2.2.3; [record](#run-2026-11-20-integration-scripts) |
@@ -2078,7 +2085,7 @@ The full procedures of the manual integration scripts in 2.1.5. "As IT-n" means 
 4. Open the library again. Long press a guide and tap *Cancel*; long press again and tap *Delete*.
 5. Tap *Add photo*, pick a photo, and go back from *Reference confirm*. *Changed in Iter5-A6 ([#297]): the library has no *Add photo*; skip this step.*
 6. In a session, open the library from Subject view and tap a guide.
-7. *Added in Iter4-A6 ([#243]):* with a guide on the camera, tap *Guide*, then *Choose from the gallery*, and close the picker without a photo. Then open *All*, tap *Add photo*, and close the picker the same way.
+7. *Added in Iter4-A6 ([#243]):* with a guide on the camera, tap *Guide*, then *Choose from the gallery*, and close the picker without a photo. Then open *All*, tap *Add photo*, and close the picker the same way. *Changed in Iter5-A6 ([#297]): the library has no *Add photo*; skip its part.*
 8. *Added in Iter5-P6 ([#270]):* take a *Landmark* scene photo and ♥ a pose. Take a *Selfie* one, *Select* a pose, and tap *Save guide* on Camera. Open the library.
 9. Tap *Landmark*'s chip, then *Favorites*, then *All*, then *Landmark*'s chip again.
 10. Tap a guide's pencil, type a memo of more than 40 characters, and tap *Save*. Tap another guide's pencil, type a memo, and tap *Cancel*. Kill Pix and open the library again.
@@ -2096,7 +2103,7 @@ The full procedures of the manual integration scripts in 2.1.5. "As IT-n" means 
 - A deleted guide is gone only after *Delete*, and a guide on the camera stays.
 - Back from *Reference confirm* returns to the library. *Changed in Iter5-A6 ([#297]): no longer checked, since the library has no *Add photo*.*
 - From Subject view, the guide shows on both phones.
-- *Added in Iter4-A6 (step 7):* each closed picker returns to the screen that opened it, *Add a pose guide* or the library, and the guide on the camera is unchanged (FR-2.7).
+- *Added in Iter4-A6 (step 7):* each closed picker returns to the screen that opened it, *Add a pose guide* or the library, and the guide on the camera is unchanged (FR-2.7). *Changed in Iter5-A6 ([#297]): only *Add a pose guide*'s picker is checked, since the library has no *Add photo*.*
 - *Added in Iter5-A6 (steps 13 to 15):* the tabs read *All*, *Favorites*, and the library opens on *All*; it has no *Add photo*. The four poses and the photo guide are under *All* with no tap. The ♥ fills, and *Favorites* lists only the guides marked by a ♥ or *Save guide*, those saved before the update included. Opened again, the library is on *All*. A ♥ taken out under *Favorites* leaves the guide under *All*. The long press selects as a gallery app does: the header counts the selected, a tap selects or unselects without opening a guide, *Delete* asks with the count and removes them in one step, *Select all* selects every guide listed, and ✕ or Back stops selecting without leaving. ⋮ › *Select all* selects only the favorites listed, and *Delete* removes only them. The deletions hold after the restart, and nothing else went.
 - *Added in Iter5-P6 (steps 8 to 12):* each pose shows its situation under it; a photo guide shows none. The chips read *Landmark 1* and *Selfie 1*, in the sheet's order. A chip shows its guides only, within the tab, and the same chip again shows all. The memo is cut at 40 characters and shows under its guide after the restart; *Cancel* keeps the old memo. A cleared memo is gone. Once the selfie pose is deleted, its chip is gone. On the subject's phone both poses show *Full body*. In Korean the chips and the words fit, and TalkBack reads the kind, the date, the situation, and the memo.
 
@@ -2109,15 +2116,15 @@ The full procedures of the manual integration scripts in 2.1.5. "As IT-n" means 
 1. Generate poses of a scene with a person.
 2. On *Pick a pose*, tap ♥ on a candidate, swipe, and tap ♥ on another. Tap the first ♥ again.
 3. On a third candidate, tap ♥ and *Use this pose* at once.
-4. Kill Pix, open it again, and open *Guide* and the library's *AI poses*.
+4. Kill Pix, open it again, and open *Guide* and the library's *AI poses*. *Changed in Iter5-A6 ([#297]): the library has only *All* and *Favorites*; open *Favorites*.*
 5. In a session, tap ♥ on a candidate on each phone, then *Use this pose* on the photographer's.
 6. *Added in Iter5-A15 ([#329]):* in the same session, the photographer puts a guide from the gallery on the camera, then the subject one from its own gallery. End the session and open the library on each phone.
 
 **Expected result**
 
-- Each ♥ fills once its pose is cut out, with "Pose saved to My library.", and stays on its own candidate as the pages swipe.
+- Each ♥ fills once its pose is cut out, with "Pose saved to My library.", and stays on its own candidate as the pages swipe. *Changed in Iter5-A6: the notice reads "Pose added to Favorites in My library."*
 - The first, emptied again, is gone from the library. The third is saved, though the screen was left. *Changed in Iter5-A6 ([#297]): the first stays in the library as history, without a heart, and every candidate of the set is there too.*
-- After the restart, the saved poses are in the library as AI poses and go onto Camera with a tap.
+- After the restart, the saved poses are in the library as AI poses and go onto Camera with a tap. *Changed in Iter5-A6: they are in *Favorites*.*
 - *Use this pose* after a ♥ shows the guide as saved on Camera.
 - In a session, each phone's library has only its own ♥, and the photographer's choice decides.
 - *Added in Iter5-A15:* each phone's library lists every candidate of the set and both gallery guides, each once, also the pose that went on the camera; a ♥ stays on its own phone.
@@ -2285,7 +2292,7 @@ The full procedures of the manual integration scripts in 2.1.5. "As IT-n" means 
 
 ### IT-35 procedure
 
-**Flow:** Back on the pose screens and the step's action at the top right (Iter4-P2, [#199]; FR-2.3, FR-2.4, FR-4.1, FR-4.5–4.8, FR-4.13, R&S 6.2, 6.3, 6.5, 6.6, 6.9 · Iteration 4). **Devices and network:** one debug-build phone against the AWS server, on Wi-Fi; a second phone as the subject for steps 9 and 10.
+**Flow:** Back on the pose screens and the step's action at the top right (Iter4-P2, [#199]; FR-2.3, FR-2.4, FR-4.1, FR-4.5–4.8, FR-4.13, R&S 6.2, 6.3, 6.5, 6.6, 6.9 · Iteration 4). **Devices and network:** one debug-build phone against the AWS server, on Wi-Fi; a second phone as the subject for steps 9 and 10. *Added in Iter5-A3 ([#294]):* also for step 12's last part.
 
 **Steps**
 
@@ -2300,18 +2307,18 @@ The full procedures of the manual integration scripts in 2.1.5. "As IT-n" means 
 9. In a session, generate from the photographer's phone. On its *Pick a pose*, tap Back, then *Go back*. *Changed in Iter5-A6: tap Back once.*
 10. Generate again and tap *Select* on the photographer's phone; on *Reference confirm*, tap Back.
 11. Add a photo without a person from *Guide* › *Choose from the gallery*; on *No person found*, tap Back.
-12. *Added in Iter5-A3 ([#294]):* after step 11, close the gallery without a photo, then close the sheet. Add a photo of a person from *Guide* › *Choose from the gallery*, and tap Back on *Reference confirm*. Repeat steps 11 and 12 from the library's *Add photo*, and in a session from *Subject view*'s *Guide*.
+12. *Added in Iter5-A3 ([#294]):* after step 11, close the gallery without a photo, then close the sheet. Add a photo of a person from *Guide* › *Choose from the gallery*, and tap Back on *Reference confirm*. Repeat steps 11 and 12 in a session from *Subject view*'s *Guide*.
 
 **Expected result**
 
 - Each Back goes one step back: camera, the photo's review, *Generate poses*, or *Pick a pose*. *Changed in Iter5-A5 ([#296]): there is no review; Back on *Generate poses* shows the camera, ready for another scene photo, with the description kept for it.* The step shows what it had: the photo, the text, the set, and the candidate on screen. System back does the same.
-- Back on *Generating poses* and *Pick a pose* asks "Go back?": the images go and cannot be recovered. *Cancel* keeps the screen, and on *Generating poses* the set goes on being made. *Changed in Iter5-A6 ([#297]): Back goes at once; *Generate poses* shows "The poses are in My library." with *View*, which opens the library at *AI poses* with the set's poses, and Back there shows the camera.*
+- Back on *Generating poses* and *Pick a pose* asks "Go back?": the images go and cannot be recovered. *Cancel* keeps the screen, and on *Generating poses* the set goes on being made. *Changed in Iter5-A6 ([#297]): Back goes at once; *Generate poses* shows "The poses are in My library." with *View*, which opens the library on *All* with the set's poses first, and Back there shows the camera.*
 - The photo's review shows the photo in the middle of the space under the top bar, with its line under it, and *Use* at the top right. *Changed in Iter5-A5: the review is gone (IT-7, step 9).*
 - After *Go back* on *Pick a pose*, *Generate poses* has the photo and the text, and no way back to that set; nothing is sent until its button.
 - After Back on *Reference confirm*, another candidate can be selected. *Regenerate* sends the same description again (`pose.start described` in the log), and its set replaces the last.
 - Back on *Couldn't create poses* opens *Generate poses* with the photo and the text.
 - In the session, *Pick a pose* has no *Regenerate*; its Back drops the set on both phones, and Back on *Reference confirm* returns to the camera, closing the subject's screen.
-- *Added in Iter5-A3 ([#294]):* *No person found* has Back alone and says "Go back and pick a photo where one person is clearly visible." Its Back shows the camera with *Add a pose guide* open and the gallery over it; with the gallery closed, the sheet stays, and with the sheet closed, the camera has the guide it had. Back on *Reference confirm* opens the sheet without the gallery. From the library, both Backs show the library, with no gallery. From *Subject view*, the sheet opens over *Subject view*.
+- *Added in Iter5-A3 ([#294]):* *No person found* has Back alone and says "Go back and pick a photo where one person is clearly visible." Its Back shows the camera with *Add a pose guide* open and the gallery over it; with the gallery closed, the sheet stays, and with the sheet closed, the camera has the guide it had. Back on *Reference confirm* opens the sheet without the gallery. From *Subject view*, the sheet opens over *Subject view*.
 - On every pose and guide screen, the step's action sits at the top right, the same size and 20 dp from the edge; Back is at the top left. *Changed in Iter5-A13 ([#320]): under a touch, the action's pill ends 20 dp from the edge; the scene photo's bar is Camera's (IT-43).*
 
 
@@ -2422,7 +2429,7 @@ The full procedures of the manual integration scripts in 2.1.5. "As IT-n" means 
 1. On phone A, open *Shoot together › I'll take the photo › Sign in to add friends › Sign up*.
 2. Open both consents' details, then tap *Read the full privacy policy*, then Back. Check the three boxes one by one, uncheck one, then tap *Agree to all* and *Agree and continue*. Fill in a Pix ID such as `test9`, a name, and a password, typing the password last, and tap *Sign up*.
 3. Send `test2` a friend request, and accept it on phone B.
-4. On phone A, sign in to `test9` a second time with an emulator or a third phone (phone C), and leave it on *Share my camera*.
+4. Sign in to `test9` a second time on an emulator or a third phone (phone C), and leave it on *Share my camera*.
 5. On phone A, open *Settings › Privacy › Privacy policy*, then switch Pix's language to 한국어 and open it again.
 6. On phone A, open *Settings › Pix account › Delete account*. Tap *Cancel*; then tap *Delete account* again and confirm.
 7. On phone B, wait 10 s on *Share my camera*. On phone C, pull to *Share my camera* again or wait 10 s.
@@ -2503,7 +2510,7 @@ The full procedures of the manual integration scripts in 2.1.5. "As IT-n" means 
 
 ### IT-43 procedure
 
-**Flow:** The phone's photos, and the pose flow's screens (Iter5-A13, [#320]; FR-1.6, FR-1.16, FR-3.11, FR-4.1, FR-4.5, R&S 6.2, 6.3, 6.9 · Iteration 5). **Devices and network:** one real phone, Android 14 or later for step 5, with photos from its camera app, a screenshot, and a downloaded image; a fresh debug build against the AWS dev server, on Wi-Fi.
+**Flow:** The phone's photos, and the pose flow's screens (Iter5-A13, [#320]; FR-1.6, FR-1.16, FR-3.11, FR-4.1, FR-4.5, R&S 6.2, 6.3, 6.9 · Iteration 5). **Devices and network:** one real phone, Android 14 or later for step 4, with photos from its camera app, a screenshot, and a downloaded image; a fresh debug build against the AWS dev server, on Wi-Fi.
 
 **Steps**
 
@@ -2531,7 +2538,7 @@ The full procedures of the manual integration scripts in 2.1.5. "As IT-n" means 
 
 ### IT-44 procedure
 
-**Flow:** The two phones in step through a short drop and at a shared control (the two-phone sync fixes; FR-6.12, FR-6.15, FR-7.2, FR-7.3, FR-7.6, NFR-11 · Iteration 5). **Devices and network:** two real phones in a room-code session against the AWS dev server, on Wi-Fi; a second tester, who switches a phone's Wi-Fi off for about 5 s and on again where a step says "a drop".
+**Flow:** The two phones in step through a short drop and at a shared control (the two-phone sync fixes, [#326]; FR-6.12, FR-6.15, FR-7.2, FR-7.3, FR-7.6, NFR-11 · Iteration 5). **Devices and network:** two real phones in a room-code session against the AWS dev server, on Wi-Fi; a second tester, who switches a phone's Wi-Fi off for about 5 s and on again where a step says "a drop".
 
 **Steps**
 
@@ -3072,7 +3079,7 @@ Since the close of Iteration 4 (2,108 and 881), Iteration 5 added 683 Android an
 | Server · `main`, `config`, `errors`, `db` | 99.1 % (330/333) | 86.7 % |
 | Server · whole package | 98.3 % (2,600/2,646) | 93.3 % (500/536) |
 
-The migration versions are omitted (2.1.3). Without `PhonePhotos`, the adapters stand at 51.0 % and the managers at 94.8 %. Without `privacy` and `retention`, the server core stands at 97.5 % (1,350/1,384).
+The migration versions are omitted (2.1.3). Counted as a manager instead, `PhonePhotos` would put the adapters at 51.0 % and the managers at 94.8 %. Without `privacy` and `retention`, the server core stands at 97.5 % (1,350/1,384).
 
 Untested regions, read from the untaken lines and branches and not yet added as cases:
 
@@ -3099,13 +3106,13 @@ Each script ran with its setup in 2.1.5, except where the table says otherwise.
 
 | Script | Iteration 5 steps | Setup | Result |
 |---|---|---|---|
-| IT-4 | Reconnecting for 30 s, and the photographer's Camera saying who it reconnects with ([#293]) | — | pass |
+| IT-4 | Reconnecting for 30 s, and the photographer's Camera saying who it reconnects with ([#293]) | — | pass (by eye) |
 | IT-5 | A new guide with the camera's gestures ([#304]); *Remove guide* and *Undo* ([#298]), in the zoom row's place ([#327]) | — | pass |
 | IT-6 | Remote focus and the brightness beside it ([#273]); the zoom notice while the subject pinches ([#292]); the zoom readout's steps ([#310]); the subject's shutter ([#314]); the timer from the subject's phone ([#318]); the subject's guide panel ([#329]) | — | pass |
 | IT-7 | The options on *Generate poses* ([#274]); the scene photo straight to *Generate poses* ([#296]); the ratio during the shot ([#317]) | — | pass |
 | IT-8 | The subject's 1:1 in its 4:3 ([#329]) | — | pass |
-| IT-10 | A tapped zoom step glides ([#310]) | The S22 and the S21, the current build only | pass |
-| IT-14 | No guide of an earlier session while the next connects ([#268]) | Two phones and the AWS dev server, in place of the emulator and the server on the Mac | pass |
+| IT-10 | A tapped zoom step glides ([#310]) | The S22 and the S21, the current build only | pass (by eye) |
+| IT-14 | No guide of an earlier session while the next connects ([#268]) | Two phones and the AWS dev server, in place of the emulator and the server on the Mac | pass (by eye) |
 | IT-16 | Back within 30 s ([#293]) | — | pass |
 | IT-17 | An option shown on the other phone ([#274]); a situation picked on the subject's phone, and its poses on both ([#276]); the tip closed by its button ([#327]) | — | pass |
 | IT-20 | "Receiving photo…" on Subject view ([#271]); *End session* asks first ([#298]); the phone's photos ([#320]) | — | pass |
@@ -3121,13 +3128,13 @@ Each script ran with its setup in 2.1.5, except where the table says otherwise.
 | IT-35 | Back without a question, and *View* ([#297]); Back from *Generate poses* to the camera ([#296]); *No person found*'s Back ([#294]); the flow's steps ([#320]) | — | pass |
 | IT-40 | The whole script ([#266]) | — | pass |
 | IT-41 | The whole script ([#273]) | — | pass |
-| IT-42 | The whole script ([#272]), with the timer's ring ([#327]) | — | pass |
+| IT-42 | The whole script ([#272]), with the timer's ring ([#327]) | — | pass (by eye) |
 | IT-43 | The whole script ([#320]) | — | pass |
 | IT-44 | The whole script ([#326]) | — | pass |
 
 **The store's build.** Pix 0.2.0 from ONE store, against the main server, on cellular data: sign-in, a session, and AI poses. Result: pass.
 
-Observations: every Iteration 5 step held, and no defect was found.
+Observations: every Iteration 5 step held, and no defect was found. *pass (by eye)* marks the scripts whose log and stopwatch criteria were judged by eye, not measured (2.2.2).
 
 [#47]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/47
 [#48]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/48

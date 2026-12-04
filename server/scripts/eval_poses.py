@@ -1,9 +1,9 @@
-# AI-generated with Claude Code, 2026-11-18, reviewed by Jaewan Park and Dongje Park
+# AI-generated with Claude Code, 2026-12-02, reviewed by Jaewan Park, Dongje Park, and Joonhyung Han
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["anthropic>=2.1,<3", "httpx2>=2.13.1", "pillow>=12.3.0"]
 # ///
-"""The AI module tests of pose generation, suggestions, and tips (Testing Documentation 3.1).
+"""The AI module tests of pose generation, suggestions, tips, and the outline (Testing Documentation 3.1).
 
 It does not import pix_server: `generate` sends the frozen cases of eval/pose_cases.json to a running Pix server the way
 the app does, and `judge` has Claude check every candidate, set, and tip against eval/rubrics.toml. Run it from server/
@@ -18,6 +18,18 @@ with uv, which installs the Anthropic SDK for this script alone:
     uv run scripts/eval_poses.py agree run1 --labels a.json b.json      # our labels against Claude's verdicts
     uv run --env-file .env scripts/eval_poses.py judge run1 --repeat 3  # the sample judged 3 times, for consistency
     uv run scripts/eval_poses.py person --phone phone.json --jev scripts/out/person/<run>/results.json
+
+Iteration 5 makes one pass of seven runs, eval/instances.json's five and Landmark's 10 scenes twice more, and judges
+the outlines the phone draws on them:
+
+    uv run scripts/eval_poses.py generate --instance half_body         # its cases, with its situation
+    uv run scripts/eval_poses.py generate --instance landmark --run landmark2   # the same cases with other seeds
+    uv run --env-file .env scripts/eval_poses.py judge half_body       # rule 7 too; --route openrouter past the credit
+    uv run scripts/eval_poses.py phone auto half_body full_body background landmark landmark2 landmark3
+    uv run --env-file .env scripts/eval_poses.py judge auto --kinds outline           # after OutlineEval's pull
+    uv run scripts/eval_poses.py report auto half_body full_body background landmark landmark2 landmark3 --instances
+    uv run scripts/eval_poses.py sample auto half_body full_body background landmark landmark2 landmark3 --size 100
+    uv run --env-file .env scripts/eval_poses.py controls auto half_body full_body background landmark --kind pose
 
 `generate` follows the app's RemotePoseGenerator for each case twice, once with its description and once without (a
 set of suggested poses): the scene prepared like the app's (upright, long side at most 1024 px, JPEG 85, no EXIF);
@@ -34,19 +46,25 @@ tips again for the same candidates, after a change to the tip's prompt or rules:
 kept in each set's `tips_before`, and their judgments are set aside, those still on their way in a batch included.
 
 `judge` sends Claude (claude-opus-5-5) one request per candidate with the scene and the candidate and one per suggested
-set with its four poses, each with its rubric and a JSON schema; verdicts go to judgments.jsonl with the rubric's hash,
-and a request already judged is not sent again. It reads ANTHROPIC_API_KEY. `report` counts the rules each candidate
-breaks, the requests it follows, the times, the suggested sets whose four poses all differ, and the tips that match
-their pose or hold a number or unit; with several runs it gives each run and all together, with 95 % intervals.
-`sample`, `agree`, and `judge --repeat` check the judge (3.1, *Judge validation*). The tips are checked by us, not by
-the judge: `sample --kind tip` writes label-tips.html, where each of us answers every sentence of every tip, and
-`agree --kind tip` counts the tips that match their pose from those answers into tip-check.json, which is where
-`report` takes the tips' metric from. The tips outside our sample may be read a second way, through Claude Code (3.1),
-into tip-check-rest.json of the same shape, which `report` gives on a line of its own. `judge --kinds tip` still has Claude read the tips, to try the rubric; its
-verdicts are not reported. `person` puts the phone's person check (the app's PersonCheckEval on a device) and
-the server's (try_person_check.py) together, as the app runs them. The photos go to the Pix server's models and to
-Anthropic.
-"""
+set with its four poses, each with its rubric and a JSON schema; verdicts go to judgments.jsonl with the hash of the
+texts it reads, and a request already judged is not sent again: a change to one rule's text judges again only the
+candidates that read it. A Landmark candidate reads `[pose]`'s `same_background_landmark` in the place of
+`same_background`. It reads ANTHROPIC_API_KEY; `--route openrouter` sends the same requests one at a time through
+OpenRouter's Messages API to Anthropic alone, with OPENROUTER_API_KEY, for when the Anthropic credit runs out, and each
+verdict records its route. A candidate of a situation's run is also judged on that situation's rule 7, and one of `auto`
+that is not a selfie on the rule 7 of each situation whose run its scene is in, for the comparison. `--kinds outline`
+judges the outline the phone drew on each candidate (OutlineEval's outlines.jsonl and layers/): the candidate, and the
+candidate with the outline and its tint. `report` counts the rules each candidate breaks, the requests it follows, the
+times, the suggested sets whose four poses all differ, and the tips that match their pose or hold a number or unit; with
+several runs it gives each run and all together, with 95 % intervals. `sample`, `agree`, `controls`, and `judge
+--repeat` check the judge (3.1, *Judge validation*); given several runs, `sample` and `agree` draw and count across
+them, an equal share from each instance. The tips are checked by us, not by the judge: `sample --kind tip` writes
+label-tips.html, where each of us answers every sentence of every tip, and `agree --kind tip` counts the tips that match
+their pose from those answers into tip-check.json, which is where `report` takes the tips' metric from. The tips outside
+our sample may be read a second way, through Claude Code (3.1), into tip-check-rest.json of the same shape, which
+`report` gives on a line of its own. `judge --kinds tip` still has Claude read the tips, to try the rubric; its verdicts
+are not reported. `person` puts the phone's person check (the app's PersonCheckEval on a device) and the server's
+(try_person_check.py) together, as the app runs them. The photos go to the Pix server's models and to Anthropic."""
 
 import argparse
 import asyncio
@@ -61,17 +79,20 @@ import math
 import os
 import random
 import re
+import shutil
 import statistics
 import subprocess
 import sys
 import time
 import tomllib
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 
 import httpx2
-from PIL import Image, ImageOps
+from PIL import Image, ImageChops, ImageOps
 
 # The server's own check of a tip's sentence, kept in step with poses/tips.py by that script.
 from try_pose_tips import MEASURE
@@ -84,8 +105,13 @@ TIP_RULES = ("distance", "phone", "frame", "rest")
 SERVER = Path(__file__).resolve().parents[1]
 CASES = SERVER / "eval" / "pose_cases.json"
 RUBRICS = SERVER / "eval" / "rubrics.toml"
+INSTANCES = SERVER / "eval" / "instances.json"
 PROMPTS = SERVER / "src" / "pix_server" / "poses" / "prompts.toml"
 OUT = Path(__file__).parent / "out" / "eval"
+# What goes to the phone (`phone`, then OutlineEval): candidates/ and screenshots/; and what OutlineEval's pull brings
+# back: outlines.jsonl, layers/, and cuts.jsonl.
+PHONE = OUT / "phone"
+OUTLINE_EVAL = OUT / "outline-eval"
 
 # The app's values (RemotePoseGenerator, RemotePoseTipper, PoseImageCodec).
 POSE_COUNT = 4
@@ -96,23 +122,45 @@ SCENE_LONG_SIDE = 1024
 TIP_CANDIDATE_LONG_SIDE = 768
 JPEG_QUALITY = 85
 # The candidate's ratio, as the server's `ASPECT_RATIOS` in poses/generator.py: the app's frame closest to the scene's.
-ASPECT_RATIOS = {"3:4": 3 / 4, "9:16": 9 / 16, "1:1": 1.0}
+ASPECT_RATIOS = {"3:4": 3 / 4, "9:16": 9 / 16, "1:1": 1.0, "4:3": 4 / 3, "16:9": 16 / 9}
 MODES = ("described", "suggested")
 # The server's situations (`Situation` in poses/prompts.py).
 SITUATIONS = ("default", "background", "half_body", "full_body", "landmark", "selfie")
+# Rule 7, *Fits the situation* (3.1): the situations with a pose prompt of their own, by the rule each is judged on.
+FITS = {
+    "half_body": "fits_half_body",
+    "full_body": "fits_full_body",
+    "background": "fits_background",
+    "landmark": "fits_landmark",
+}
+# The test instance a set belongs to, by its situation: `auto` runs every case its own, so its sets are Auto's or
+# Selfie's, and each other run has its situation's.
+INSTANCE_NAMES = {
+    "default": "Auto",
+    "selfie": "Selfie",
+    "half_body": "Upper body",
+    "full_body": "Full body",
+    "background": "Scenery",
+    "landmark": "Landmark",
+}
 
 # The judge (Testing Documentation 3.1). Opus 5.5 always thinks; effort sets how much.
 JUDGE_MODEL = "claude-opus-5-5"
 JUDGE_EFFORT = "medium"
 JUDGE_MAX_TOKENS = 8000
 JUDGE_CONCURRENCY = 8
+# The judge's route when the Anthropic credit runs out (3.1): the same requests through OpenRouter's Messages API, with
+# Anthropic as the only provider and every parameter required of it, or the request fails rather than go elsewhere.
+OPENROUTER_MESSAGES = "https://openrouter.ai/api/v1/messages"
+OPENROUTER_MODEL = "anthropic/claude-opus-5.5"
+OPENROUTER_PROVIDER = {"only": ["anthropic"], "allow_fallbacks": False, "require_parameters": True}
 # Requests per batch, so a batch stays well under the Batch API's 256 MB with two photos per request.
 BATCH_SIZE = 100
 # US dollars per million tokens in November 2026; the Batch API halves them.
 PRICES = {"input": 4.0, "output": 20.0, "cache_read": 0.2, "cache_write": 5.0}
 
-# The rules every candidate must keep (3.1); `selfie_stays_selfie` only for a selfie. `follows_request` is counted on
-# its own, not as a broken rule.
+# The rules every candidate must keep (3.1); `selfie_stays_selfie` only for a selfie. `follows_request` and rule 7 are
+# counted on their own, not as broken rules.
 KEEP_RULES = ("same_person", "same_background", "whole_natural_body", "no_artifacts_or_text", "selfie_stays_selfie")
 RULE_NAMES = {
     "same_person": "Same person",
@@ -121,11 +169,25 @@ RULE_NAMES = {
     "no_artifacts_or_text": "No artifacts or text",
     "selfie_stays_selfie": "Selfie stays a selfie",
     "follows_request": "Follows the request",
+    "fits_half_body": "Fits Upper body",
+    "fits_full_body": "Fits Full body",
+    "fits_background": "Fits Scenery",
+    "fits_landmark": "Fits Landmark",
+    "whole": "Whole",
+    "nothing_else": "Nothing else",
+    "follows_edge": "Follows the edge",
     "distance": "Distance",
     "phone": "Phone's height and tilt",
     "frame": "Side of the frame and room above the head",
     "rest": "A leaning line",
 }
+# The outline's rules (rubrics.toml, [outline]); an outline passes when it keeps all three.
+OUTLINE_RULES = ("whole", "nothing_else", "follows_edge")
+# How the judge sees an outline (3.1): the app's Pink (GuideColor.PINK) at full opacity over the camera's mint tint
+# (R.color.camera_guide_fill), both photos at the candidate's size.
+OUTLINE_PINK = (0xFF, 0x8F, 0xB1)
+TINT = (0x5E, 0xEA, 0xD4)
+OUTLINE_JPEG_QUALITY = 90
 DIGIT = re.compile(r"[0-9０-９]")
 
 
@@ -232,6 +294,110 @@ def load_rubrics() -> dict:
         key: flatten(value) if isinstance(value, str) else {k: flatten(v) for k, v in value.items()}
         for key, value in raw.items()
     }
+
+
+# Rules whose text differs for one situation's candidates, in [pose] as `<rule>_<situation>` (3.1): the landmark prompt
+# asks to frame in toward the landmark and to cut away what stands in front of the person.
+VARIANTS = {"landmark": ("same_background",)}
+
+
+def pose_texts(rubrics: dict, situation: str) -> dict[str, str]:
+    """[pose]'s texts as a candidate of this situation reads them: its variants in their rules' places, and no other."""
+    variants = {f"{rule}_{name}" for name, rules in VARIANTS.items() for rule in rules}
+    texts = {key: text for key, text in rubrics["pose"].items() if key not in variants}
+    for rule in VARIANTS.get(situation, ()):
+        texts[rule] = rubrics["pose"][f"{rule}_{situation}"]
+    return texts
+
+
+def digest(*parts: object) -> str:
+    return hashlib.sha256(json.dumps(parts, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12]
+
+
+def pose_hash(rubrics: dict, situation: str, rules: list[str]) -> str:
+    """A candidate's rubric: a hash of the texts it reads, the system text, the intro, and its rules (its situation's
+    variants in their places), so a change to one rule's text judges again only the candidates that read it."""
+    texts = pose_texts(rubrics, situation)
+    return digest(rubrics["system"], texts["intro"], {rule: texts[rule] for rule in rules})
+
+
+def rubric_hashes(rubrics: dict) -> dict[str, str]:
+    """By kind, a hash of the texts that kind reads: the system text and its table, or [outline], which has a system
+    text of its own. A verdict keeps its kind's, so a change to one kind's texts leaves the others' verdicts current.
+    A pose has its own instead, from pose_hash."""
+    return {
+        "suggestions": digest(rubrics["system"], rubrics["suggestions"]),
+        "tip": digest(rubrics["system"], rubrics["tip"]),
+        "outline": digest(rubrics["outline"]),
+    }
+
+
+def load_instances() -> dict[str, list[str]]:
+    """Iteration 5's runs and their cases (eval/instances.json); empty without the file."""
+    if not INSTANCES.exists():
+        return {}
+    return json.loads(INSTANCES.read_text(encoding="utf-8"))["runs"]
+
+
+def instance_of(record: dict) -> str:
+    return INSTANCE_NAMES[record.get("situation", "default")]
+
+
+def pose_rules(record: dict, instances: dict[str, list[str]], comparison: bool = True) -> list[str]:
+    """The rules a candidate of this set is judged on (3.1): the first five, `selfie_stays_selfie` only for a selfie,
+    then `follows_request`, then rule 7: its situation's in a situation's run, and for an Auto candidate, with
+    `comparison`, the rule 7 of each situation whose run has its scene."""
+    rules = [r for r in KEEP_RULES if r != "selfie_stays_selfie" or record["selfie"]] + ["follows_request"]
+    situation = record.get("situation", "default")
+    if situation in FITS:
+        rules.append(FITS[situation])
+    elif situation == "default" and comparison:
+        rules += [rule for name, rule in FITS.items() if record["case"] in instances.get(name, ())]
+    return rules
+
+
+def phone_name(out: Path, folder: str, index: int) -> str:
+    """A candidate's name on the phone (`phone`, OutlineEval) and in the made-up screenshots: run, set, candidate."""
+    return f"{out.name}__{folder}__c{index}"
+
+
+def outline_results(phone: Path) -> dict[str, dict]:
+    """OutlineEval's answer for each candidate by its phone name, the last one when a name was run twice."""
+    return {row["name"]: row for row in read_jsonl(phone / "outlines.jsonl")}
+
+
+def full_size(image: Image.Image) -> bytes:
+    """An outline's photo as the judge gets it: at the candidate's own size, so both photos are alike but the line."""
+    buffer = io.BytesIO()
+    image.convert("RGB").save(buffer, "JPEG", quality=OUTLINE_JPEG_QUALITY)
+    return buffer.getvalue()
+
+
+def plain(candidate: Path) -> bytes:
+    with Image.open(candidate) as photo:
+        return full_size(photo)
+
+
+def outlined(candidate: Path, layer: Path) -> bytes:
+    """The candidate with the phone's outline over it (OutlineEval's layer), at the candidate's size. The camera's line
+    is white at half opacity, which a judge misses on a bright photo, so the same line is drawn in the app's Pink at
+    full opacity (FR-3.10), over the camera's mint tint as it is. In the layer, the tint alone is mint at alpha 32; the
+    line is white at alpha up to 128 outside the tint and blended with it inside, at alpha up to 144."""
+    with Image.open(candidate) as photo, Image.open(layer) as drawn:
+        base = photo.convert("RGBA")
+        over = drawn.convert("RGBA")
+    if over.size != base.size:
+        over = over.resize(base.size, Image.Resampling.LANCZOS)
+    red, _, _, alpha = over.split()
+    outside = red.point(lambda v: 255 if v >= 254 else 0)  # pure white: the line where there is no tint under it
+    line_out = alpha.point(lambda a: min(255, round(a * 255 / 128)))
+    line_in = alpha.point(lambda a: 0 if a <= 34 else min(255, round((a - 32) * 255 / 112)))
+    tint = ImageChops.darker(red.point(lambda v: 32 if v < 254 else 0), alpha.point(lambda a: 32 if a else 0))
+    tinted = Image.new("RGBA", base.size, (*TINT, 0))
+    tinted.putalpha(tint)
+    pink = Image.new("RGBA", base.size, (*OUTLINE_PINK, 0))
+    pink.putalpha(Image.composite(line_out, line_in, outside))
+    return full_size(Image.alpha_composite(Image.alpha_composite(base, tinted), pink))
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -419,6 +585,16 @@ async def run_set(client: httpx2.AsyncClient, server: str, case: Case, mode: str
 
 async def generate(args: argparse.Namespace) -> None:
     cases = load_cases(Path(args.cases))
+    if args.instance:
+        # One of Iteration 5's runs: its cases, and its situation unless it is `auto`, which runs each case its own.
+        runs = load_instances()
+        if args.instance not in runs:
+            sys.exit(f"{INSTANCES}: no run {args.instance!r}; there are {', '.join(runs)}")
+        args.only = runs[args.instance]
+        args.situation = args.situation or (None if args.instance == "auto" else args.instance)
+        args.run = args.run or args.instance
+    elif not args.run:
+        sys.exit("give --run, or --instance for one of Iteration 5's runs")
     if args.only:
         cases = [case for case in cases if case.id in set(args.only)]
     if args.limit:
@@ -447,6 +623,7 @@ async def generate(args: argparse.Namespace) -> None:
             prompts=sha(PROMPTS),
             sets_at_once=args.sets_at_once,
             situation=args.situation,
+            instance=args.instance,
             # What the server was started with, when it reads the same .env and environment as this script.
             settings={k: v for k, v in os.environ.items() if k.startswith("PIX_") and "SECRET" not in k},
         )
@@ -591,72 +768,122 @@ def verdict_schema(rules: list[str], seen: str | None) -> dict:
 @dataclass
 class Item:
     id: str  # the judgment's key: <kind>-<case>-<d|s>-<candidate>, the Batch API's custom_id without the repetition
-    kind: str  # pose, suggestions, tip
-    content: list[dict]
+    kind: str  # pose, suggestions, tip, outline
+    make: Callable[[], list[dict]]  # the request's content, read from the files only when it is sent
     rules: list[str]
     seen: str | None
+    rubric: str = ""  # a pose's hash, from pose_hash; the others take their kind's from rubric_hashes
 
 
-def items_of(out: Path, rubrics: dict) -> list[Item]:
+def rubric_of(item: Item, hashes: dict[str, str]) -> str:
+    return item.rubric or hashes[item.kind]
+
+
+def pose_request(
+    rubrics: dict,
+    scene: Path,
+    candidate: Path,
+    asked: str,
+    described: bool,
+    selfie: bool,
+    rules: list[str],
+    situation: str = "default",
+) -> list[dict]:
+    texts = pose_texts(rubrics, situation)
+    text = (
+        f"The request{' (the user typed it, possibly in Korean)' if described else ''}:"
+        f' "{asked}"\nPhoto 1 is {"a selfie" if selfie else "not a selfie"}.\n\nJudge each rule:\n'
+        + "\n".join(f"- {name}: {texts[name]}" for name in rules)
+    )
+    return [
+        {"type": "text", "text": texts["intro"] + "\n\nPhoto 1:"},
+        image_block(scene.read_bytes()),
+        {"type": "text", "text": "Photo 2:"},
+        image_block(candidate.read_bytes()),
+        {"type": "text", "text": text},
+    ]
+
+
+def outline_request(rubrics: dict, candidate: Path, layer: Path) -> list[dict]:
+    text = "Judge each rule:\n" + "\n".join(f"- {name}: {rubrics['outline'][name]}" for name in OUTLINE_RULES)
+    return [
+        {"type": "text", "text": rubrics["outline"]["intro"] + "\n\nPhoto 1:"},
+        image_block(plain(candidate)),
+        {"type": "text", "text": "Photo 2:"},
+        image_block(outlined(candidate, layer)),
+        {"type": "text", "text": text},
+    ]
+
+
+def tip_request(rubrics: dict, scene: Path, candidate: Path, pose_text: str, said: str, language: str) -> list[dict]:
+    with Image.open(candidate) as image:
+        sent = jpeg(image, TIP_CANDIDATE_LONG_SIDE)
+    text = (
+        f'The pose: "{pose_text}"\nThe tip ({"Korean" if language == "ko" else "English"}):\n'
+        f"{said}\n\nJudge each rule:\n" + "\n".join(f"- {name}: {rubrics['tip'][name]}" for name in TIP_RULES)
+    )
+    return [
+        {"type": "text", "text": rubrics["tip"]["intro"] + "\n\nPhoto 1:"},
+        image_block(scene.read_bytes()),
+        {"type": "text", "text": "Photo 2:"},
+        image_block(sent),
+        {"type": "text", "text": text},
+    ]
+
+
+def items_of(out: Path, rubrics: dict, phone: Path | None = None) -> list[Item]:
+    """Every item of the run that can be judged: each candidate, each set's four poses and its tip, and each outline
+    the phone made (OutlineEval's results in `phone`), which fails unjudged when the phone found no person."""
+    instances = load_instances()
+    outlines = outline_results(phone) if phone else {}
     items = []
     for set_json in sorted((out / "sets").glob("*/set.json")):
         record = json.loads(set_json.read_text(encoding="utf-8"))
         folder = set_json.parent
         key = f"{record['case']}-{record['mode'][0]}"
-        scene = (folder / "scene.jpg").read_bytes()
+        scene = folder / "scene.jpg"
         for candidate in record["candidates"]:
-            if not candidate["ok"] or not (folder / f"c{candidate['index']}.jpg").exists():
+            index = candidate["index"]
+            path = folder / f"c{index}.jpg"
+            if not candidate["ok"] or not path.exists():
                 continue
-            asked = record["description"] if record["mode"] == "described" else candidate["pose"]
-            rules = [r for r in KEEP_RULES if r != "selfie_stays_selfie" or record["selfie"]] + ["follows_request"]
-            text = (
-                f"The request{' (the user typed it, possibly in Korean)' if record['mode'] == 'described' else ''}:"
-                f' "{asked}"\nPhoto 1 is {"a selfie" if record["selfie"] else "not a selfie"}.\n\nJudge each rule:\n'
-                + "\n".join(f"- {name}: {rubrics['pose'][name]}" for name in rules)
-            )
-            content = [
-                {"type": "text", "text": rubrics["pose"]["intro"] + "\n\nPhoto 1:"},
-                image_block(scene),
-                {"type": "text", "text": "Photo 2:"},
-                image_block((folder / f"c{candidate['index']}.jpg").read_bytes()),
-                {"type": "text", "text": text},
-            ]
-            items.append(Item(f"pose-{key}-{candidate['index']}", "pose", content, rules, "pose_seen"))
+            described = record["mode"] == "described"
+            asked = record["description"] if described else candidate["pose"]
+            rules = pose_rules(record, instances)
+            situation = record.get("situation", "default")
+            make = partial(pose_request, rubrics, scene, path, asked, described, record["selfie"], rules, situation)
+            rubric = pose_hash(rubrics, situation, rules)
+            items.append(Item(f"pose-{key}-{index}", "pose", make, rules, "pose_seen", rubric))
+            name = phone_name(out, folder.name, index)
+            layer = phone / "layers" / f"{name}.png" if phone else None
+            if (outlines.get(name) or {}).get("outcome") == "made" and layer and layer.exists():
+                make = partial(outline_request, rubrics, path, layer)
+                items.append(Item(f"outline-{key}-{index}", "outline", make, list(OUTLINE_RULES), "outline_seen"))
         # The four poses of the set: suggested ones, or the description and its three variations (the description
         # again for each the server did not give, which then counts as a pose that is not different).
         if len(record["poses"]) == POSE_COUNT:
             numbered = "\n".join(f"{i}. {p}" for i, p in enumerate(record["poses"], start=1))
             text = f"{rubrics['suggestions']['intro']}\n\n{numbered}\n\nJudge:\n- all_different: {rubrics['suggestions']['all_different']}"
+            content = [{"type": "text", "text": text}]
             items.append(
-                Item(f"suggestions-{key}", "suggestions", [{"type": "text", "text": text}], ["all_different"], None)
+                Item(f"suggestions-{key}", "suggestions", lambda content=content: content, ["all_different"], None)
             )
         tip_record = record.get("tip") or {}
         if tip_record.get("text"):
-            with Image.open(folder / f"c{tip_record['candidate']}.jpg") as image:
-                sent = jpeg(image, TIP_CANDIDATE_LONG_SIDE)
+            path = folder / f"c{tip_record['candidate']}.jpg"
             pose_text = record["candidates"][tip_record["candidate"] - 1]["pose"]
-            said = tip_record["text"]
-            text = (
-                f'The pose: "{pose_text}"\nThe tip ({"Korean" if tip_record["language"] == "ko" else "English"}):\n'
-                f"{said}\n\nJudge each rule:\n" + "\n".join(f"- {name}: {rubrics['tip'][name]}" for name in TIP_RULES)
-            )
-            content = [
-                {"type": "text", "text": rubrics["tip"]["intro"] + "\n\nPhoto 1:"},
-                image_block(scene),
-                {"type": "text", "text": "Photo 2:"},
-                image_block(sent),
-                {"type": "text", "text": text},
-            ]
-            items.append(Item(f"tip-{key}", "tip", content, list(TIP_RULES), "photos_seen"))
+            make = partial(tip_request, rubrics, scene, path, pose_text, tip_record["text"], tip_record["language"])
+            items.append(Item(f"tip-{key}", "tip", make, list(TIP_RULES), "photos_seen"))
     return items
 
 
 def request_params(item: Item, rubrics: dict) -> dict:
+    system = rubrics["outline"]["system"] if item.kind == "outline" else rubrics["system"]
     return {
         "model": JUDGE_MODEL,
         "max_tokens": JUDGE_MAX_TOKENS,
-        "system": [{"type": "text", "text": rubrics["system"], "cache_control": {"type": "ephemeral"}}],
-        "messages": [{"role": "user", "content": item.content}],
+        "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+        "messages": [{"role": "user", "content": item.make()}],
         "output_config": {
             "effort": JUDGE_EFFORT,
             "format": {"type": "json_schema", "schema": verdict_schema(item.rules, item.seen)},
@@ -664,36 +891,45 @@ def request_params(item: Item, rubrics: dict) -> dict:
     }
 
 
-def cost(usage: dict, batch: bool) -> float:
+def cost(usage: dict, route: str) -> float:
+    """US dollars: what OpenRouter charged when it says, or else the tokens at Anthropic's prices, halved in a batch."""
+    if route == "openrouter" and isinstance(usage.get("cost"), (int, float)):
+        return float(usage["cost"])
     dollars = (
         usage.get("input_tokens", 0) * PRICES["input"]
         + usage.get("output_tokens", 0) * PRICES["output"]
         + (usage.get("cache_read_input_tokens") or 0) * PRICES["cache_read"]
         + (usage.get("cache_creation_input_tokens") or 0) * PRICES["cache_write"]
     ) / 1e6
-    return dollars / 2 if batch else dollars
+    return dollars / 2 if route == "batch" else dollars
 
 
-def judgment_row(item: Item, rep: int, message, batch: bool, rubric: str) -> dict:
-    usage = message.usage.model_dump() if hasattr(message.usage, "model_dump") else dict(message.usage)
+def judgment_row(item: Item, rep: int, message: dict, route: str, rubric: str) -> dict:
+    """The verdict's row: `route` is batch or direct (Anthropic's API) or openrouter; `rubric` the kind's hash."""
+    usage = {
+        k: v for k, v in (message.get("usage") or {}).items() if isinstance(v, int | float) and not isinstance(v, bool)
+    }
     row = {
         "id": item.id,
         "rep": rep,
         "kind": item.kind,
-        "model": message.model,
+        "model": message.get("model"),
         "rubric": rubric,
-        "batch": batch,
-        "stop_reason": message.stop_reason,
-        "usage": {k: v for k, v in usage.items() if isinstance(v, int)},
-        "cost": round(cost(usage, batch), 5),
+        "route": route,
+        "batch": route == "batch",
+        "stop_reason": message.get("stop_reason"),
+        "usage": usage,
+        "cost": round(cost(usage, route), 5),
         "at": datetime.now().isoformat(timespec="seconds"),
     }
-    text = next((block.text for block in message.content if block.type == "text"), "")
+    if message.get("provider"):
+        row["provider"] = message["provider"]
+    text = next((block.get("text", "") for block in message.get("content") or [] if block.get("type") == "text"), "")
     try:
         answer = json.loads(text)
         verdicts = {rule: answer[rule]["verdict"] for rule in item.rules}
     except (ValueError, KeyError, TypeError):
-        return {**row, "error": f"unusable answer ({message.stop_reason})"}
+        return {**row, "error": f"unusable answer ({message.get('stop_reason')})"}
     return {**row, "answer": answer, "verdicts": verdicts}
 
 
@@ -706,32 +942,66 @@ def split_custom_id(value: str) -> tuple[str, int]:
     return item_id, int(rep)
 
 
-async def judge_now(todo: list[tuple[Item, int]], rubrics: dict, rubric: str, path: Path) -> None:
+class RouteError(Exception):
+    """An answer from OpenRouter that is not a judgment: an error, or a provider other than Anthropic."""
+
+
+async def openrouter_message(client: httpx2.AsyncClient, key: str, params: dict) -> dict:
+    """One judgment through OpenRouter's Messages API: Anthropic's parameters as they are, for the same model at
+    Anthropic alone. A rate limit or an overload is tried again, as the SDK does."""
+    body = {**params, "model": OPENROUTER_MODEL, "provider": OPENROUTER_PROVIDER}
+    for attempt in range(5):
+        response = await client.post(OPENROUTER_MESSAGES, json=body, headers={"Authorization": f"Bearer {key}"})
+        if response.status_code not in (408, 429, 500, 502, 503, 504, 529) or attempt == 4:
+            break
+        await asyncio.sleep(2 * 2**attempt)
+    if response.status_code != 200:
+        raise RouteError(f"HTTP {response.status_code}: {response.text[:300]}")
+    message = response.json()
+    provider = str(message.get("provider") or "")
+    if provider and provider.lower() != "anthropic":
+        raise RouteError(f"answered by {provider}, not Anthropic")
+    return message
+
+
+async def judge_now(
+    todo: list[tuple[Item, int]], rubrics: dict, hashes: dict[str, str], path: Path, route: str
+) -> None:
+    """One request at a time per slot, at full price: to Anthropic directly, or through OpenRouter."""
     import anthropic
 
-    client = anthropic.AsyncAnthropic(max_retries=4)
     limit = asyncio.Semaphore(JUDGE_CONCURRENCY)
     spent = 0.0
+    sdk = anthropic.AsyncAnthropic(max_retries=4) if route == "anthropic" else None
+    client = httpx2.AsyncClient(timeout=600) if route == "openrouter" else None
+    key = os.environ.get("OPENROUTER_API_KEY", "")
 
     async def one(item: Item, rep: int) -> None:
         nonlocal spent
         async with limit:
             try:
-                message = await client.messages.create(**request_params(item, rubrics))
-            except anthropic.APIError as exc:
+                if sdk:
+                    message = (await sdk.messages.create(**request_params(item, rubrics))).model_dump()
+                else:
+                    message = await openrouter_message(client, key, request_params(item, rubrics))
+            except (anthropic.APIError, httpx2.HTTPError, RouteError) as exc:
                 print(f"{custom_id(item.id, rep)}  failed: {type(exc).__name__}: {str(exc)[:160]}")
                 return
-        row = judgment_row(item, rep, message, False, rubric)
+        row = judgment_row(item, rep, message, "direct" if sdk else "openrouter", rubric_of(item, hashes))
         append_jsonl(path, [row])
         spent += row["cost"]
         print(f"{custom_id(item.id, rep):<28} {row.get('verdicts') or row.get('error')}  ${row['cost']:.3f}")
 
-    await asyncio.gather(*(one(item, rep) for item, rep in todo))
+    try:
+        await asyncio.gather(*(one(item, rep) for item, rep in todo))
+    finally:
+        if client:
+            await client.aclose()
     print(f"spent about ${spent:.2f}")
 
 
 def judge_batch(
-    todo: list[tuple[Item, int]], items: list[Item], rubrics: dict, rubric: str, out: Path, wait: bool
+    todo: list[tuple[Item, int]], items: list[Item], rubrics: dict, hashes: dict[str, str], out: Path, wait: bool
 ) -> None:
     import anthropic
 
@@ -750,6 +1020,7 @@ def judge_batch(
                 {"custom_id": cid, "params": request_params(by_item[split_custom_id(cid)[0]], rubrics)} for cid in chunk
             ]
         )
+        rubric = {cid: rubric_of(by_item[split_custom_id(cid)[0]], hashes) for cid in chunk}
         batches.append(
             {"id": batch.id, "ids": chunk, "rubric": rubric, "created": datetime.now().isoformat(timespec="seconds")}
         )
@@ -768,7 +1039,13 @@ def judge_batch(
                 item_id, rep = split_custom_id(result.custom_id)
                 item = by_item.get(item_id)
                 if result.result.type == "succeeded" and item is not None:
-                    row = judgment_row(item, rep, result.result.message, True, entry["rubric"])
+                    # A batch has each request's hash; one from before, its kind's, or the file's for all of them.
+                    then = entry.get("rubric")
+                    rubric = then.get(result.custom_id) if isinstance(then, dict) else None
+                    rubric = (
+                        rubric or entry.get("rubrics", {}).get(item.kind) or (then if isinstance(then, str) else None)
+                    )
+                    row = judgment_row(item, rep, result.result.message.model_dump(), "batch", rubric)
                     (stale if result.custom_id in entry.get("stale", ()) else rows).append(row)
                 else:
                     print(f"{result.custom_id}: {result.result.type}; it is sent again next time")
@@ -790,34 +1067,47 @@ def judge_batch(
         time.sleep(30)
 
 
+SAMPLE_FILES = {"pose": "sample.json", "outline": "outline-sample.json"}
+
+
 def judge(args: argparse.Namespace) -> None:
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        sys.exit("ANTHROPIC_API_KEY is not set; run through `uv run --env-file .env` with it in server/.env")
+    needed = "OPENROUTER_API_KEY" if args.route == "openrouter" else "ANTHROPIC_API_KEY"
+    if not os.environ.get(needed):
+        sys.exit(f"{needed} is not set; run through `uv run --env-file .env` with it in server/.env")
     out = run_dir(args.run)
     rubrics = load_rubrics()
-    rubric = sha(RUBRICS)
-    every = items_of(out, rubrics)
-    # The tips are checked by us (`agree --kind tip`), so Claude reads them only when asked to.
-    kinds = args.kinds or ("pose", "suggestions")
+    hashes = rubric_hashes(rubrics)
+    every = items_of(out, rubrics, Path(args.phone))
+    # The tips are checked by us (`agree --kind tip`), and the suggestions are not measured from Iteration 5, so Claude
+    # reads them only when asked to.
+    kinds = args.kinds or ("pose",)
     items = [item for item in every if item.kind in kinds]
     reps = [0]
     if args.repeat > 1 or args.sample:
-        sample = json.loads((out / "sample.json").read_text(encoding="utf-8"))
-        wanted = {entry["id"] for entry in sample["items"]}
+        wanted = set()
+        for kind, name in SAMPLE_FILES.items():
+            if kind in kinds and (out / name).exists():
+                wanted |= {entry["id"] for entry in json.loads((out / name).read_text(encoding="utf-8"))["items"]}
         items = [item for item in items if item.id in wanted]
         reps = list(range(args.repeat))
     path = out / "judgments.jsonl"
-    done = {(row["id"], row["rep"]) for row in read_jsonl(path) if "verdicts" in row and row["rubric"] == rubric}
+    current = {item.id: rubric_of(item, hashes) for item in every}
+    done = {
+        (row["id"], row["rep"])
+        for row in read_jsonl(path)
+        if "verdicts" in row and row.get("rubric") == current.get(row["id"])
+    }
     todo = [(item, rep) for item in items for rep in reps if (item.id, rep) not in done]
     if args.limit:
         todo = todo[: args.limit]
-    print(f"{len(todo)} judgments to make with rubric {rubric} ({len(done)} already made)")
+    used = ", ".join(f"{kind} {len({rubric_of(i, hashes) for i in items if i.kind == kind})}" for kind in kinds)
+    print(f"{len(todo)} judgments to make, of rubrics by kind {used} ({len(done)} already made), by {args.route}")
     if not todo:
         return
-    if args.now:
-        asyncio.run(judge_now(todo, rubrics, rubric, path))
+    if args.now or args.route == "openrouter":
+        asyncio.run(judge_now(todo, rubrics, hashes, path, args.route))
     else:
-        judge_batch(todo, every, rubrics, rubric, out, wait=not args.no_wait)
+        judge_batch(todo, every, rubrics, hashes, out, wait=not args.no_wait)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -840,12 +1130,23 @@ def share(hits: int, total: int) -> str:
     return f"{100 * hits / total:5.1f} % ({hits}/{total}; 95 % {100 * low:.0f}–{100 * high:.0f} %)"
 
 
-def latest_verdicts(out: Path, rep: int = 0, rubric: str | None = None) -> dict[str, dict]:
-    """Each item's latest verdicts at `rep`, judged with the current rubric or the one whose hash is `rubric`."""
-    rubric = rubric or sha(RUBRICS)
+def latest_verdicts(
+    out: Path, rep: int = 0, rubric: str | None = None, keys: dict[str, str] | None = None
+) -> dict[str, dict]:
+    """Each item's latest verdicts at `rep`, judged with its current rubric or the one whose hash is `rubric`: its
+    kind's, or a pose's own, by `keys` (id to hash; by default each candidate's of the run's sets)."""
+    rubrics = load_rubrics()
+    current = rubric_hashes(rubrics)
+    if keys is None:
+        instances = load_instances()
+        keys = {}
+        for s in load_sets(out):
+            own = pose_hash(rubrics, s.get("situation", "default"), pose_rules(s, instances))
+            keys |= {f"pose-{s['case']}-{s['mode'][0]}-{c['index']}": own for c in s["candidates"]}
     verdicts = {}
     for row in read_jsonl(out / "judgments.jsonl"):
-        if row.get("rep") == rep and row.get("rubric") == rubric and "verdicts" in row:
+        wanted = rubric or keys.get(row.get("id")) or current.get(row.get("kind"))
+        if row.get("rep") == rep and row.get("rubric") == wanted and "verdicts" in row:
             verdicts[row["id"]] = row
     return verdicts
 
@@ -877,8 +1178,59 @@ def tip_verdict(tip_record: dict, check: dict | None) -> str | None:
     return check.get("verdict")
 
 
+def broke(verdicts: dict) -> bool:
+    return any(verdicts.get(rule) == "fail" for rule in KEEP_RULES)
+
+
+def outline_verdict(key: str, phone: dict[str, dict], verdicts: dict[str, dict]) -> str | None:
+    """A candidate's outline: pass when it keeps all three rules, fail when it breaks one or the phone made none, and
+    None when the phone has not run on it or the judge has not judged it."""
+    result = phone.get(key)
+    if result is None:
+        return None
+    if result["outcome"] != "made":
+        return "fail"
+    row = verdicts.get(f"outline-{key}")
+    if row is None:
+        return None
+    return "pass" if all(row["verdicts"].get(rule) == "pass" for rule in OUTLINE_RULES) else "fail"
+
+
+def outline_lines(made: list[tuple[dict, dict]], verdicts: dict[str, dict], phone: dict[str, dict]) -> list:
+    keys = [f"{s['case']}-{s['mode'][0]}-{c['index']}" for s, c in made]
+    results = [phone[key] for key in keys if key in phone]
+    if not results:
+        return []
+    lines: list[tuple[str, str]] = [("Outline", "")]
+    outcomes = collections.Counter(r["outcome"] for r in results)
+    lines.append(("  candidates the phone ran on", f"{len(results)} of {len(keys)}"))
+    lines.append(("  guides made", share(outcomes["made"], len(results))))
+    for outcome in ("no_person", "failed"):
+        if outcomes[outcome]:
+            lines.append((f"    {outcome.replace('_', ' ')}", str(outcomes[outcome])))
+    judged = [verdicts[f"outline-{key}"]["verdicts"] for key in keys if f"outline-{key}" in verdicts]
+    lines.append(("  judged", f"{len(judged)} of {outcomes['made']}"))
+    decided = [v for key in keys if (v := outline_verdict(key, phone, verdicts))]
+    lines.append(("  pass all three rules (no guide fails)", share(decided.count("pass"), len(decided))))
+    for rule in OUTLINE_RULES:
+        lines.append((f"    {RULE_NAMES[rule]} broken", share(sum(v[rule] == "fail" for v in judged), len(judged))))
+    times = [r["ms"] for r in results if r["outcome"] == "made" and r.get("ms") is not None]
+    if times:
+        lines.append(
+            (
+                "  the guide's time on the phone, ms",
+                f"median {statistics.median(times):.0f} · p90 {percentile(times, 0.9):.0f} · max {max(times):.0f}",
+            )
+        )
+    return lines
+
+
 def metrics(
-    sets: list[dict], verdicts: dict[str, dict], checks: dict[str, dict], rest: dict[str, dict]
+    sets: list[dict],
+    verdicts: dict[str, dict],
+    checks: dict[str, dict],
+    rest: dict[str, dict],
+    phone: dict[str, dict] | None = None,
 ) -> list[tuple[str, str]]:
     lines: list[tuple[str, str]] = []
     candidates = [(s, c) for s in sets for c in s["candidates"]]
@@ -906,14 +1258,31 @@ def metrics(
         ("selfies", lambda s: s["selfie"]),
     ):
         rows = [v for s, _, v in judged if keep(s)]
-        broke = sum(any(v.get(rule) == "fail" for rule in KEEP_RULES) for v in rows)
-        lines.append((f"  break any rule · {group}", share(broke, len(rows))))
+        if rows or group == "all":
+            lines.append((f"  break any rule · {group}", share(sum(broke(v) for v in rows), len(rows))))
     for rule in KEEP_RULES:
         rows = [v for _, _, v in judged if rule in v]
-        lines.append((f"    {RULE_NAMES[rule]}", share(sum(v[rule] == "fail" for v in rows), len(rows))))
+        if rows:
+            lines.append((f"    {RULE_NAMES[rule]}", share(sum(v[rule] == "fail" for v in rows), len(rows))))
     for group, mode in (("the user's description", "described"), ("the suggested pose", "suggested")):
         rows = [v for s, _, v in judged if s["mode"] == mode]
         lines.append((f"  follow {group}", share(sum(v["follows_request"] == "pass" for v in rows), len(rows))))
+    # Rule 7: a situation's candidates on its own rule, and Auto's on each situation's, for the comparison (3.1).
+    fits = [v[FITS[s["situation"]]] for s, _, v in judged if FITS.get(s.get("situation")) in v]
+    if fits:
+        lines.append(("  fit the situation (rule 7)", share(fits.count("pass"), len(fits))))
+    # Only on the scenes the situation's run has now: a verdict keeps a rule 7 judged for a scene since taken out.
+    instances = load_instances()
+    for name, rule in FITS.items():
+        rows = [
+            v[rule]
+            for s, _, v in judged
+            if s.get("situation", "default") == "default"
+            and rule in v
+            and s["case"].split(".", 1)[-1] in instances.get(name, ())
+        ]
+        if rows:
+            lines.append((f"    Auto's that fit {INSTANCE_NAMES[name]}", share(rows.count("pass"), len(rows))))
     complete = [s["all_seconds"] for s in sets if s["all_seconds"] is not None]
     firsts = [s["first_seconds"] for s in sets if s["first_seconds"] is not None]
     if complete:
@@ -927,61 +1296,155 @@ def metrics(
     if firsts:
         lines.append(("  first within 20 s (NFR-4)", share(sum(t <= 20 for t in firsts), len(sets))))
 
-    lines.append(("Pose suggestions", ""))
-    for group, mode in (
-        ("suggested sets, all four different", "suggested"),
-        ("described sets with variations, all four different", "described"),
-    ):
-        rows = [
-            verdicts[f"suggestions-{s['case']}-{mode[0]}"]["verdicts"]
-            for s in sets
-            if s["mode"] == mode and f"suggestions-{s['case']}-{mode[0]}" in verdicts
-        ]
-        lines.append((f"  {group}", share(sum(v["all_different"] == "pass" for v in rows), len(rows))))
-    defaults = [s for s in sets if s["mode"] == "suggested" and s["suggestions"].get("status") != 200]
-    lines.append(
-        ("  suggestion requests that failed", share(len(defaults), sum(s["mode"] == "suggested" for s in sets)))
-    )
+    lines.extend(outline_lines(made, verdicts, phone or {}))
+
+    # Not measured from Iteration 5 (3.1): shown only for a run whose suggestions were judged.
+    if any(key.startswith("suggestions-") for key in verdicts):
+        lines.append(("Pose suggestions", ""))
+        for group, mode in (
+            ("suggested sets, all four different", "suggested"),
+            ("described sets with variations, all four different", "described"),
+        ):
+            rows = [
+                verdicts[f"suggestions-{s['case']}-{mode[0]}"]["verdicts"]
+                for s in sets
+                if s["mode"] == mode and f"suggestions-{s['case']}-{mode[0]}" in verdicts
+            ]
+            lines.append((f"  {group}", share(sum(v["all_different"] == "pass" for v in rows), len(rows))))
+        defaults = [s for s in sets if s["mode"] == "suggested" and s["suggestions"].get("status") != 200]
+        lines.append(
+            ("  suggestion requests that failed", share(len(defaults), sum(s["mode"] == "suggested" for s in sets)))
+        )
 
     lines.append(("Pose tips", ""))
     tips = [s["tip"] for s in sets if s.get("tip")]
     answered = [t for t in tips if t.get("text")]
     lines.append(("  tips answered", share(len(answered), len(tips))))
-    # Ours, not the judge's (3.1): the tips most of us found right in every sentence.
-    ours = [
-        verdict
-        for s in sets
-        if s.get("tip") and (verdict := tip_verdict(s["tip"], checks.get(f"tip-{s['case']}-{s['mode'][0]}")))
-    ]
-    lines.append(("  checked by us", f"{len(ours)} of {len(answered)}"))
-    lines.append(
-        (
-            "  match their pose, by most of us",
-            share(ours.count("pass"), len(ours)) if ours else "not checked yet (sample and agree with --kind tip)",
+    # Ours, not the judge's (3.1): the tips most of us found right in every sentence; not checked from Iteration 5.
+    if checks or rest:
+        ours = [
+            verdict
+            for s in sets
+            if s.get("tip") and (verdict := tip_verdict(s["tip"], checks.get(f"tip-{s['case']}-{s['mode'][0]}")))
+        ]
+        lines.append(("  checked by us", f"{len(ours)} of {len(answered)}"))
+        lines.append(
+            (
+                "  match their pose, by most of us",
+                share(ours.count("pass"), len(ours)) if ours else "not checked yet (sample and agree with --kind tip)",
+            )
         )
-    )
-    # The tips outside our sample, when they were read through Claude Code: beside ours, never among them.
-    others = [
-        verdict
-        for s in sets
-        if s.get("tip") and (verdict := tip_verdict(s["tip"], rest.get(f"tip-{s['case']}-{s['mode'][0]}")))
-    ]
-    if others:
-        lines.append(("  the rest, read through Claude Code", share(others.count("pass"), len(others))))
+        # The tips outside our sample, when they were read through Claude Code: beside ours, never among them.
+        others = [
+            verdict
+            for s in sets
+            if s.get("tip") and (verdict := tip_verdict(s["tip"], rest.get(f"tip-{s['case']}-{s['mode'][0]}")))
+        ]
+        if others:
+            lines.append(("  the rest, read through Claude Code", share(others.count("pass"), len(others))))
     lines.append(
         ("  with numbers or units (should be 0)", share(sum(bool(t.get("measure")) for t in answered), len(answered)))
     )
     return lines
 
 
+def pooled(runs: list[Path], phone: Path | None) -> tuple[list[dict], dict, dict, dict, dict]:
+    """Every run's sets, verdicts, tip checks, and outlines together, each case named after its run (`auto.s01`) so
+    the keys stay apart."""
+    results = outline_results(phone) if phone else {}
+    sets, verdicts, checks, rest, outlines = [], {}, {}, {}, {}
+    for out in runs:
+        for s in load_sets(out):
+            case = f"{out.name}.{s['case']}"
+            sets.append({**s, "case": case})
+            for c in s["candidates"]:
+                result = results.get(phone_name(out, f"{s['case']}-{s['mode']}", c["index"]))
+                if result:
+                    outlines[f"{case}-{s['mode'][0]}-{c['index']}"] = result
+        for key, row in latest_verdicts(out).items():
+            kind, case, tail = key.split("-", 2)
+            verdicts[f"{kind}-{out.name}.{case}-{tail}"] = row
+        for mine, name in ((checks, "tip-check.json"), (rest, "tip-check-rest.json")):
+            for key, check in tip_checks(out, name).items():
+                kind, case, tail = key.split("-", 2)
+                mine[f"{kind}-{out.name}.{case}-{tail}"] = check
+    return sets, verdicts, checks, rest, outlines
+
+
+def pooled_metrics(runs: list[Path], phone: Path | None = None) -> list[tuple[str, str]]:
+    return metrics(*pooled(runs, phone))
+
+
+def against_auto(sets: list[dict], verdicts: dict[str, dict]) -> list[tuple[str, str]]:
+    """Each situation against Auto on the same scenes (3.1): how often their candidates break a rule, and how often
+    they fit the situation, the threshold being at most 5 points more broken rules for the situation."""
+
+    def candidates_of(group: list[dict]) -> list[dict]:
+        return [
+            verdicts[key]["verdicts"]
+            for s in group
+            for c in s["candidates"]
+            if c["ok"] and (key := f"pose-{s['case']}-{s['mode'][0]}-{c['index']}") in verdicts
+        ]
+
+    base = lambda s: s["case"].split(".", 1)[-1]  # noqa: E731
+    auto = [s for s in sets if instance_of(s) == "Auto"]
+    lines: list[tuple[str, str]] = []
+    for name, rule in FITS.items():
+        own = [s for s in sets if s.get("situation") == name]
+        if not own or not auto:
+            continue
+        scenes = {base(s) for s in own}
+        theirs, ours = candidates_of(own), candidates_of([s for s in auto if base(s) in scenes])
+        if not theirs or not ours:
+            continue
+        a, b = sum(map(broke, theirs)) / len(theirs), sum(map(broke, ours)) / len(ours)
+        lines.append((INSTANCE_NAMES[name], f"{len(scenes)} scenes"))
+        lines.append(
+            ("  break any rule", f"{100 * a:.1f} % against Auto's {100 * b:.1f} %: {100 * (a - b):+.1f} points")
+        )
+        fit = [v[rule] for v in theirs if rule in v]
+        auto_fit = [v[rule] for v in ours if rule in v]
+        lines.append(
+            (
+                "  fit the situation",
+                f"{share(fit.count('pass'), len(fit))} · Auto's {share(auto_fit.count('pass'), len(auto_fit))}",
+            )
+        )
+    return lines
+
+
+def outline_by_shot(sets: list[dict], verdicts: dict[str, dict], phone: dict[str, dict]) -> list[tuple[str, str]]:
+    shots = {c["id"]: c["shot"] for c in json.loads(CASES.read_text(encoding="utf-8"))}
+    by_shot: dict[str, list[str]] = {}
+    for s in sets:
+        for c in s["candidates"]:
+            key = f"{s['case']}-{s['mode'][0]}-{c['index']}"
+            if c["ok"] and (verdict := outline_verdict(key, phone, verdicts)):
+                by_shot.setdefault(shots.get(s["case"].split(".", 1)[-1], "?"), []).append(verdict)
+    return [(f"  {shot}", share(v.count("pass"), len(v))) for shot, v in sorted(by_shot.items())]
+
+
 def report(args: argparse.Namespace) -> None:
     runs = [run_dir(name) for name in args.runs]
+    phone = Path(args.phone)
     sections = []
-    for out in runs:
-        rest = tip_checks(out, "tip-check-rest.json")
-        sections.append((out.name, metrics(load_sets(out), latest_verdicts(out), tip_checks(out), rest)))
-    if len(runs) > 1:
-        sections.append(("all runs", pooled_metrics(runs)))
+    if args.instances:
+        # Iteration 5: each instance on its own, whichever run holds it, then all together (3.1).
+        sets, verdicts, checks, rest, outlines = pooled(runs, phone)
+        for name in INSTANCE_NAMES.values():
+            group = [s for s in sets if instance_of(s) == name]
+            if group:
+                sections.append((name, metrics(group, verdicts, checks, rest, outlines)))
+        sections.append(("all instances", metrics(sets, verdicts, checks, rest, outlines)))
+        sections.append(("situations against Auto on the same scenes", against_auto(sets, verdicts)))
+        if outlines:
+            sections.append(("outlines that pass, by the scene's shot", outline_by_shot(sets, verdicts, outlines)))
+    else:
+        for out in runs:
+            sections.append((out.name, metrics(*pooled([out], phone))))
+        if len(runs) > 1:
+            sections.append(("all runs", pooled_metrics(runs, phone)))
     text = []
     for name, lines in sections:
         text.append(f"== {name}")
@@ -1001,24 +1464,8 @@ def report(args: argparse.Namespace) -> None:
     print(f"report: {target / 'report.html'}")
 
 
-def pooled_metrics(runs: list[Path]) -> list[tuple[str, str]]:
-    """Every run's sets and verdicts together, each case named after its run so the keys stay apart."""
-    sets, verdicts, checks, rest = [], {}, {}, {}
-    for out in runs:
-        for s in load_sets(out):
-            sets.append({**s, "case": f"{out.name}.{s['case']}"})
-        for key, row in latest_verdicts(out).items():
-            kind, case, tail = key.split("-", 2)
-            verdicts[f"{kind}-{out.name}.{case}-{tail}"] = row
-        for mine, name in ((checks, "tip-check.json"), (rest, "tip-check-rest.json")):
-            for key, check in tip_checks(out, name).items():
-                kind, case, tail = key.split("-", 2)
-                mine[f"{kind}-{out.name}.{case}-{tail}"] = check
-    return metrics(sets, verdicts, checks, rest)
-
-
-def thumbnail(path: Path, long_side: int = 360) -> str:
-    with Image.open(path) as image:
+def thumbnail(source: Path | bytes, long_side: int = 360) -> str:
+    with Image.open(source if isinstance(source, Path) else io.BytesIO(source)) as image:
         return "data:image/jpeg;base64," + base64.b64encode(jpeg(image, long_side)).decode()
 
 
@@ -1044,6 +1491,11 @@ def write_report_html(target: Path, runs: list[Path]) -> None:
                     for rule, verdict in row["verdicts"].items():
                         reason = html.escape(row["answer"][rule]["reason"])
                         notes += f"<li class={verdict}><b>{RULE_NAMES[rule]}</b>: {reason}</li>"
+                outline = verdicts.get(f"outline-{key}-{c['index']}")
+                if outline:
+                    for rule, verdict in outline["verdicts"].items():
+                        reason = html.escape(outline["answer"][rule]["reason"])
+                        notes += f"<li class={verdict}><b>Outline · {RULE_NAMES[rule]}</b>: {reason}</li>"
                 bad = bool(row) and any(v == "fail" for r, v in row["verdicts"].items() if r in KEEP_RULES)
                 image = thumbnail(folder / f"c{c['index']}.jpg")
                 frame = "c bad" if bad else "c"
@@ -1061,7 +1513,7 @@ def write_report_html(target: Path, runs: list[Path]) -> None:
                 cls = tip_verdict(tip_record, checks.get(f"tip-{key}")) or ""
                 extra += f"<p class={cls}>Tip for {tip_record.get('candidate')}: {html.escape(said)}</p>"
             bad_set = any("c bad" in cell for cell in cells)
-            title = [out.name, s["case"], s["mode"]]
+            title = [out.name, INSTANCE_NAMES[s.get("situation", "default")], s["case"], s["mode"]]
             if s["selfie"]:
                 title.append("selfie")
             if s["description"]:
@@ -1169,75 +1621,168 @@ def sample_tips(args: argparse.Namespace) -> None:
     )
 
 
+def sample_folder(runs: list[Path]) -> Path:
+    """Where a sample and its labels live: the run's folder, or for several runs a folder of their own."""
+    return runs[0] if len(runs) == 1 else OUT / f"sample-{'-'.join(r.name for r in runs)}"
+
+
+def labeled_items(runs: list[Path], kind: str, phone: Path, by_rubric: str | None) -> list[dict]:
+    """Every candidate, or every outline the phone made, that we can label, with the rules we label and whether the
+    judge failed it (None when it has not judged it). With several runs an id starts with its run (`auto/pose-…`).
+    An Auto candidate's rule 7s are for the comparison only, so we do not label them."""
+    instances = load_instances()
+    results = outline_results(phone) if kind == "outline" else {}
+    many = len(runs) > 1
+    pool = []
+    for out in runs:
+        verdicts = latest_verdicts(out, rubric=by_rubric)
+        for s in load_sets(out):
+            folder = out / "sets" / f"{s['case']}-{s['mode']}"
+            for c in s["candidates"]:
+                if not c["ok"]:
+                    continue
+                key = f"{s['case']}-{s['mode'][0]}-{c['index']}"
+                name = phone_name(out, folder.name, c["index"])
+                if kind == "outline" and (results.get(name) or {}).get("outcome") != "made":
+                    continue
+                item = f"{kind}-{key}"
+                rules = list(OUTLINE_RULES) if kind == "outline" else pose_rules(s, instances, comparison=False)
+                row = verdicts.get(item)
+                failed = None
+                if row is not None:
+                    failed = any(row["verdicts"].get(r) == "fail" for r in rules if r != "follows_request")
+                pool.append(
+                    {
+                        "id": f"{out.name}/{item}" if many else item,
+                        "set": s,
+                        "folder": folder,
+                        "candidate": c,
+                        "layer": phone / "layers" / f"{name}.png",
+                        "instance": instance_of(s),
+                        "rules": rules,
+                        "failed": failed,
+                    }
+                )
+    return pool
+
+
 def sample(args: argparse.Namespace) -> None:
+    """Candidates or outlines for us to label alone, in label.html or label-outlines.html: half of them ones the judge
+    failed where there are enough, so that our labels test both of its answers and not mostly easy passes. Given
+    several runs, an equal share of each instance (3.1), the last ones taking what does not divide."""
     if args.kind == "tip":
+        args.run = args.runs[0]
         return sample_tips(args)
-    out = run_dir(args.run)
-    verdicts = latest_verdicts(out, rubric=args.by_rubric)
-    pose_ids = []
-    for s in load_sets(out):
-        for c in s["candidates"]:
-            if c["ok"]:
-                pose_ids.append((f"pose-{s['case']}-{s['mode'][0]}-{c['index']}", s, c))
+    runs = [run_dir(name) for name in args.runs]
+    folder = sample_folder(runs)
+    folder.mkdir(parents=True, exist_ok=True)
+    pool = labeled_items(runs, args.kind, Path(args.phone), args.by_rubric)
+    # A rule that was reworded is checked on items that did not tune it.
+    used = {e["id"] for p in args.exclude for e in json.loads(Path(p).read_text(encoding="utf-8"))["items"]}
+    pool = [entry for entry in pool if entry["id"] not in used]
     rng = random.Random(args.seed)
-    rng.shuffle(pose_ids)
-    if verdicts:
-        # Half the candidates the judge failed and half it passed, when it has judged them, so that our labels test
-        # both of its answers and not mostly easy passes.
-        failed = [
-            p
-            for p in pose_ids
-            if p[0] in verdicts and any(v == "fail" for r, v in verdicts[p[0]]["verdicts"].items() if r in KEEP_RULES)
-        ]
-        passed = [p for p in pose_ids if p[0] in verdicts and p not in failed]
-        half = min(len(failed), args.size // 2)
-        chosen = failed[:half] + passed[: args.size - half]
-    else:
-        chosen = pose_ids[: args.size]
+    rng.shuffle(pool)
+    groups: dict[str, list[dict]] = {}
+    for entry in pool:
+        groups.setdefault(entry["instance"] if len(runs) > 1 else "all", []).append(entry)
+    names = [name for name in (*INSTANCE_NAMES.values(), "all") if name in groups]
+    quotas = {name: args.size // len(names) for name in names}
+    for name in names[len(names) - args.size % len(names) :]:
+        quotas[name] += 1
+    chosen = []
+    for name in names:
+        group, want = groups[name], quotas[name]
+        judged = [entry for entry in group if entry["failed"] is not None]
+        if judged:
+            failed = [entry for entry in judged if entry["failed"]]
+            passed = [entry for entry in judged if not entry["failed"]]
+            half = min(len(failed), want // 2)
+            picks = failed[:half] + passed[: want - half]
+            # Too few passed: the rest of the group, failed or not judged, fills the share.
+            picks += [entry for entry in group if entry not in picks][: want - len(picks)]
+            chosen += picks
+        else:
+            chosen += group[:want]
     rng.shuffle(chosen)
     rubrics = load_rubrics()
     entries = []
-    for item_id, s, c in chosen:
-        folder = out / "sets" / f"{s['case']}-{s['mode']}"
-        asked = s["description"] if s["mode"] == "described" else c["pose"]
-        rules = [r for r in KEEP_RULES if r != "selfie_stays_selfie" or s["selfie"]] + ["follows_request"]
-        entries.append(
-            {
-                "id": item_id,
-                "request": asked,
-                "selfie": s["selfie"],
-                "rules": rules,
-                "scene": thumbnail(folder / "scene.jpg", 640),
-                "candidate": thumbnail(folder / f"c{c['index']}.jpg", 640),
-            }
-        )
+    for entry in chosen:
+        s, c, path = entry["set"], entry["candidate"], entry["folder"] / f"c{entry['candidate']['index']}.jpg"
+        if args.kind == "outline":
+            entries.append(
+                {
+                    "id": entry["id"],
+                    "heading": "The outline",
+                    "captions": ["1 · The photo", "2 · Pix's outline"],
+                    "rules": entry["rules"],
+                    "scene": thumbnail(path, 640),
+                    "candidate": thumbnail(outlined(path, entry["layer"]), 640),
+                }
+            )
+        else:
+            entries.append(
+                {
+                    "id": entry["id"],
+                    "request": s["description"] if s["mode"] == "described" else c["pose"],
+                    "selfie": s["selfie"],
+                    "rules": entry["rules"],
+                    "scene": thumbnail(entry["folder"] / "scene.jpg", 640),
+                    "candidate": thumbnail(path, 640),
+                }
+            )
     stamp = sample_stamp([{"id": e["id"], "rules": e["rules"]} for e in entries])
-    (out / "sample.json").write_text(
-        json.dumps({"seed": args.seed, "sample": stamp, "items": [{"id": e["id"]} for e in entries]}, indent=2),
-        encoding="utf-8",
+    items = [
+        {"id": e["id"], "rules": e["rules"], "instance": c["instance"]} for e, c in zip(entries, chosen, strict=True)
+    ]
+    file = SAMPLE_FILES[args.kind]
+    (folder / file).write_text(
+        json.dumps({"seed": args.seed, "sample": stamp, "runs": args.runs, "items": items}, indent=2), encoding="utf-8"
     )
-    rules_html = "".join(
-        f"<dt>{RULE_NAMES[r]}</dt><dd>{html.escape(rubrics['pose'][r])}</dd>" for r in (*KEEP_RULES, "follows_request")
-    )
-    page = (
+    if len(runs) > 1:
+        # Each run's own share too, which `judge <run> --repeat 3` reads for the consistency check.
+        for out in runs:
+            mine = [{**i, "id": i["id"].split("/", 1)[1]} for i in items if i["id"].startswith(f"{out.name}/")]
+            (out / file).write_text(
+                json.dumps({"seed": args.seed, "sample": stamp, "of": folder.name, "items": mine}, indent=2),
+                encoding="utf-8",
+            )
+    if args.kind == "outline":
+        shown = (("What the photos are", rubrics["outline"]["intro"]),) + tuple(
+            (RULE_NAMES[r], rubrics["outline"][r]) for r in OUTLINE_RULES
+        )
+        title, kind, page = "Label outlines", "outlines", "label-outlines.html"
+        intro = (
+            "For each photo, answer every rule pass or fail on your own, without looking at anyone's answers. Photo 1 "
+            "is the photo, photo 2 the same photo with Pix's outline drawn over it. The rules:"
+        )
+    else:
+        names_shown = (*KEEP_RULES, "follows_request", *FITS.values())
+        shown = tuple((RULE_NAMES[r], rubrics["pose"][r]) for r in names_shown) + tuple(
+            (f"{RULE_NAMES[rule]}, for {INSTANCE_NAMES[situation]}", rubrics["pose"][f"{rule}_{situation}"])
+            for situation, rules in VARIANTS.items()
+            for rule in rules
+        )
+        title, kind, page = "Label poses", "poses", "label.html"
+        intro = (
+            "For each edit, answer every rule pass or fail on your own, without looking at anyone's answers. Photo 1 "
+            "is the original, photo 2 the AI's edit. The rules:"
+        )
+    rules_html = "".join(f"<dt>{html.escape(name)}</dt><dd>{html.escape(text)}</dd>" for name, text in shown)
+    text = (
         LABEL_PAGE.replace("{{ITEMS}}", json.dumps(entries).replace("</", "<\\/"))
         .replace("{{NAMES}}", json.dumps(RULE_NAMES))
         .replace("{{RULES}}", rules_html)
-        .replace("{{RUN}}", html.escape(out.name))
-        .replace("{{TITLE}}", "Label poses")
-        .replace(
-            "{{INTRO}}",
-            "For each edit, answer every rule pass or fail on your own, without looking at anyone's answers. Photo 1 "
-            "is the original, photo 2 the AI's edit. The rules:",
-        )
-        .replace("{{KIND}}", "poses")
+        .replace("{{RUN}}", html.escape(folder.name))
+        .replace("{{TITLE}}", title)
+        .replace("{{INTRO}}", intro)
+        .replace("{{KIND}}", kind)
         .replace("{{SAMPLE}}", stamp)
         .replace("{{RULES_TITLE}}", "The rules in full (the same text the judge reads)")
     )
-    (out / "label.html").write_text(page, encoding="utf-8")
-    print(
-        f"{len(entries)} candidates in {out / 'label.html'}; each labeler opens it, labels every rule, and downloads the labels"
-    )
+    (folder / page).write_text(text, encoding="utf-8")
+    counts = collections.Counter(c["instance"] for c in chosen)
+    print(f"{len(entries)} in {folder / page} ({', '.join(f'{n} {k}' for n, k in counts.items())}); each labeler")
+    print("opens it, labels every rule, and downloads the labels")
 
 
 LABEL_PAGE = """<!doctype html><meta charset=utf-8><title>{{TITLE}}</title><style>
@@ -1379,21 +1924,40 @@ def tip_check(args: argparse.Namespace) -> None:
 
 
 def agree(args: argparse.Namespace) -> None:
+    """Our labels against the judge's verdicts (3.1, *Judge validation*): each pair of us, then Claude against what
+    all of us answered alike (the ≥ 85 % check), by rule and, with several runs, by instance; whether a candidate
+    breaks a rule, or an outline fails; and how often the verdicts changed across `judge --repeat`."""
     if args.kind == "tip":
+        args.run = args.runs[0]
         return tip_check(args)
-    out = run_dir(args.run)
-    sample = json.loads((out / "sample.json").read_text(encoding="utf-8"))
-    ids = [entry["id"] for entry in sample["items"]]
+    runs = [run_dir(name) for name in args.runs]
+    folder = sample_folder(runs)
+    many = len(runs) > 1
+    outline = args.kind == "outline"
+    sample = json.loads((folder / SAMPLE_FILES[args.kind]).read_text(encoding="utf-8"))
+    entries = sample["items"]
+    ids = [entry["id"] for entry in entries]
     people = [json.loads(Path(p).read_text(encoding="utf-8")) for p in args.labels]
     for path, person in zip(args.labels, people, strict=True):
-        check_labels(path, person, out.name, "poses", sample.get("sample"))
-    claude = latest_verdicts(out)
-    rules = (*KEEP_RULES, "follows_request")
-    lines = [f"{len(ids)} candidates; labelers: {', '.join(p.get('labeler') or '?' for p in people)}"]
+        check_labels(path, person, folder.name, "outlines" if outline else "poses", sample.get("sample"))
 
-    def pairs(a, b) -> dict[str, tuple[int, int]]:
+    def verdicts_at(rep: int) -> dict[str, dict]:
+        rows = {}
+        for out in runs:
+            for item_id, row in latest_verdicts(out, rep).items():
+                rows[f"{out.name}/{item_id}" if many else item_id] = row
+        return rows
+
+    claude = verdicts_at(0)
+    rules = OUTLINE_RULES if outline else (*KEEP_RULES, "follows_request", *FITS.values())
+    failing = OUTLINE_RULES if outline else KEEP_RULES
+    lines = [
+        f"{len(ids)} {'outlines' if outline else 'candidates'}; labelers: {', '.join(p.get('labeler') or '?' for p in people)}"
+    ]
+
+    def pairs(a, b, among: list[str] = ids) -> dict[str, list[int]]:
         counts = {rule: [0, 0] for rule in rules}
-        for item_id in ids:
+        for item_id in among:
             for rule in rules:
                 x, y = a(item_id, rule), b(item_id, rule)
                 if x and y:
@@ -1418,48 +1982,57 @@ def agree(args: argparse.Namespace) -> None:
                 return answer
         return None
 
-    def show(title: str, counts: dict[str, tuple[int, int]]) -> None:
+    def show(title: str, counts: dict[str, list[int]], by_rule: bool = True) -> None:
         hits, total = sum(c[0] for c in counts.values()), sum(c[1] for c in counts.values())
-        lines.append(f"{title:<40} {share(hits, total)}")
-        for rule in rules:
+        lines.append(f"{title:<44} {share(hits, total)}")
+        for rule in rules if by_rule else ():
             if counts[rule][1]:
-                lines.append(f"    {RULE_NAMES[rule]:<36} {share(*counts[rule])}")
+                lines.append(f"    {RULE_NAMES[rule]:<40} {share(*counts[rule])}")
 
     for first, second in itertools.combinations(range(len(people)), 2):
         show(f"person {first + 1} vs person {second + 1}", pairs(person(first), person(second)))
     show("Claude vs our consensus (target ≥ 85 %)", pairs(judge_of, consensus))
+    if many:
+        instance = {entry["id"]: entry.get("instance") for entry in entries}
+        for name in INSTANCE_NAMES.values():
+            among = [item_id for item_id in ids if instance.get(item_id) == name]
+            if among:
+                show(f"  {name}", pairs(judge_of, consensus, among), by_rule=False)
     if len(people) > 2:
         show("Claude vs our majority", pairs(judge_of, majority))
     for index in range(len(people)):
         show(f"Claude vs person {index + 1}", pairs(judge_of, person(index)))
-    # The overall answer each candidate gets: does it break any rule?
-    broke = lambda verdict: None if verdict is None else any(verdict.get(r) == "fail" for r in KEEP_RULES)  # noqa: E731
+    # The overall answer each item gets: does the candidate break a rule, or does the outline fail?
+    broken = lambda verdict: None if verdict is None else any(verdict.get(r) == "fail" for r in failing)  # noqa: E731
     hits = total = 0
     for item_id in ids:
-        ours = {broke(p["labels"].get(item_id)) for p in people}
-        theirs = broke((claude.get(item_id) or {}).get("verdicts"))
+        ours = {broken(p["labels"].get(item_id)) for p in people}
+        theirs = broken((claude.get(item_id) or {}).get("verdicts"))
         if len(ours) == 1 and None not in ours and theirs is not None:
             hits += ours.pop() == theirs
             total += 1
-    lines.append(f"{'breaks any rule: Claude vs consensus':<40} {share(hits, total)}")
-    # Consistency: the same candidates judged again (judge --repeat).
-    reps = [latest_verdicts(out, rep) for rep in range(args.repeat)]
+    what = "fails" if outline else "breaks any rule"
+    lines.append(f"{what + ': Claude vs consensus':<44} {share(hits, total)}")
+    # Consistency: the same items judged again (judge --repeat).
+    reps = [verdicts_at(rep) for rep in range(args.repeat)]
     if args.repeat > 1 and all(reps):
-        changed = total = 0
-        flips = 0
-        for item_id in ids:
-            seen = [r[item_id]["verdicts"] for r in reps if item_id in r]
+        changed = total = flips = 0
+        for entry in entries:
+            seen = [r[entry["id"]]["verdicts"] for r in reps if entry["id"] in r]
             if len(seen) < args.repeat:
                 continue
-            for rule in seen[0]:
-                total += 1
-                changed += len({v.get(rule) for v in seen}) > 1
-            flips += len({broke(v) for v in seen}) > 1
-        lines.append(f"{'verdicts that changed across ' + str(args.repeat) + ' judgments':<40} {share(changed, total)}")
-        lines.append(f"{'candidates whose breaks-any-rule flipped':<40} {share(flips, len(ids))}")
+            # The rules we label, where the sample lists them, and only those every judgment answered: a row can hold
+            # a rule that the item is no longer asked, which is no changed verdict.
+            for rule in entry.get("rules") or seen[0]:
+                if all(rule in v for v in seen):
+                    total += 1
+                    changed += len({v[rule] for v in seen}) > 1
+            flips += len({broken(v) for v in seen}) > 1
+        lines.append(f"{'verdicts that changed across ' + str(args.repeat) + ' judgments':<44} {share(changed, total)}")
+        lines.append(f"{'items whose ' + what + ' flipped':<44} {share(flips, len(ids))}")
     text = "\n".join(lines)
     print(text)
-    (out / "agreement.txt").write_text(text + "\n", encoding="utf-8")
+    (folder / ("outline-agreement.txt" if outline else "agreement.txt")).write_text(text + "\n", encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -1469,13 +2042,19 @@ def agree(args: argparse.Namespace) -> None:
 def person(args: argparse.Namespace) -> None:
     """The app's person check on labeled photos: the phone's (PersonCheckEval's phone.json) and the server's (Jev's
     results.json from try_person_check.py), alone and as the app runs them, where a photo goes on only when both find
-    a person and the server's check lets a photo through when it gives no answer."""
+    a person and the server's check lets a photo through when it gives no answer. A person is the positive answer:
+    recall is the photos with a person that a check lets through, precision the photos it lets through that hold
+    one. Each category of the labels is counted alone as well, and so is each tag where the labels carry tags (the
+    Wake Vision sample's distance, light, and depictions), since a hard set drawn on purpose would skew the whole."""
     labels = {Path(entry["file"]).name: entry for entry in json.loads(Path(args.labels).read_text(encoding="utf-8"))}
     phone = {r["scene"]: r["found"] for r in json.loads(Path(args.phone).read_text(encoding="utf-8"))["results"]}
     jev: dict[str, bool] = {}
+    unanswered = []
     for result in json.loads(Path(args.jev).read_text(encoding="utf-8"))["results"]:
         probability = result.get("probability")
         jev[result["scene"]] = probability is None or probability >= args.cutoff
+        if probability is None:
+            unanswered.append(result["scene"])
     missing = sorted(name for name in labels if name not in phone or name not in jev)
     if missing:
         sys.exit(f"no answer from the phone or the server for {', '.join(missing)}")
@@ -1484,25 +2063,165 @@ def person(args: argparse.Namespace) -> None:
         "server (Jev)": jev,
         "both, as the app": {name: phone[name] and jev[name] for name in labels},
     }
-    lines = [f"{len(labels)} photos; server cutoff {args.cutoff}"]
-    for title, found in checks.items():
-        people = [name for name, entry in labels.items() if entry["label"] == "with"]
-        empty = [name for name, entry in labels.items() if entry["label"] == "without"]
-        refused = [name for name in people if not found[name]]
-        passed = [name for name in empty if found[name]]
-        lines.append(f"{title}")
-        lines.append(f"  with a person, rejected     {share(len(refused), len(people))}  {' '.join(refused)}")
-        lines.append(f"  without a person, passed    {share(len(passed), len(empty))}  {' '.join(passed)}")
+
+    def counts(found: dict[str, bool], names: list[str]) -> tuple[list[str], list[str], int, int]:
+        """The people refused, the photos without one let through, and how many photos of each kind."""
+        people = [name for name in names if labels[name]["label"] == "with"]
+        empty = [name for name in names if labels[name]["label"] == "without"]
+        return [n for n in people if not found[n]], [n for n in empty if found[n]], len(people), len(empty)
+
+    def some(names: list[str]) -> str:
+        return " ".join(names) if len(names) <= args.names else f"{' '.join(names[: args.names])} …"
+
+    def row(found: dict[str, bool], names: list[str]) -> str:
+        refused, passed, people, empty = counts(found, names)
+        found_people = f"{people - len(refused)}/{people}" if people else "—"
+        refused_empty = f"{empty - len(passed)}/{empty}" if empty else "—"
+        return f"people found {found_people:>9}   without a person refused {refused_empty:>9}"
+
     categories = sorted({entry["category"] for entry in labels.values()})
-    lines.append("by category, as the app (found / photos)")
-    for category in categories:
-        names = [name for name, entry in labels.items() if entry["category"] == category]
-        found = sum(checks["both, as the app"][name] for name in names)
-        lines.append(f"  {labels[names[0]]['label']:<8} {category:<12} {found}/{len(names)}")
+    whole = [name for name in labels if labels[name]["category"] in args.whole] if args.whole else list(labels)
+    scope = f"the categories {', '.join(args.whole)}" if args.whole else "all photos"
+    if args.leave_out:
+        whole = [name for name in whole if labels[name]["category"] not in args.leave_out]
+        scope += f" but the categories {', '.join(args.leave_out)}"
+    lines = [f"{len(labels)} photos; server cutoff {args.cutoff}; the first three blocks count {scope}: {len(whole)}"]
+    if unanswered:
+        lines.append(f"the server gave no answer for {len(unanswered)}, let through: {some(sorted(unanswered))}")
+    for title, found in checks.items():
+        refused, passed, people, empty = counts(found, whole)
+        through = people - len(refused) + len(passed)
+        lines.append(f"{title}")
+        lines.append(f"  with a person, rejected     {share(len(refused), people)}  {some(refused)}")
+        lines.append(f"  without a person, passed    {share(len(passed), empty)}  {some(passed)}")
+        lines.append(f"  recall                      {share(people - len(refused), people)}")
+        lines.append(f"  precision                   {share(people - len(refused), through)}")
+    for title, found in checks.items():
+        lines.append(f"by category, {title}")
+        for category in categories:
+            names = [name for name in labels if labels[name]["category"] == category]
+            lines.append(f"  {category:<16} {row(found, names)}")
+    tags = sorted({tag for entry in labels.values() for tag in entry.get("tags", [])})
+    if tags:
+        for title, found in checks.items():
+            lines.append(f"by tag, {title}, in {scope}")
+            for tag in tags:
+                names = [name for name in whole if tag in labels[name].get("tags", [])]
+                lines.append(f"  {tag:<22} {row(found, names)}")
     text = "\n".join(lines)
     print(text)
     if args.out:
         Path(args.out).write_text(text + "\n", encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# controls and phone: the negative control, and the candidates for the phone
+
+
+def controls(args: argparse.Namespace) -> None:
+    """The negative control (3.1), made and judged like the other items, in a folder of its own. For poses, a
+    candidate (the described set's first, one per scene) beside the scene of the next one drawn, which must fail
+    `same_person` and `same_background`; for outlines, a photo with the next one's outline, which must fail."""
+    needed = "OPENROUTER_API_KEY" if args.route == "openrouter" else "ANTHROPIC_API_KEY"
+    if not os.environ.get(needed):
+        sys.exit(f"{needed} is not set; run through `uv run --env-file .env` with it in server/.env")
+    runs = [run_dir(name) for name in args.runs]
+    folder = OUT / f"controls-{args.kind}-{'-'.join(r.name for r in runs)}"
+    folder.mkdir(parents=True, exist_ok=True)
+    rubrics = load_rubrics()
+    hashes = rubric_hashes(rubrics)
+    instances = load_instances()
+    phone = Path(args.phone)
+    results = outline_results(phone)
+    pool = []
+    for out in runs:
+        for s in load_sets(out):
+            sets_folder = out / "sets" / f"{s['case']}-{s['mode']}"
+            for c in s["candidates"]:
+                path = sets_folder / f"c{c['index']}.jpg"
+                if not c["ok"] or not path.exists():
+                    continue
+                layer = phone / "layers" / f"{phone_name(out, sets_folder.name, c['index'])}.png"
+                if args.kind == "pose" and s["mode"] == "described" and c["index"] == 1:
+                    pool.append({"case": s["case"], "set": s, "photo": path, "scene": sets_folder / "scene.jpg"})
+                elif args.kind == "outline" and (results.get(layer.stem) or {}).get("outcome") == "made":
+                    pool.append({"case": s["case"], "set": s, "photo": path, "layer": layer})
+    random.Random(args.seed).shuffle(pool)
+    chosen, scenes = [], set()
+    for entry in pool:
+        if entry["case"] not in scenes:
+            scenes.add(entry["case"])
+            chosen.append(entry)
+    chosen = chosen[: args.size]
+    if len(chosen) < 2:
+        sys.exit("not enough candidates for a control")
+    items, pairs = [], []
+    for number, entry in enumerate(chosen, start=1):
+        other = chosen[number % len(chosen)]
+        if args.kind == "pose":
+            s = entry["set"]
+            rules = pose_rules(s, instances, comparison=False)
+            situation = s.get("situation", "default")
+            make = partial(
+                pose_request,
+                rubrics,
+                other["scene"],
+                entry["photo"],
+                s["description"],
+                True,
+                s["selfie"],
+                rules,
+                situation,
+            )
+            rubric = pose_hash(rubrics, situation, rules)
+            items.append(Item(f"pose-ctl{number:02d}", "pose", make, rules, "pose_seen", rubric))
+            pairs.append(
+                {"id": f"pose-ctl{number:02d}", "candidate": str(entry["photo"]), "scene": str(other["scene"])}
+            )
+        else:
+            make = partial(outline_request, rubrics, entry["photo"], other["layer"])
+            items.append(Item(f"outline-ctl{number:02d}", "outline", make, list(OUTLINE_RULES), "outline_seen"))
+            pairs.append(
+                {"id": f"outline-ctl{number:02d}", "photo": str(entry["photo"]), "outline": str(other["layer"])}
+            )
+    (folder / "controls.json").write_text(json.dumps({"seed": args.seed, "pairs": pairs}, indent=2), encoding="utf-8")
+    path = folder / "judgments.jsonl"
+    keys = {item.id: rubric_of(item, hashes) for item in items}
+    done = {row["id"] for row in read_jsonl(path) if "verdicts" in row and row.get("rubric") == keys.get(row["id"])}
+    todo = [(item, 0) for item in items if item.id not in done]
+    print(f"{len(todo)} controls to judge in {folder} ({len(done)} already judged), by {args.route}")
+    if todo and (args.now or args.route == "openrouter"):
+        asyncio.run(judge_now(todo, rubrics, hashes, path, args.route))
+    elif todo:
+        judge_batch(todo, items, rubrics, hashes, folder, wait=True)
+    verdicts = latest_verdicts(folder, keys=keys)
+    judged = [verdicts[item.id]["verdicts"] for item in items if item.id in verdicts]
+    if args.kind == "pose":
+        caught = sum(v["same_person"] == "fail" and v["same_background"] == "fail" for v in judged)
+        print(f"failed both same person and same background: {caught} of {len(judged)} (all must)")
+    else:
+        caught = sum(any(v[r] == "fail" for r in OUTLINE_RULES) for v in judged)
+        print(f"outlines failed: {caught} of {len(judged)} (all must)")
+
+
+def phone(args: argparse.Namespace) -> None:
+    """Every candidate of the runs under its phone name in <out>/candidates/, for OutlineEval and the made-up
+    screenshots (`adb push`; the commands are in OutlineEval's header)."""
+    target = Path(args.out) / "candidates"
+    target.mkdir(parents=True, exist_ok=True)
+    count = 0
+    for name in args.runs:
+        out = run_dir(name)
+        for s in load_sets(out):
+            folder = out / "sets" / f"{s['case']}-{s['mode']}"
+            for c in s["candidates"]:
+                path = folder / f"c{c['index']}.jpg"
+                if c["ok"] and path.exists():
+                    copy = target / f"{phone_name(out, folder.name, c['index'])}.jpg"
+                    if not copy.exists():
+                        shutil.copyfile(path, copy)
+                    count += 1
+    print(f"{count} candidates in {target}")
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -1514,7 +2233,8 @@ def main() -> None:
 
     g = commands.add_parser("generate", help="make the sets through a Pix server")
     g.add_argument("--server", default="http://127.0.0.1:8765")
-    g.add_argument("--run", required=True, help="the run's name; its folder is scripts/out/eval/<run>/")
+    g.add_argument("--run", help="the run's name; its folder is scripts/out/eval/<run>/ (default: --instance)")
+    g.add_argument("--instance", help="one of Iteration 5's runs in eval/instances.json: its cases and situation")
     g.add_argument("--cases", default=str(CASES))
     g.add_argument("--modes", nargs="+", choices=MODES, default=list(MODES))
     g.add_argument("--only", nargs="+", help="case ids")
@@ -1539,27 +2259,45 @@ def main() -> None:
     j.add_argument(
         "--kinds",
         nargs="+",
-        choices=("pose", "suggestions", "tip"),
-        help="default: pose and suggestions; the tips are checked by us, and Claude's verdicts on them are not reported",
+        choices=("pose", "suggestions", "tip", "outline"),
+        help="default: pose; the suggestions are not measured from Iteration 5, and the tips are checked by us",
     )
+    j.add_argument(
+        "--route",
+        choices=("anthropic", "openrouter"),
+        default="anthropic",
+        help="openrouter: the same requests to Anthropic through OpenRouter, one at a time, when the credit runs out",
+    )
+    j.add_argument("--phone", default=str(OUTLINE_EVAL), help="OutlineEval's pulled results")
     j.add_argument("--repeat", type=int, default=1, help="judge the sample of `sample` this many times in all")
     j.add_argument("--sample", action="store_true", help="only the sample of `sample`, to try a changed rubric on it")
     j.add_argument("--limit", type=int, help="at most N judgments, for a pilot")
 
     r = commands.add_parser("report", help="the metrics of one or more runs")
     r.add_argument("runs", nargs="+")
+    r.add_argument("--instances", action="store_true", help="Iteration 5: each instance, all together, and vs Auto")
+    r.add_argument("--phone", default=str(OUTLINE_EVAL), help="OutlineEval's pulled results")
 
-    s = commands.add_parser("sample", help="candidates for us to label, in label.html")
-    s.add_argument("run")
+    s = commands.add_parser("sample", help="candidates or outlines for us to label, in label.html")
+    s.add_argument("runs", nargs="+", help="several: an equal share of each instance, in a folder of their own")
     s.add_argument("--size", type=int, default=60)
     s.add_argument("--seed", type=int, default=3)
     s.add_argument("--by-rubric", metavar="HASH", help="split failed and passed by an earlier rubric's verdicts")
-    s.add_argument("--kind", choices=("pose", "tip"), default="pose", help="tip: the run's tips, in label-tips.html")
+    s.add_argument("--exclude", nargs="+", default=[], metavar="SAMPLE", help="earlier sample files to leave out")
+    s.add_argument(
+        "--kind",
+        choices=("pose", "outline", "tip"),
+        default="pose",
+        help="outline: label-outlines.html; tip: one run's tips, in label-tips.html",
+    )
+    s.add_argument("--phone", default=str(OUTLINE_EVAL), help="OutlineEval's pulled results")
 
     a = commands.add_parser("agree", help="our labels against Claude's verdicts")
-    a.add_argument("run")
+    a.add_argument("runs", nargs="+", help="the runs the sample was drawn from")
     a.add_argument("--labels", nargs="+", required=True)
-    a.add_argument("--kind", choices=("pose", "tip"), default="pose", help="tip: what we answered in label-tips.html")
+    a.add_argument(
+        "--kind", choices=("pose", "outline", "tip"), default="pose", help="tip: what we answered in label-tips.html"
+    )
     a.add_argument("--repeat", type=int, default=3, help="also count changes across this many judgments")
 
     p = commands.add_parser("person", help="the phone's and the server's person checks on labeled photos")
@@ -1567,7 +2305,25 @@ def main() -> None:
     p.add_argument("--phone", required=True, help="phone.json from PersonCheckEval")
     p.add_argument("--jev", required=True, help="results.json from try_person_check.py")
     p.add_argument("--cutoff", type=float, default=0.5, help="the server's PIX_PERSON_CUTOFF")
+    p.add_argument("--whole", nargs="+", help="count only these categories in the totals, as a sample's core")
+    p.add_argument(
+        "--leave-out", nargs="+", help="leave these categories out of the totals; each is still counted alone"
+    )
+    p.add_argument("--names", type=int, default=30, help="list at most this many photos on a line")
     p.add_argument("--out", help="also write the summary here")
+
+    c = commands.add_parser("controls", help="the negative control: items that must fail, judged")
+    c.add_argument("runs", nargs="+")
+    c.add_argument("--kind", choices=("pose", "outline"), default="pose")
+    c.add_argument("--size", type=int, default=20)
+    c.add_argument("--seed", type=int, default=5)
+    c.add_argument("--now", action="store_true", help="direct calls at full price instead of the Batch API")
+    c.add_argument("--route", choices=("anthropic", "openrouter"), default="anthropic")
+    c.add_argument("--phone", default=str(OUTLINE_EVAL), help="OutlineEval's pulled results")
+
+    f = commands.add_parser("phone", help="the runs' candidates, named for the phone, for OutlineEval")
+    f.add_argument("runs", nargs="+")
+    f.add_argument("--out", default=str(PHONE))
 
     args = parser.parse_args()
     if args.command == "generate":
@@ -1582,6 +2338,10 @@ def main() -> None:
         sample(args)
     elif args.command == "person":
         person(args)
+    elif args.command == "controls":
+        controls(args)
+    elif args.command == "phone":
+        phone(args)
     else:
         agree(args)
 

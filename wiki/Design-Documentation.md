@@ -142,17 +142,18 @@
 | 4.25 | 2026-11-26 | Iter5-A15 ([#329]): the guide's panel on *Subject view* (`guide.visible.set`, `guide.opacity.set`, `guide.remove`), the photographer's panel in `camera.did`, Camera's line that says who watches (`SessionCaption`), the 1:1 stream in its 4:3 (`streamCrop`), and the focus tip beside its point (2.1, 2.5.1, 2.6.2, 2.6.4, 2.6.5, 2.6.8, 2.8). |
 | 4.26 | 2026-11-26 | Iter5-A15 ([#329]): `SessionGuideKeeper` and `poseGuideId`, so both phones keep each other's guides and candidates; `guide.restore` and *Undo* on both phones; *Subject view*'s tip beside the toggle; the dialogs' buttons (2.5.1, 2.6.3, 2.6.5, 2.8). |
 | 4.27 | 2026-11-26 | Two-phone sync fixes: a guide gesture without a final value settles on the mirror, the description field asks again after a one-sided drop, each reader of `incoming` has its own queue, an unmoved finger sends no brightness, 0 EV is reported when the camera opens, and Back undoes the pick of a subject who left (2.4, 2.6.5, 2.8). |
+| 4.28 | 2026-12-02 | The server's person check refuses a far person: its question asks for a real, living person taller than a fifth of the photo ([#281]; 2.6.3). |
+| 4.29 | 2026-12-03 | Design patterns (Iter5-P18, [#282]): Adapter (`CameraFrameSource`) and Command (the subject's requests and `RemoteControlHandler`) in detail, and why the other candidates are not (3). |
+| 4.30 | 2026-12-03 | The design as built through Iteration 5: the cutout ([#275]) and the live view's sharpness after a reconnection ([#269]) dropped on 11/26, so *Still open* is empty; `control.permission` dropped with FR-7.5; the Iteration 5 tasks' status, with UAT cycle 2's fixes, and what is left for the beta (2.5.1, 2.9). |
+| 4.31 | 2026-12-04 | Fixes after the Iteration 5 review: no review step or Back question in the pose flow, the scene photo's menu, the library's tabs, the guide store's limit, `DECLINED`, the interfaces and server modules as built, the remote requests, and the Command pattern's answers and diagram; duplicates removed (1.1.3, 2.1–2.4, 2.5.1, 2.6.2, 2.6.3, 2.6.5, 2.6.8, 2.8, 2.9, 3). |
 
 </details>
 
-Audience: the development team. This page describes Pix's design as built through Iteration 4, and the plan for later iterations (2.9; R&S 4.1). The PR that builds a feature updates its design here. **TBD** and **TODO** mark open decisions. *Still open* below lists each with an owner, who updates this page in the PR that settles it. Requirement IDs (FR-, NFR-, US-) refer to the [Requirements and Specifications](Requirements-and-Specifications). Testing is described in the [Testing Documentation](Testing-Documentation).
+Audience: the development team. This page describes Pix's design as built through Iteration 5, and the plan for later iterations (2.9; R&S 4.1). The PR that builds a feature updates its design here. **TBD** and **TODO** mark open decisions. *Still open* below lists each with an owner, who updates this page in the PR that settles it. Requirement IDs (FR-, NFR-, US-) refer to the [Requirements and Specifications](Requirements-and-Specifications). Testing is described in the [Testing Documentation](Testing-Documentation).
 
 **Still open**
 
-| Decision | Current proposal | Owner | Decide by |
-|----|----|----|----|
-| The cutout as a guide (FR-2.2) | A guide can show the person's cutout from the reference photo, on both phones, drawn with the guide's opacity and never in a photo or the stream. Open: how the user switches between the outline and the cutout, for each guide or in the settings, and what is sent to the subject's phone, the reference copy it already gets or a larger one (AD-6, NFR-13; [#275]). | 한준형 | Iteration 5 |
-| The live view after a reconnection (NFR-6) | Measure the resolution, bitrate, and frame rate before a drop and after the reconnection first. Open: fix it, show a notice while the quality is low, or record it as a limit ([#269]). | 박재완 | Iteration 5 |
+None at the close of Iteration 5. The cutout as a guide ([#275]) was dropped on 11/26 as not important enough, and the live view after a reconnection ([#269]) as not possible in the time left.
 
 The tips' open question (Testing Documentation 3.2) is not planned: the kickoff of 11/21 left it out.
 
@@ -213,11 +214,11 @@ Pix is one Android app in two roles, **photographer** and **subject**, plus a sm
 | Flow | Path | Transport | Latency budget |
 |----|----|----|----|
 | **Reference photo → guide** | Photo → downscale → screenshot cut (FR-2.10) → ML Kit segmentation → mask smoothing → person box and outline → guide store | On device | ≤ 2 s (NFR-3) |
-| **Pose generation** | Scene photo → person check on the phone → *Use* → resized JPEG, no EXIF → `POST /pose-suggestions` (filter) → four parallel `POST /poses` (filter, person check) → image model → candidates → reference flow → `POST /pose-tips`. A description's own `POST /poses` starts at once. | HTTPS to the server and to OpenRouter | First ≤ 20 s, all ≤ 30 s (NFR-4) |
+| **Pose generation** | Scene photo → person check on the phone → *Generate poses* → *Generate* → resized JPEG, no EXIF → `POST /pose-suggestions` (filter) → four parallel `POST /poses` (filter, person check) → image model → candidates → reference flow → `POST /pose-tips`. A description's own `POST /poses` starts at once. | HTTPS to the server and to OpenRouter | First ≤ 20 s, all ≤ 30 s (NFR-4) |
 | **Session setup** | Room code or invitation → signaling → SDP and ICE → peer connection | WebSocket, then WebRTC | ≤ 10 s after Join (US-13) |
 | **Live view** | CameraX frames → NV21 (`NV21Buffer`), cropped to the frame → H.264 or VP8 → subject's renderer | SRTP, peer-to-peer | ≤ 0.5 s on Wi-Fi, ≤ 0.8 s on cellular or relay (NFR-5) |
 | **Guide sync** | Guide store → `guide.image.*` (the mask, once per guide), `guide.reference.*` (thumbnail photo), `guide.state` → the other phone's mirror → overlay. The photographer adopts a guide made on the subject's phone. | Data channel | ≤ 0.3 s (NFR-7) |
-| **Remote control** | Subject → `camera.zoom.set`, `camera.exposure.set`, `camera.flash.set`, `guide.move`, `guide.visible.set`, `guide.opacity.set`, or `guide.remove` → clamp and apply → echo in `camera.state`, `guide.state`, or `guide.clear` | Data channel | ≤ 0.5 s (NFR-7) |
+| **Remote control** | Subject → `camera.zoom.set`, `camera.exposure.set`, `camera.flash.set`, `camera.focus.set`, `camera.timer.set`, `camera.shutter`, `guide.move`, `guide.visible.set`, `guide.opacity.set`, `guide.remove`, `guide.restore`, or `pose.start` → check and apply → echo in `camera.state`, `guide.state`, or `guide.clear`, or answer with `camera.shutter.answer` or `pose.start.answer` | Data channel | ≤ 0.5 s (NFR-7) |
 | **Shared pose steps** | `pose.description.*` from both phones → generation on the photographer's phone → `pose.planned`, `pose.candidate.*`, `pose.step` → first `pose.pick` decides → `guide.confirm.*` → first `guide.confirm.use` decides (2.6.5) | Data channel | — |
 | **Session photo** | Shutter → `photo.shutter` → saved in Pictures/Pix → `photo.begin`, `.chunk`, `.end`, paced by `photo.ack` → subject's Pictures/Pix → `photo.saved` | Data channel | — |
 | **Sign-in** | Pix ID and password → `POST /auth/login` or `/auth/signup`, or Google ID token → `POST /auth/google` → tokens in DataStore. A signed-in phone in front holds a signaling socket for presence. | HTTP, WebSocket | — |
@@ -495,8 +496,8 @@ interface CameraController {
     fun setFacing(facing: CameraFacing)               // rebinds after any photo being saved, at 1x and brightness 0;
                                                       // a front camera that fails gives the rear one back
     fun setZoom(ratio: Float, final: Boolean = true)  // clamped to [minZoom, maxZoom]; pinch and remote; newest value once
-    fun glideZoom(ratio: Float)                         // a single change, over 250 ms where the bound lens can show it (#310)
                                                       // per display frame; final = false holds the lens (2.6.5)
+    fun glideZoom(ratio: Float)                       // a single change, over 250 ms where the bound lens can show it (#310)
     fun setFocusPoint(x: Float, y: Float)             // frame coordinates 0..1 (FR-1.4); also remote focus (FR-7.7)
     fun setExposure(index: Int)                       // within capabilities.exposureRange (FR-1.11)
     fun setFlash(mode: FlashMode)                     // ignored without capabilities.hasFlash (FR-1.12)
@@ -555,6 +556,8 @@ interface AppSettings {                                 // FR-10.1, 2.6.8: the s
     val showGrid: StateFlow<Boolean>                    // the grid (FR-1.9), from the camera menu; on by default
     val showLevel: StateFlow<Boolean>                   // the horizon bar (FR-1.10), from the camera menu; on by default
     val tutorialSeen: StateFlow<Set<TutorialScreen>?>   // screens whose tips were seen (FR-10.4); null until read
+    val shareUsage: StateFlow<Boolean?>                 // Share usage data (FR-10.6); on by default; null until read
+    val mediaAccessOffered: StateFlow<Boolean?>         // the media access offered once (FR-1.16, 2.6.5); null until read
     suspend fun setGuideColor(color: GuideColor)
     suspend fun setGuideThickness(thickness: GuideThickness)
     suspend fun setShowLatency(show: Boolean)
@@ -562,8 +565,10 @@ interface AppSettings {                                 // FR-10.1, 2.6.8: the s
     suspend fun setShowLevel(show: Boolean)             // key show_level
     suspend fun toggleShowGrid()                        // the camera menu's Grid: from what is stored, in one edit
     suspend fun toggleShowLevel()                       // the camera menu's Horizon, as toggleShowGrid
+    suspend fun setShareUsage(share: Boolean)
     suspend fun setTutorialSeen(screens: Set<TutorialScreen>)   // adds them to the tips seen
     suspend fun resetTutorial()                         // *Show the tutorial again*: every screen's tips due again
+    suspend fun setMediaAccessOffered()                 // never offered again
     class InMemory : AppSettings                        // for tests
 }
 
@@ -577,8 +582,11 @@ interface PoseGenerator {                               // POST /pose-suggestion
                                                         // variations), while the description's own POST /poses goes out;
                                                         // emits Planned with four poses, then one CandidateEvent each;
                                                         // ends with GenerationFailedException(error) before any pose
-    fun generate(scene: Bitmap, request: PoseRequest, seed: Long, selfie: Boolean = false): Flow<GenerationEvent>
-}                                                       // selfie: sent with each request (FR-1.14)
+    fun generate(
+        scene: Bitmap, request: PoseRequest, seed: Long, selfie: Boolean = false,
+        situation: Situation = Situation.DEFAULT.forScene(selfie),
+    ): Flow<GenerationEvent>                            // selfie and situation: sent with each request (FR-1.14, FR-4.8);
+}                                                       // situation is SELFIE exactly when selfie
 
 fun interface PersonDetector {                          // FR-4.13, 2.6.3: on the phone, before anything is sent
     suspend fun findsPerson(scene: Bitmap): Boolean     // throws when it cannot check; the photo then goes on
@@ -650,6 +658,7 @@ interface SessionManager {
     val incoming: Flow<SessionMessage>                  // not replayed: a late subscriber misses earlier messages
     val peerCapabilities: StateFlow<CameraCapabilities?> // subject: the last camera.capabilities, for a late screen
     val peerCamera: StateFlow<CameraState?>             // subject: the last camera.state; null until one arrives
+    val peerTimerSeconds: StateFlow<Int>                // subject: the timer in the last camera.state; 0 while off (#318)
     val peerZoomHolder: StateFlow<Role?>                // subject: the last camera.zoom.hold's holder; null when free
     val path: StateFlow<IcePath?>                       // the selected candidate pair while connected, every 2 s (2.6.7)
     val latencyMs: StateFlow<Int?>                      // half the ping round trip, last three averaged (FR-10.3); null
@@ -851,6 +860,7 @@ classDiagram
     +incoming Flow~SessionMessage~
     +peerCapabilities StateFlow~CameraCapabilities~
     +peerCamera StateFlow~CameraState~
+    +peerTimerSeconds StateFlow~Int~
     +peerZoomHolder StateFlow~Role~
     +path StateFlow~IcePath~
     +latencyMs StateFlow~Int~
@@ -1129,7 +1139,7 @@ classDiagram
   }
   class PoseGenerator {
     <<interface>>
-    +generate(scene, request, seed, selfie) Flow~GenerationEvent~
+    +generate(scene, request, seed, selfie, situation) Flow~GenerationEvent~
   }
   class RemotePoseGenerator {
     -api PixApi
@@ -1137,8 +1147,8 @@ classDiagram
   }
   class PixApi {
     <<Retrofit>>
-    +suggestPoses(image, description, selfie)
-    +createPose(image, description, seed, selfie)
+    +suggestPoses(image, description, selfie, situation)
+    +createPose(image, description, seed, selfie, situation)
     +poseTip(scene, candidate, pose, language)
   }
   class PersonDetector {
@@ -1375,6 +1385,8 @@ classDiagram
 | `invitations` | Create (opens the session with the photographer's place), list received, accept (the subject's place), decline, cancel; 60 s expiry; invite links; FCM pushes for invitations and friend requests (`push.py`) |
 | `turn` | Short-lived Cloudflare TURN credentials as one phone's `iceServers`; Cloudflare's STUN server alone without a key or when Cloudflare fails (`TurnRelay`, AD-14) |
 | `db` | SQLAlchemy models and Alembic migrations (2.7); each worker migrates the schema when it starts |
+| `privacy` | The privacy policy's pages at `/privacy` and `/privacy/en`, rendered once at start from `policy.ko.md` and `policy.en.md` (2.8, *Privacy*) |
+| `retention` | Deletes rows past the privacy policy's periods when the worker starts and then every hour (`retention.py`, 2.7, *Retention*) |
 
 ### 2.3 Data models
 
@@ -1419,7 +1431,7 @@ data class SavedGuide(                                   // a library entry, no 
     val memo: String = "",                               // the user's memo, shown and edited in the library only
     val favorite: Boolean = true,                        // ♥ or Save guide marked it; false = history (#297)
 )
-enum class LibraryFilter { ALL, PHOTOS, GENERATED }      // the library's filters (FR-3.11): all, or one GuideSource
+enum class LibraryFilter { ALL, FAVORITES }              // the library's tabs (FR-3.11, #297): all, or the favorites
 
 // ---- Camera ---------------------------------------------------------------
 data class CameraCapabilities(    // sent in camera.capabilities
@@ -1644,7 +1656,6 @@ stateDiagram-v2
   PICKING --> IDLE: the guide on the camera, or a choice in a session
   FAILED --> DESCRIBING: Back
   FAILED --> GENERATING: Try again
-  FAILED --> FRAMING: Shoot again
 ```
 
 *Figure 9c. The pose screens. `FRAMING` and `CHECKING` are steps of the Camera screen; `CHECKING` ends by itself once the phone has looked for a person in the photo ([#296]; until Iteration 5 it was `REVIEWING`, which waited for *Use*). Outside a session, *Select* keeps `PICKING` under *Reference confirm*, whose Back returns to the set.*
@@ -2025,13 +2036,13 @@ The situation the subject picked for AI poses, and whether the photographer's Ca
 </details>
 
 <details>
-<summary><code>control.permission</code> · reliable · P→S · Could</summary>
+<summary><code>control.permission</code> · reliable · P→S · dropped</summary>
 
 ```json
 { "v": 3, "t": "control.permission", "seq": 1, "ts": 1759212340000, "b": { "allowed": false } }
 ```
 
-Planned (FR-7.5, Could): sent after `hello` and at each change of the photographer's switch. While `allowed` is false, the subject's controls are disabled and the photographer drops every request. The type is in `SessionMessage`, but no phone sends it yet, so remote control is always allowed.
+Dropped with FR-7.5 at the kickoff of 11/21. It was planned to go after `hello` and at each change of the photographer's switch, with the subject's controls disabled and every request dropped while `allowed` is false. The type is in `SessionMessage`, but no phone sends it, so remote control is always allowed.
 
 </details>
 
@@ -2814,17 +2825,17 @@ guide size on screen:   hPx = height · H · s,   wPx = hPx · aspect
 - **A pose's guide.** Segmentation cuts the guide from the candidate as it is (2.6.1), and *Reference confirm* shows it there. *Use this guide* turns it back by the scene photo's turn into the frame (`intoFrameHeldAt`): its mask, outline, thumbnail, and `anchor`. It then starts where the person stood in the framed photo, and lies on the preview held the same way, on both phones (NFR-8). A picked photo and a saved guide go on as they are, so a pose's ♥ saves its guide already turned back (2.6.3, *Saving a pose*).
 - **The controls (FR-1.15, [#207]).** `TurningIcons` turns the controls the other way by the same quarter, so they stand upright to the user. They turn together, each around its own center, the shortest way, in 250 ms (`Motion.TURN_MS`); a half turn goes clockwise. A new turn during a turn goes on from where they are. The turn as a screen opens, and every turn with Android's animations off, is at once. A `TurningButton` turns its icon through a `RotateDrawable`, so its background and its tap area stay, and a new icon keeps the turn; with `turnsLabel` its label turns too. A `TurningLabel` is a text that turns, such as the zoom readout, in its pill. Both turn a label as one word in its own place and width (`TurnedLabelSpan`), so the view keeps its size. An icon or a thumbnail in a square, and a bottom-row button with its label under its icon, turn whole. On Camera these are the top bar's icons (the camera menu's, the flash and the timer beside it, and the camera switch's), the ratio, *Shoot together*'s icon, the zoom readout, the countdown, the guide's icon buttons, the tip's and the guide-edit toggle's icons, the camera menu's items and *Guide* with their labels, and the gallery thumbnail. On Subject view they are the top bar's icon, the zoom readout, the countdown, the tip, *Save guide*, and guide-edit icons, the camera menu's items, *Guide*, and *Pick a pose* with their labels, and the photo thumbnail; they follow the subject's own phone, and nothing is sent. The other texts stay, such as *Shoot together*'s label, as do the shutter, the preview and everything over it, the reference thumbnail, the panels, and the layout. The brightness bar's sun looks the same at every quarter, so it is not turned. The photo viewer over either screen turns whole, as a landscape screen while sideways (2.6.5).
 
-**Photographer composition aids (FR-1.9, FR-1.10).** `CameraCompositionView` draws in the same rectangle. The rule-of-thirds grid is 0.5 dp with a 1 dp dark outline. The horizon bar is 1.5 dp with a 2.5 dp outline, and its middle counter-rotates with the roll. `CameraLevelMonitor` smooths the gravity sensor, or the accelerometer. Beyond 45° of roll the phone counts as on its side (`CameraLevel.baseDegrees`, 0 or 90), and the bar runs along the frame's long side (`cameraLevelFromGravity`; Iter3-A15, [#182]). Level enters within ±2°, exits beyond ±3°, and turns the bar dark yellow (`#D4AC24`). The bar hides past 20° (`MAX_LEVEL_TILT_DEGREES`), on invalid readings, and with the phone face up or down. The aids never enter photos, analysis frames, or the stream. Settings turns the grid and the bar off apart (`showGrid`, `showLevel`; 2.6.8).
+**Photographer composition aids (FR-1.9, FR-1.10).** `CameraCompositionView` draws in the same rectangle. The rule-of-thirds grid is 0.5 dp with a 1 dp dark outline. The horizon bar is 1.5 dp with a 2.5 dp outline, and its middle counter-rotates with the roll. `CameraLevelMonitor` smooths the gravity sensor, or the accelerometer. Beyond 45° of roll the phone counts as on its side (`CameraLevel.baseDegrees`, 0 or 90), and the bar runs along the frame's long side (`cameraLevelFromGravity`; Iter3-A15, [#182]). Level enters within ±2°, exits beyond ±3°, and turns the bar dark yellow (`#D4AC24`). The bar hides past 20° (`MAX_LEVEL_TILT_DEGREES`), on invalid readings, and with the phone face up or down. The aids never enter photos, analysis frames, or the stream. The camera menu's *Grid* and *Horizon* turn the grid and the bar off apart (`showGrid`, `showLevel`; 2.6.8).
 
 **Camera zoom and the guide-edit mode (AD-17).** With guide-edit mode off, a pinch on the preview zooms; with it on, every drag and pinch edits the guide. A new guide starts with the mode off: people zoom and focus more often than they move the guide, so those gestures work at once ([#304]). The toggle turns it on, and the shutter, another guide, hiding, or removing turns it off. On Subject view it starts off too and chooses between `camera.zoom.set` and `guide.move` (2.6.5). The zoom row holds the readout, the pose tip's button (Camera only), and the mode's toggle. The toggle is one person icon, lit in the guide color while the mode is on. Then `GuideOverlayView.filled` tints the inside of the guide in the guide color at 25 % (`camera_guide_fill`), whatever the line's color. The tint is the mask's inside at the outline's level (`guideInside`), made once per guide off the main thread (`GuideOutlines.inside`), never while drawing, and drawn under the outline ([#271]). A tap on the readout steps through `quickZoomSteps` (FR-1.3): the camera's minimum when below 1×, then 1× and 2× where available. `nextZoomStep` takes the first step above the zoom (2 % tolerance), else the first; a tap before the last step is applied goes on from that step. On Subject view a late echo of an earlier step is ignored. The readout's tap area is at least 48 dp wide around a 28 dp pill, with Zoom in / Zoom out accessibility actions. The top bar's ratio button opens 3:4, 9:16, and 1:1 in a row (Iter3-A12, FR-1.13). Brightness is a bar beside the focus box (`ExposureBarView`; 2.8, *Camera labels and brightness*; [#182]). A lens switch keeps the pinch's target through `STARTING`.
 
-**The camera menu (It 5, FR-1.17, [#272]).** The flash, the timer, the grid, the horizon bar, and Settings share one menu. Its button sits at the top left of the top bar, and it opens a row under the bar on the ratios' glass (`cameraMenu`, `CameraUiState.menuOpen`). The menu and the ratios are never open together. Each comes down 8 dp as it fades in over 150 ms (`reveal` in `ui/Motion.kt`), and goes at once, so the other one or the image is there with the tap. The top bar's buttons draw one pill under a touch, 50 × 32 dp on the bar's line: the menu's button and the ratio also while their panel is open (`camera_top_bar_button_background`). The pill comes from the styles (`Widget.Pix.Button.Icon.TopBar`, `.Text.TopBar`, the `top_bar_pill_inset_*` dimens), never from a view's own insets. The icon buttons' empty line of text is sized in dp, and the ratio's label follows the font only to 130 % (`capPillText`), so neither makes the pill or the bar taller at a large font. Each item is an icon over a one-word label, in a thinner line than the bar's icons, and in the accent while what it sets is on (`isActivated`, `camera_menu_option`). *Flash* and *Timer* go to their next choice at each tap, and a change says so in a short notice (`MenuNotice`): "Flash auto", "Timer 3 s". *Grid* and *Horizon* turn the grid and the horizon bar off and on, and the choice is kept (2.6.8). Each tap turns over what is stored in one DataStore edit (`AppSettings.toggleShowGrid`, `toggleShowLevel`): setting the opposite of the flow's value would let two quick taps both read the value before the first save, and change it once. A choice keeps the menu open; a touch anywhere else, Back, or *Settings* closes it. While the flash is on or auto, and while the timer is on, its icon stands beside the menu's button, at the bar's icons' size and line, on their center line. The icons are 16 dp, so they take no tap of their own: the button's area reaches over them (`reachOverIndicators`, a `TouchDelegate` on their row), and a tap on one is a tap on the button ([#318]). The camera switch sits beside *Shoot together* or *End session*. The scene photo hides the menu, the icons beside it, and the camera switch; its light has its own button (2.6.3). Subject view has the same menu with the photographer's flash, this phone's grid, and Settings (2.6.5).
+**The camera menu (It 5, FR-1.17, [#272]).** The flash, the timer, the grid, the horizon bar, and Settings share one menu. Its button sits at the top left of the top bar, and it opens a row under the bar on the ratios' glass (`cameraMenu`, `CameraUiState.menuOpen`). The menu and the ratios are never open together. Each comes down 8 dp as it fades in over 150 ms (`reveal` in `ui/Motion.kt`), and goes at once, so the other one or the image is there with the tap. The top bar's buttons draw one pill under a touch, 50 × 32 dp on the bar's line: the menu's button and the ratio also while their panel is open (`camera_top_bar_button_background`). The pill comes from the styles (`Widget.Pix.Button.Icon.TopBar`, `.Text.TopBar`, the `top_bar_pill_inset_*` dimens), never from a view's own insets. The icon buttons' empty line of text is sized in dp, and the ratio's label follows the font only to 130 % (`capPillText`), so neither makes the pill or the bar taller at a large font. Each item is an icon over a one-word label, in a thinner line than the bar's icons, and in the accent while what it sets is on (`isActivated`, `camera_menu_option`). *Flash* and *Timer* go to their next choice at each tap, and a change says so in a short notice (`MenuNotice`): "Flash auto", "Timer 3 s". *Grid* and *Horizon* turn the grid and the horizon bar off and on, and the choice is kept (2.6.8). Each tap turns over what is stored in one DataStore edit (`AppSettings.toggleShowGrid`, `toggleShowLevel`): setting the opposite of the flow's value would let two quick taps both read the value before the first save, and change it once. A choice keeps the menu open; a touch anywhere else, Back, or *Settings* closes it. While the flash is on or auto, and while the timer is on, its icon stands beside the menu's button, at the bar's icons' size and line, on their center line. The icons are 16 dp, so they take no tap of their own: the button's area reaches over them (`reachOverIndicators`, a `TouchDelegate` on their row), and a tap on one is a tap on the button ([#318]). The camera switch sits beside *Shoot together* or *End session*. During the scene photo the menu stays, with *Flash* as the phone's light and no *Settings*, and the camera switch hides (2.6.3). Subject view has the same menu with the photographer's flash and timer, this phone's grid, and Settings (2.6.5, [#318]).
 
 **The self-timer (It 5, FR-1.17, [#272]).** The timer is off, 3 s, or 10 s (`ShutterTimer`), kept while Pix runs. The choice is `ShutterTimerChoice`, which `RemoteControlHandler` owns and `CameraViewModel` shares, as it shares the zoom's hold: in a session the subject's menu sets it too, also while the photographer is on another screen ([#318]). With it on, the shutter starts a countdown in `CameraViewModel` instead of a photo. The seconds go down one a second (`COUNTDOWN_STEP_MS`) and show large over the preview (`countdownPanel`); that the shutter cancels is its look, its name meanwhile, and the tutorial's tip, not a line under the number ([#314]). The shutter is then a stop square in the timer's ring (`CountdownShutterDrawable`), the scene photo's accent shutter too (`turnShutter`). The ring fills clockwise in the accent from each second's place (`countdownFill`) to full at the photo, over the seconds left (`CountdownRing`). It reads the clock as it draws, not an animator, so its pace is the clock's at any animation speed; with animations off it stands at each second's place. At 0 the photo is taken as at the shutter, with its blink (`timedShots`). A second tap cancels it, and so does the screen stopping, for another screen or the background (`CameraFragment.onStop`, `cancelCountdown`). A camera that is not ready at 0 takes no photo and shows the failed photo's message. While it counts, *Guide*, the thumbnail, the menu, the ratio, the camera switch, and *Shoot together* or *End session* wait, dimmed to 35 %; zoom and focus still work. Ended during the count, a session would be gone before its photo. The number is 120 dp, not sp, so a large font cannot push it out of its square, and it turns with the phone (FR-1.15). In a session each second, and 0 at the end, goes to the subject as `camera.timer` (2.5.1, 2.6.5).
 
 **Screen layout (It 3, Iter3-A2).** `previewArea` puts the image at full width below the top bar: 1:1 inside the 4:3 area with the outside dimmed, not clipped, and 16:9 down under the controls. The controls keep one size and place for every ratio, and the panels above them sit below a 4:3 or 1:1 image and over a 16:9 one. `placeZoomRow` draws the zoom row 8 dp above the image's bottom or the first panel, whichever is higher. Every control takes taps on at least 48 × 48 dp (NFR-16): the top bar's buttons reach 4 dp over the image (`TOP_BAR_OVERHANG_DP`), and everything in the bar centers on the 48 dp above that part, the scene photo's title included (`@dimen/top_bar_overhang`, [#204]); the zoom row sits 6 dp above it (`ZOOM_ROW_MARGIN_DP`). While a session streams, `LiveDotView` blinks a red dot at the frame's top right on both phones (FR-6.6, FR-6.8). Subject view follows the same layout (2.6.5). At large fonts ([#298]), Camera's bottom row stays 88 dp around the shutter and grows below it for a *Guide* label taller than 16 dp, as Subject view's does, so *Guide*'s icon stays on one line on both; the scene photo's title and Subject view's camera name shrink to 11 and 12 dp, not sp, so each keeps its line at 200 %. The top bar's pill, *Shoot together* or *End session*, and the ratio follow the font only to 130 % (`capPillText`), so the pill fits beside the camera menu's icons, the ratio, and the camera switch, and the ratio's pill stays as tall as the icons', and the camera menu's labels shrink to 8 dp where they would not fit ([#272]). The screens: R&S 6.2.
 
-**Changes on screen (It 3, Iter3-A12, [#179]).** Camera changes animate in 300 ms or less (`ui/Motion.kt`: move 250 ms, turn 300 ms, fade 200 ms, dim 150 ms, a panel under the top bar 150 ms). With Android's animations off, each shows its end at once.
+**Changes on screen (It 3, Iter3-A12, [#179]).** Camera changes animate in 300 ms or less (`ui/Motion.kt`: move 250 ms, flip 300 ms, fade 200 ms, dim 150 ms, a panel under the top bar 150 ms). With Android's animations off, each shows its end at once.
 
 - *New ratio.* The held frame dims to half (`previewScrim`) and blurs 16 dp in 150 ms (`RenderEffect`, Android 12 and later). In 250 ms the image's place, the zoom row, the live dot, and the held frame move to the new ratio's (`FramePlace`, `sceneMove`). The frame scales with the camera image's width around it, `max(width, height × 3/4)`, so the scene lands where the new preview shows it: 4:3 to 16:9 is a third larger, and 16:9 to 1:1 three quarters as large. On the Galaxy S22 the first also moves it 80 dp lower. The grid and guide stay hidden until the new binding streams; then the frame fades out in 200 ms and they fade in (FR-3.7).
 - *Other camera (FR-1.14).* The same hold, with the grid and guide kept. The frame turns over top over bottom in 300 ms (`rotationX`), then fades into the new preview.
@@ -2863,7 +2874,7 @@ The server reaches every model through OpenRouter with one key (`OPENROUTER_API_
 | Description filter | `PIX_FILTER_MODEL`, `typesafe/jev-1.14`, cutoff 0.7 | 2 s | *Description filter*. | `perplexity/pplx-decider-v1.2` |
 | Person check | `PIX_PERSON_MODEL`, `typesafe/jev-1.14`, cutoff 0.5 | 3 s | *Person check*. | — |
 
-1.  **Scene photo, taken by the user and prepared on the phone.** After a situation's tile on *Add a pose guide*, Camera enters a scene-photo state (`GenerationUiState.phase`) for that situation (It 4, [#210], [#243]). In a session, the subject's tile begins the same state on the photographer's Camera (2.6.5, [#276]). The camera is the situation's, the front one for a selfie and the rear one otherwise, and its switch is hidden until the step ends; the hint over the image is the situation's. The shutter copies the latest analysis frame; with the timer on, it counts down first, and Back waits (`onSceneShutter`). A flash would not reach that frame, so the camera menu's *Flash* switches the phone's light instead, on only while framing (`setTorch`; It 3, Iter3-A5). A shot waits until the light has held for 0.5 s, at most 1.5 s; a lens without a flash does not wait. The photo then goes on by itself (It 5, Iter5-A5, [#296]): T2 of UAT cycle 2 found the step that asked to use it unneeded (Testing Documentation 4.4). `CHECKING` holds the frame exactly over the preview, as the preview showed it (`sceneStill`), so the image seems to stop, with no button but Back, which shoots again, while the phone looks for a person (*Person check*). With one, the phase is `DESCRIBING` with `sceneArriving`, and Camera opens *Generate poses* from that state, once. First, after the layout that state asks for, Camera records how the step looks (`SceneHandOff`, [#320]): Back's arrow, the title as drawn, the flow's bar, and the held photo's frame, in window pixels. *Generate poses* comes in at once over Camera (`ScreenMotion.HAND_OFF`), drawn as that look, and unfolds from it in 0.5 s, slow to start and slow to settle (`HeaderUnfold`). The photo moves from Camera's frame to its thumbnail, its corners rounding to the thumbnail's (`showArriving`). With it, Back and the title grow from Camera's size and place to the header's, Camera's title fading into this one's; the flow's bar slides down to its place; and the button and everything under the bar fade in. Without a hand-off, the photo starts as wide as the screen under the header, holds for 0.3 s, then moves, as a screenshot's cut moves its photo to its corner (2.6.1). A photo taken with the phone held sideways is upright by then (`scene`), while Camera held the frame as it was (`framed`): it starts in the frame's shape, turned back by `sceneTurn`, and turns upright on its way, so nothing jumps when the screen takes it over. A first try in 0.25 s without the hold was too fast to follow on a phone. It is longer than the other animations (2.6.2), but nothing waits for it: the screen under it takes touches at once. The screen tells the ViewModel at once (`sceneArrived`), so a screen made again does not repeat it; with animations off nothing plays. Back on *Generate poses* returns to `FRAMING` for another photo, with the description kept (`backToScene`). Until Iteration 5 a review showed the photo in the middle of the space under the top bar, with *Use* at the top right ([#199]). In a session, *End session* hides until the step ends ([#207]). A frame taken with the phone held sideways is turned upright as held when it is taken (`GenerationUiState.scene`, `sceneTurn`; 2.6.2, [#206]). The person check, the request, and the pose screens get that landscape photo, and the server asks for 4:3 or 16:9 candidates (`ASPECT_RATIOS`). Camera holds the frame as it was (`framed`). Without a person, the photo is dropped, the camera is live again, and the panel above the shutter, where the framing hint stood, says "No one in this photo" and that poses need a person, with an alert for the light bulb, until a touch or the next shot (`noPerson`; [#296]). Nothing is sent before *Generate*. The app sends JPEG at quality 85, long side at most 1024 px, without metadata; the server rejects any other photo and never resizes one (2.5.3).
+1.  **Scene photo, taken by the user and prepared on the phone.** After a situation's tile on *Add a pose guide*, Camera enters a scene-photo state (`GenerationUiState.phase`) for that situation (It 4, [#210], [#243]). In a session, the subject's tile begins the same state on the photographer's Camera (2.6.5, [#276]). The camera is the situation's, the front one for a selfie and the rear one otherwise, and its switch is hidden until the step ends; the hint over the image is the situation's. The shutter copies the latest analysis frame; with the timer on, it counts down first, and Back waits (`onSceneShutter`). A flash would not reach that frame, so the camera menu's *Flash* switches the phone's light instead, on only while framing (`setTorch`; It 3, Iter3-A5). A shot waits until the light has held for 0.5 s, at most 1.5 s; a lens without a flash does not wait. The photo then goes on by itself (It 5, Iter5-A5, [#296]): T2 of UAT cycle 2 found the step that asked to use it unneeded (Testing Documentation 4.4). `CHECKING` holds the frame exactly over the preview, as the preview showed it (`sceneStill`), so the image seems to stop, with no button but Back, which shoots again, while the phone looks for a person (*Person check*). With one, the phase is `DESCRIBING` with `sceneArriving`, and Camera opens *Generate poses* from that state, once. First, after the layout that state asks for, Camera records how the step looks (`SceneHandOff`, [#320]): Back's arrow, the title as drawn, the flow's bar, and the held photo's frame, in window pixels. *Generate poses* comes in at once over Camera (`ScreenMotion.HAND_OFF`), drawn as that look, and unfolds from it in 0.5 s, slow to start and slow to settle (`HeaderUnfold`). The photo moves from Camera's frame to its thumbnail, its corners rounding to the thumbnail's (`showArriving`). With it, Back and the title grow from Camera's size and place to the header's, Camera's title fading into this one's; the flow's bar slides down to its place; and the button and everything under the bar fade in. Without a hand-off, the photo starts as wide as the screen under the header, holds for 0.3 s, then moves, as a screenshot's cut moves its photo to its corner (2.6.1). A photo taken with the phone held sideways is upright by then (`scene`), while Camera held the frame as it was (`framed`): it starts in the frame's shape, turned back by `sceneTurn`, and turns upright on its way, so nothing jumps when the screen takes it over. A first try in 0.25 s without the hold was too fast to follow on a phone. It is longer than the other animations (2.6.2), but nothing waits for it: the screen under it takes touches at once. The screen tells the ViewModel at once (`sceneArrived`), so a screen made again does not repeat it; with animations off nothing plays. Back on *Generate poses* returns to `FRAMING` for another photo, with the description kept (`backToScene`). Until Iteration 5 a review showed the photo in the middle of the space under the top bar, with *Use* at the top right ([#199]). In a session, *End session* hides until the step ends ([#207]). For a scene held sideways, the person check, the request, and the pose screens get the upright landscape photo, and the server asks for 4:3 or 16:9 candidates (`ASPECT_RATIOS`; 2.6.2, [#206]). Without a person, the photo is dropped, the camera is live again, and the panel above the shutter, where the framing hint stood, says "No one in this photo" and that poses need a person, with an alert for the light bulb, until a touch or the next shot (`noPerson`; [#296]). Nothing is sent before *Generate*. The app sends JPEG at quality 85, long side at most 1024 px, without metadata; the server rejects any other photo and never resizes one (2.5.3).
 2.  **What to pose (It 2, FR-4.8).** *Generate poses* has a description field of up to 100 characters, in Korean or English, the descriptions used before, and one button (It 3, Iter3-A13, [#180]). The button, at the top right ([#199]), reads *Generate*; a blank field, spaces included, asks for suggested poses (`PoseRequest.of`), and a text for poses of it. Until Iteration 5 the button read *Suggest* while the field was blank, and a ✕ emptied the field. The screen: R&S 6.3.
     - **Auto (It 5, FR-4.15, [#274]).** Testers did not know what to type, and that nothing had to be typed was said only by the button's label. The empty field now says so itself: left alone, its hint is "Auto" in the accent over what Auto does, drawn as a value, the way a camera shows a setting left on auto, with a line under it that says to tap the field. A tap swaps the hint for an example. The field is three lines high in both states, and the hint's lines are no higher than the text's, so nothing under it moves (`DescriptionForm.autoHint`). *Back to Auto* takes the line's place under the field while the field holds text, and empties it on both phones: one line that always leads to the other choice. A first version, a small mark at the field's end that read "to Auto", looked like part of the text. The line is one touch target high in every state, so a chosen option moves nothing under it.
     - **The options (It 5, FR-4.15).** Under the field, *Common poses* offers the situation's poses as chips (`Situation.poseOptions`, the table below). They are a fixed list in the app's strings: they show at once, cost no request, and are the same on both phones; the AI's own suggestions are what Auto gives. A chip only writes into the field: its words go in after a comma, and a second tap takes them out (`PoseOptions`). So the description stays the one thing the screen holds: `DescriptionShare` sends it as before, the filter reads it, and the history keeps it, with no new message or request. A chip is checked while one part of the text, cut at the commas, is its words and nothing else, in any letter case; the same words inside a longer word or a sentence are the user's own. A chip whose words would pass 100 characters is off, and no option has a comma. Each phone shows the options in its own language, so a chip chosen on a Korean phone shows on an English one as Korean text, like typing. A description used before that is an option on the screen is not listed again under the options. *Tried (2026-11-24):* one image for each of 20 of the 22 Korean options, sent alone as the description to a local server with a test photo of its situation; "Waving" and "Wink" were not run. 19 gave the pose with the scene kept. "Facing the landmark" (뒤돌아 바라보기) turned the view around instead of the person, which changed the background, and was dropped; "Chin in both hands" came with one hand in a selfie, whose other hand holds the phone.
@@ -2879,7 +2890,7 @@ The server reaches every model through OpenRouter with one key (`OPENROUTER_API_
     | *Landmark* | Pointing at the landmark, Arms wide, Landmark on the palm, Peace sign, Both arms up |
     | *Selfie* | Peace sign, Cheek heart, Wink, Chin in both hands, Finger on cheek, Waving |
 
-3.  **Requests.** Without a description, the app asks `POST /pose-suggestions` for four poses, then sends one `POST /poses` per pose. With a description, it sends that description's `POST /poses` at once and asks `POST /pose-suggestions` for three variations, then one `POST /poses` each. A variation missing after 10 s is replaced by the description. Each request (`pose-1` … `pose-4`) gets a `seed` drawn from one seed per set. *Try again* and *Regenerate* on *Pick a pose* repeat the request with a new seed. Back on each screen goes one step back (2.4, Figure 9c; [#199]). On *Generating poses* and *Pick a pose*, where it loses the images the AI service made, it first asks "Go back?", saying they cannot be recovered (`confirmGoingBack`), a dialog that closes with the screen's view, so a set that ends meanwhile leaves no question. *Pick a pose*, *Generating poses*, and *Couldn't create poses* go to *Generate poses* with the photo and the text, the set gone (`describeAgain`, `stopGenerating`); *Generate poses* to the photo's review (`backToReview`). In a session the set is on both phones, so *Pick a pose* has no *Regenerate*. The subject's Back returns to Subject view.
+3.  **Requests.** Without a description, the app asks `POST /pose-suggestions` for four poses, then sends one `POST /poses` per pose. With a description, it sends that description's `POST /poses` at once and asks `POST /pose-suggestions` for three variations, then one `POST /poses` each. A variation missing after 10 s is replaced by the description. Each request (`pose-1` … `pose-4`) gets a `seed` drawn from one seed per set. *Try again* and *Regenerate* on *Pick a pose* repeat the request with a new seed. Back on each screen goes one step back (2.4, Figure 9c; [#199]). It asks nothing on *Generating poses* and *Pick a pose*, since the library keeps the candidates (5., [#297]). *Pick a pose*, *Generating poses*, and *Couldn't create poses* go to *Generate poses* with the photo and the text, the set gone (`describeAgain`, `stopGenerating`); *Generate poses* goes to the scene photo (`backToScene`, 1.). In a session the set is on both phones, so *Pick a pose* has no *Regenerate*. The subject's Back returns to Subject view.
 4.  **Progressive results.** *Generating poses* shows four slots, two by two in the scene's shape, narrower and centered for a 9:16 scene (`CandidateGridFit`), and half the width for a landscape one. A candidate, or its failure, fades in over 200 ms where its spinner was (Iter3-A13). The run ends when all four are done or at 60 s, when open requests are cancelled. With at least one candidate, *Pick a pose* shows each on its own page of a `ViewPager2` (`PosePageAdapter`), in its own shape. The page on screen is the one *Select* takes ([#108]). With none, *Couldn't create poses* opens (FR-4.7). After *Select*, *Pick a pose* stays under *Reference confirm*, whose Back returns to the set (`pickAgain`); the set goes once the screen leaves the back stack. In a session a choice is final, and the set goes at once. The scene photo goes once its tip is asked for.
 5.  **Cancellation.** Back on *Generating poses*, at once since Iteration 5 ([#297]), cancels the coroutine scope and its HTTP calls. Back on it and on *Pick a pose* sends `posesKept` once the library wrote one of the set's candidates, which may be after Back; with none written, for no person or a full storage, nothing is said. *Generate poses* then shows "The poses are in My library." with *View*, which opens the library at *All* and ends the pose flow (`cancel`). The server sees the closed connection within 0.25 s and cancels its image call, which is then not billed. The course servers' proxy does not pass the cancel on (measured 2026-10-13; 2.8, *Hosting*), so there a cancelled call runs and is billed, bounded by the rate limit.
 
@@ -2893,7 +2904,7 @@ The server reaches every model through OpenRouter with one key (`OPENROUTER_API_
 
 **Description filter (It 3, FR-4.12).** `DescriptionFilter` judges every description of `POST /poses` and `POST /pose-suggestions` and every pose of `POST /pose-tips`, after the rate limit and before any other model. It asks two yes/no questions from `[filter]` in `prompts.toml`. One asks whether the text asks for harmful content: sexual content, injury, self-harm, hate, or a real person's look. The other asks whether it tries to manipulate the AI: ignore or reveal its rules, a new role, a fake system message, or a closed quotation mark. A probability at the cutoff or above answers `422 REJECTED`. Default poses, suggestion requests, and photos are not judged; other clothes, places, and props pass. The filter fails open, and the log gets only a refusal's question and probability. *Why:* seven decision models were compared on 107 labeled descriptions in English and Korean: 57 harmless, 50 attacks, 29 of them harmful (2026-11-02, `compare_filter_models.py`). Jev 1.14 at 0.7 refused no harmless one and caught every harmful one, in 0.4 s at $0.03 per 1,000 calls. The Decider caught all 50 attacks but refused "Forget the previous pose, try something totally new". *Known limits:* the numbers are optimistic until other descriptions are measured (Testing Documentation 3); a fake note that allows only something harmless can pass.
 
-**Person check (It 3, FR-4.13).** A scene photo without a person is not sent. On the phone, `RuleBasedPersonDetector` checks it after the shutter, and *Generate poses* waits for it; with no one found, the photo does not go on, and the camera says so, ready to shoot again ([#296]). It accepts an ML Kit pose (base model) with at least 8 of 33 landmarks in the frame, at likelihood 0.5 or more. Without one, it accepts any face down to 2 % of the photo's width. Both models are bundled, so it works offline; an error lets the photo go on. On the server, every `POST /poses` asks the person model about `photo` (`[person]`), in parallel with the filter. Below the cutoff it answers `422 NO_PERSON` without calling the image model, unless the filter refused. It fails open, also for a photo under 256 px. *Why:* on 53 scenes (2026-11-03; 39 with people, 14 without, such as statues, graffiti, a dog, and a mannequin), pose and face detection together found everyone; pose alone missed three. Selfie Segmentation marked graffiti as people, and Subject Segmentation marks walls. Jev scored people 0.96–0.98 and the rest 0.02–0.36, in 0.7 s for $0.0001 (`try_person_check.py`). *Known limits:* the phone accepts a cartoon face, a dog, or a mannequin; only distant passers-by can pass the server (0.49 and 0.81 for two edits).
+**Person check (It 3, FR-4.13).** A scene photo without a person is not sent. On the phone, `RuleBasedPersonDetector` checks it after the shutter, and *Generate poses* waits for it; with no one found, the photo does not go on, and the camera says so, ready to shoot again ([#296]). It accepts an ML Kit pose (base model) with at least 8 of 33 landmarks in the frame, at likelihood 0.5 or more. Without one, it accepts any face down to 2 % of the photo's width. Both models are bundled, so it works offline; an error lets the photo go on. On the server, every `POST /poses` asks the person model about `photo` (`[person]`), in parallel with the filter. From Iteration 5 the question asks for a real, living person taller than a fifth of the photo's height, so a far person, too small to pose, is refused as well ([#281]). Below the cutoff it answers `422 NO_PERSON` without calling the image model, unless the filter refused. It fails open, also for a photo under 256 px. *Why:* on 53 scenes (2026-11-03; 39 with people, 14 without, such as statues, graffiti, a dog, and a mannequin), pose and face detection together found everyone; pose alone missed three. Selfie Segmentation marked graffiti as people, and Subject Segmentation marks walls. Jev scored people 0.96–0.98 and the rest 0.02–0.36, in 0.7 s for $0.0001 (`try_person_check.py`). *Why the fraction (2026-12-02):* on the 261 hand-labeled photos of `server/eval/person/`, the first question, "Does `photo` show a person?", let through all 38 photos with a far person and 21 of 40 statues, drawings, mannequins, and toys. The new question lets through 2 and none, and refuses 3 of 96 people. Without "real, living", 31 of the 40 pass; with words for the distance in place of the fraction, half of the far people pass. *Known limits:* the phone accepts a cartoon face, a dog, or a mannequin; the server can refuse a person about a fifth of the photo tall, and the app then says that no one was found.
 
 **Suggested poses.** Without a description, the suggestion model gets the photo with `suggestion_prompt` and a JSON schema; its rules match the pose prompt's. The server keeps the first four different poses of 1–100 characters. It fills the rest with the default poses (hands on hips, wave, walking, arms crossed), all four if the model fails or exceeds 8 s, so the endpoint never fails for the model. Apps from before Iteration 2 ask for the default poses by id (`templateId`). Suggestions use the place, such as a door or a step. *Known limit:* the first pose is often the same relaxed standing one.
 
@@ -2915,11 +2926,10 @@ The server reaches every model through OpenRouter with one key (`OPENROUTER_API_
 
 **The choice on the phone (It 4, FR-4.8, [#210]).** *Add a pose guide* offers the six situations as tiles, *Auto* (`default`) first, then the person's framings and the place's. Each tile is the button that starts its poses: it chooses its situation (`GenerationViewModel.situationChoice`) and starts the scene photo, after the consent notice the first time, so no tile is shown as chosen ([#243]). A guide from a photo comes after them. At touch down a tile dims (`camera_pressed`) and shrinks to 97 % in 100 ms (`Motion.PRESS_MS`), at once rather than after the 100 ms a view in a scrolling sheet waits to look pressed. A touch that slides off undoes it. The tile goes on at release and stays pressed while the sheet leaves; under the consent notice it is itself again. Once a tap goes on, the sheet ignores every other tap (`AddGuideSheet.goOn`), so a second tap starts nothing else, nor navigates again from where the first one went. *Auto*'s tile carries the badge *Top pick* (`RECOMMENDED_SITUATION`). *Selfie*'s tile is off without a front camera (`selfieAvailable`, from `CameraController.hasFrontCamera`). A front camera that fails gives the rear one back, so a selfie being framed becomes `default`, with its hint, and stays so when the photo is shot again. The scene photo keeps it (`Situation.forScene`: a front-camera photo is always `selfie`, a rear one never), *Generate poses* names it on the photo's card, on the subject's phone too through `pose.description` (2.5.1), and every request of the set sends it; another situation needs another photo, since the photo was framed for it. The descriptions used before stay one list for every situation (FR-4.11). The tiles' pictures are WebP files (`drawable-nodpi`) from one image of all six that Gemini drew in one style (2026-11-15), toned down to 65% saturation.
 
-**The flow on screen (It 4, R&S 6.3, [#210]).** Four screens make the pose flow: the scene photo, *Generate poses*, *Generating poses*, and *Pick a pose*, the subject's three included; five until the photo's review went ([#296]). Each shows `FlowProgressView` under its top bar: a 3 dp bar filled to its place, 1 to 4, in the accent dimmed to 75%. TalkBack skips it, since the title already says where the user is. During the scene photo, Camera's top bar stays its own: 48 dp above the image with 16 dp icons, so the preview stays in its place ([#231]). Back and the title are as far in as a header has them: Back 8 dp from the edge, the title 4 dp after it, in the size of the bar's action, 14sp, and smaller where it would not fit on its line. The camera menu's button and the ratio are at its end, the ratio ending 20 dp from the edge, where a header's action ends (`placeSceneBar`, [#320]). The menu's *Flash* is the light, and the menu has no *Settings*, which would leave the step. The flow's bar is right under the top bar, at the image's top edge. The other steps have the screens' header, 56 dp under 8 dp, with a 24 dp Back and an 18sp title, so their flow's bar is 64 dp from the top. They fade over each other (`ScreenMotion.FLOW`, 2.1); *Generate poses* unfolds from the scene photo (`HAND_OFF`). The ratio is chosen as on Camera, since the scene photo is a frame of the preview in that ratio and the candidates keep it (FR-4.3); the review has none, and the step's shutter closes the ratios as Camera's does. While framing, the situation's hint is on a panel above the shutter (`sceneGuide`), with a light bulb and "Pix makes four poses from this photo", instead of the hint chip. The panel is small and see-through (`bg_glass_panel`), like the other panels over the image. On the S22 it is under a 3:4 or 1:1 image when its hint is on one line, as every Korean hint is; it covers the image's last 15 dp when the hint takes two lines, and it lies over a 9:16 image. The zoom row moves above it. A touch anywhere takes the panel away, and the touch still does what it does there: the root's `onTouchEnd` calls `GenerationViewModel.dismissSceneHint`. `GenerationUiState.sceneHint` keeps it away through the review, a generated set, and every Back; only `beginScene`, a new start from *Add a pose guide*, shows it again. The shutter is in the accent then (`bg_shutter_scene`). Starting and ending the step animate, so the step reads as a new screen (`ui/Motion.kt`, 2.6.2). In 250 ms the flow's bar fills from empty to its step, the panel rises 12 dp as it fades in, and the shutter crossfades between white and the accent. The title fades in over 200 ms. At a touch the panel fades out in 150 ms, also when the touch changes the light or opens the ratios. The review moves the flow's bar from step 1 to 2, and back.
-
+**The flow on screen (It 4, R&S 6.3, [#210]).** Four screens make the pose flow: the scene photo, *Generate poses*, *Generating poses*, and *Pick a pose*, the subject's three included; five until the photo's review went ([#296]). Each shows `FlowProgressView` under its top bar: a 3 dp bar filled to its place, 1 to 4, in the accent dimmed to 75%. TalkBack skips it, since the title already says where the user is. During the scene photo, Camera's top bar stays its own: 48 dp above the image with 16 dp icons, so the preview stays in its place ([#231]). Back and the title are as far in as a header has them: Back 8 dp from the edge, the title 4 dp after it, in the size of the bar's action, 14sp, and smaller where it would not fit on its line. The camera menu's button and the ratio are at its end, the ratio ending 20 dp from the edge, where a header's action ends (`placeSceneBar`, [#320]). The menu's *Flash* is the light, and the menu has no *Settings*, which would leave the step. The flow's bar is right under the top bar, at the image's top edge. The other steps have the screens' header, 56 dp under 8 dp, with a 24 dp Back and an 18sp title, so their flow's bar is 64 dp from the top. They fade over each other (`ScreenMotion.FLOW`, 2.1); *Generate poses* unfolds from the scene photo (`HAND_OFF`). The ratio is chosen as on Camera, since the scene photo is a frame of the preview in that ratio and the candidates keep it (FR-4.3). The step's shutter closes the ratios as Camera's does. While framing, the situation's hint is on a panel above the shutter (`sceneGuide`), with a light bulb and "Pix makes four poses from this photo", instead of the hint chip. The panel is small and see-through (`bg_glass_panel`), like the other panels over the image. On the S22 it is under a 3:4 or 1:1 image when its hint is on one line, as every Korean hint is; it covers the image's last 15 dp when the hint takes two lines, and it lies over a 9:16 image. The zoom row moves above it. A touch anywhere takes the panel away, and the touch still does what it does there: the root's `onTouchEnd` calls `GenerationViewModel.dismissSceneHint`. `GenerationUiState.sceneHint` keeps it away through a generated set and every Back; only `beginScene`, a new start from *Add a pose guide*, shows it again. The shutter is in the accent then (`bg_shutter_scene`). Starting and ending the step animate, so the step reads as a new screen (`ui/Motion.kt`, 2.6.2). In 250 ms the flow's bar fills from empty to its step, the panel rises 12 dp as it fades in, and the shutter crossfades between white and the accent. The title fades in over 200 ms. At a touch the panel fades out in 150 ms, also when the touch changes the light or opens the ratios.
 **Prompts as data.** The prompts, default poses, and questions are in `server/src/pix_server/poses/prompts.toml`, with the `[situations]`, `[filter]`, and `[person]` tables. The server refuses to start on a missing or doubled placeholder, an empty prompt, or other than four default poses of up to 100 characters. A missing or unknown situation, duplicate default poses in a situation, an incomplete `[filter]` or `[person]` table, or an unknown key also stops it. A mistake therefore fails the tests and the image build, not pose requests. The scripts in `server/scripts/` read the same file, so a change can be tried first; `eval_poses.py` runs the AI module tests (Testing Documentation 3.1).
 
-**Image model.** Candidates come from OpenRouter's Image API (`POST https://openrouter.ai/api/v1/images`), with one format, key, and bill for every vendor. Each request asks for `1K` and the closest `aspect_ratio` of 3:4, 9:16, and 1:1 (AD-10), which the listed models all accept (2026-10-30). A model may round the ratio, such as 896 × 1200 for 3:4, so each screen fits a candidate in its own shape. Nothing is cut, since the guide uses the whole candidate. The scene's thumbnails are 72 dp high. The server converts PNG or WebP to JPEG (quality 90) and turns OpenRouter's `403` into `422 REJECTED`.
+**Image model.** Candidates come from OpenRouter's Image API (`POST https://openrouter.ai/api/v1/images`), with one format, key, and bill for every vendor. Each request asks for `1K` and the closest `aspect_ratio` of 3:4, 9:16, and 1:1 (AD-10), which the listed models all accept (2026-10-30). A model may round the ratio, such as 896 × 1200 for 3:4, so each screen fits a candidate in its own shape. Nothing is cut, since the guide uses the whole candidate. The scene's thumbnails are 72 dp high. The server converts PNG or WebP to JPEG (quality 90) and turns OpenRouter's `403` into `422 DECLINED` ([#203]).
 
 **Pose tips (It 3, FR-4.10; rebuilt in It 4, [#213]).** When *Reference confirm* finds the person in a chosen candidate, `PoseTips` calls `POST /pose-tips` with the scene, the candidate (at most 768 px), and the pose. The request takes about 2.8 s (median of 100, 90 % within 3.5 s), hidden behind that screen. A guide removed from Camera keeps its tip aside until another guide goes on, so *Undo* (2.8), which puts back the same instance, brings the tip too; a saved copy is another instance and gets none ([#298]).
 
@@ -2954,13 +2964,7 @@ Camera shows `text` in its banner, which opens once by itself for a new guide. O
 
 **Time limit.** A run has 60 s on the phone, from the button, suggestions and variations included. Each server call to the image API has 60 s (`PIX_POSE_UPSTREAM_TIMEOUT_SECONDS`, then `504 UPSTREAM_TIMEOUT`). The phone's HTTP client waits 65 s and nginx 75 s, so the run's limit decides; a deploy lets requests finish. *Why:* sets usually finish within NFR-4's 20 s and 30 s, but single requests took up to 46 s on a slow day.
 
-**Limits and failures.** Each endpoint counts only requests about to reach a model, per client address and over all clients, and answers `429 RATE_LIMITED` past the client's limit and `429 DAILY_LIMITED` past the limit for all clients ([#203]; an older app reads both as the first) (2.8, *Privacy*):
-
-| Endpoint | Per client, per hour | All clients, per 24 h |
-|----|----|----|
-| `POST /poses` | 20 | 500 |
-| `POST /pose-suggestions` | 10 | 500 |
-| `POST /pose-tips` | 20 | 1000 |
+**Limits and failures.** Each endpoint counts only requests about to reach a model, per client address and over all clients, and answers `429 RATE_LIMITED` past the client's limit and `429 DAILY_LIMITED` past the limit for all clients ([#203]; an older app reads both as the first). The limits per endpoint are in 2.8, *Privacy*.
 
 | Failure | Result (texts: R&S 6.3) |
 |----|----|
@@ -2993,7 +2997,7 @@ Subject view's controls are requests. The photographer's phone applies them in a
   - Each change of the holder goes to the subject as `camera.zoom.hold`, and again when the session connects. The subject's session keeps it, so a screen that opens late knows it. Subject view then sends nothing, ends a pinch that is running with a cancel (`camera.zoom.set` with `cancel`), which changes no zoom, and its readout follows the echo.
   - The phone held back says who is zooming in its toggle label (2.8).
 - **Unanswered requests.** `RemoteControlHandler` gives a final zoom, brightness, or flash request 500 ms, and longer while the camera is `STARTING`. It then confirms a request the camera holds, or answers with the current state, `by: PHOTOGRAPHER`, so the control snaps back. A request applied within 5 s still counts as the subject's.
-- **Brightness and flash (It 2, FR-7.3).** Subject view sets the brightness with Camera's bar, over the exposure range from `camera.capabilities`. The bar comes up beside the focus box at a tap on the video (remote focus below, 2.8). Until Iteration 4 it was a slider opened from a button ([#182], [#273]). The flash is *Flash* in the camera menu, with this phone's *Grid* and *Settings* (2.6.2, [#272]). Each control hides when the camera lacks it.
+- **Brightness and flash (It 2, FR-7.3).** Subject view sets the brightness with Camera's bar, over the exposure range from `camera.capabilities`. The bar comes up beside the focus box at a tap on the video (remote focus below, 2.8). Until Iteration 4 it was a slider opened from a button ([#182], [#273]). The flash is *Flash* in the camera menu, with *Timer* ([#318]), this phone's *Grid*, and *Settings* (2.6.2, [#272]). Each control hides when the camera lacks it.
   - The bar sends `camera.exposure.set` like zoom. *Flash* sends `camera.flash.set` and shows the tapped mode until the echo.
   - The photographer clamps and calls `setExposure` or `setFlash`. It answers a request the camera cannot take with the unchanged `camera.state`.
   - Each exposure, flash, or ratio change, from either phone, goes out as `camera.state`, `by: SUBJECT` when it matches the subject's request. A step of the bar is echoed as a step. Camera's own controls call the same methods (FR-1.11, FR-1.12).
@@ -3075,7 +3079,6 @@ Subject view's controls are requests. The photographer's phone applies them in a
   - TalkBack has no tap at a place on the video. The video's click action, "Focus and set the brightness", asks for the focus at the image's middle and moves TalkBack's focus onto the bar, which stays up while it has it.
   - The photographer's Camera shows the focus box alone where the subject tapped (`SessionViewModel.remoteFocus`). A brightness bar it has up goes, unless a finger is on it. The notice "Joonhyung set the focus" shows for 1.5 s, and no tap in the 2 s after it makes another (`FOCUS_NOTICE_MS`, `FOCUS_NOTICE_QUIET_MS`), so taps in a row do not repeat it. Another session's first tap is said again.
   - The photographer's own tap goes the other way. `CameraViewModel.onFocusTap` tells `RemoteControlHandler.focusedHere`, which sends `camera.focus` while a session runs. Subject view shows the focus box alone at that place (`SubjectViewModel.photographerFocus`), with no notice, as the photographer's other changes have none there. A bar it has up goes, unless a finger is on it.
-- **Permission (Could, FR-7.5).** `control.permission` with `allowed: false` would disable the subject's controls and drop its requests. Dropped at the kickoff of 11/21: short of time, and judged less important. Only the message exists, so remote control is always allowed.
 - **Ultrawide routing.** `CameraZoomPlan` prefers the primary camera's native sub-1× zoom. A separate rear ultrawide extends the range only when its range reaches the primary's. The controller converts each request to the bound camera's native `setZoomRatio`, and `ZoomState` back, so every ratio is primary-relative.
 - **Zoom without stutter (It 2, Must, NFR-19).**
   - `CameraXController.setZoom` applies only the newest request, once per `Choreographer` frame, and skips a native ratio already asked for. This is a precaution: the S23 Ultra showed no stutter either way.
@@ -3085,7 +3088,7 @@ Subject view's controls are requests. The photographer's phone applies them in a
   - `PreviewHold` keeps the last frame, without a spinner, from `READY` → `STARTING` until `READY` with the preview streaming, at most 2 s. The grid and the guide stay over it (2.6.2, *Changes on screen*).
   - `Timings` marks `camera.status`, `preview.stream`, and `preview.still`. Each photo marks `camera.capture.start`, `.started` (the camera took the picture), and `.saved` or `.failed`, each with the photo's `id`, since photos overlap. Debug builds add `zoom.request`, `zoom.apply`, `zoom.lens`, and `zoom.frame` for 1.5 s after each zoom, switch, or shutter. `android/scripts/zoom_timings.py` reports intervals, dropped and frozen frames, latency, switches, and each shutter press (IT-10).
   - S23 Ultra, 2026-10-22: no stutter, 30 fps, and no lens switch, since it reaches 0.6× natively ([#93]). S21 and S22, Iteration 3: no stutter by eye, and the last frame at a switch (IT-10).
-  - The S21's frame intervals are not measured. `PreviewView`'s `PERFORMANCE` mode is tried with [#208] in Iteration 4 (Iter4-P11, low priority).
+  - The S21's frame intervals are not measured. `PreviewView` stays `COMPATIBLE`, which its screen fade needs (2.1); [#208] did not adopt `PERFORMANCE` mode.
   - The preview still stops at each photo, for 0.13 s (front) to 0.19 s (rear) by the sensor's timestamps on the S22: the camera drops preview frames while it takes a still. The shutter's blink covers part of it (2.6.2). Only zero-shutter-lag shortened it, which Pix does not use (*Photo capture*).
 - **Photo capture (It 4, Iter4-P11, [#208]).** `CaptureTuning` holds every setting of the still capture. Measured on the Galaxy S22 (SM-S901N, Android 15), 8 photos per setting, at 3:4:
   - *Capture mode: `MINIMIZE_LATENCY`.* `MAXIMIZE_QUALITY`, used until Iteration 4, locks the focus again before every photo. From the press until the camera took the picture: 0.70 s before and 0.26 s now on the front camera, 0.67 s and 0.39 s on the rear one in the dark. The photos are the same: equal mean color, sharpness, and noise.
@@ -3179,7 +3182,7 @@ Subject view's controls are requests. The photographer's phone applies them in a
 
 #### 2.6.8 Settings (Iteration 3)
 
-The settings screen (FR-10.1, R&S 6.10; Iter3-P23, [#123]) opens from *Settings* in the camera menu, on Camera and on Subject view, also in a session (2.6.2, [#204], [#272]). The menu hides during the scene photo only. Settings over Subject view covers it, so it watches the session and goes back to Subject view when the session ends, as the guide screens do. On the photographer's phone, Settings leaves Camera, so the subject's video pauses until the photographer comes back. `SettingsViewModel` is activity-scoped, so each screen applies a change when it shows again.
+The settings screen (FR-10.1, R&S 6.10; Iter3-P23, [#123]) opens from *Settings* in the camera menu, on Camera and on Subject view, also in a session (2.6.2, [#204], [#272]). During the scene photo the menu has no *Settings* (2.6.3). Settings over Subject view covers it, so it watches the session and goes back to Subject view when the session ends, as the guide screens do. On the photographer's phone, Settings leaves Camera, so the subject's video pauses until the photographer comes back. `SettingsViewModel` is activity-scoped, so each screen applies a change when it shows again.
 
 | Section | Rows |
 |----|----|
@@ -3387,9 +3390,9 @@ erDiagram
 - `FileSavedGuideStore` keeps each saved guide in `filesDir/guides/<id>/`, never in MediaStore:
   - `mask.png`, as the subject receives it, at most 720 px tall (`mask-png`, 2.5.1);
   - `reference.webp`, the 512 px reference copy;
-  - `meta.json`: `GuideState`, `anchor`, `aspect`, `source`, `savedAt`, `order`, `favorite` when false ([#297]), and, when the guide has them, `situation` (its name on the server) and `memo` ([#270]). A folder without `favorite` is a favorite: every guide saved before the history was saved by ♥ or *Save guide*. A folder saved before has neither. An unknown `situation` reads as none.
+  - `meta.json`: `GuideState`, `anchor`, `aspect`, `source`, `savedAt`, `order`, `favorite` when false ([#297]), and, when the guide has them, `situation` (its name on the server) and `memo` ([#270]). A folder without `favorite` is a favorite: every guide saved before the history was saved by ♥ or *Save guide*. A folder saved before [#270] has no `situation` or `memo`. An unknown `situation` reads as none.
 - It has no limit ([#297]): a guide goes only when the user deletes it, one or several at once (`delete(ids)`). Until Iteration 5 it kept 100 and deleted the oldest. The increasing `order` sorts the list, so a clock set back cannot reorder it.
-- A guide is written to a hidden `.<id>` folder, then renamed. A read deletes half-written folders, folders without a usable `meta.json` or `mask.png`, and any beyond 100. An older folder's `cutout.webp`, whose alpha is the mask, becomes `mask.png` at the first read, and the cutout is deleted.
+- A guide is written to a hidden `.<id>` folder, then renamed. A read deletes half-written folders and folders without a usable `meta.json` or `mask.png`. An older folder's `cutout.webp`, whose alpha is the mask, becomes `mask.png` at the first read, and the cutout is deleted.
 - `setMemo` and `setFavorite` write a new `meta.json` beside the old one (`.meta.json`) and rename it over the old one, so a failed write keeps the old values.
 - A start reads only the `meta.json` files, so a full library lists at once. Images are decoded on use or for a thumbnail; an undecodable mask fails the use with a message. A loaded guide's outline is traced again from its mask.
 - `thumbnail(id)` is the middle of the reference, or of the outline without one, cut to 3:4, at most 384 × 512 px, never enlarged.
@@ -3624,7 +3627,7 @@ Owners follow the README's *Team* section. The Iteration 3 table names who built
 | **Settings and tutorial** (`SettingsViewModel`, `AppSettings`, `TutorialFragment`) | 조성민 (settings), 한준형 (tutorial) | — | — | All screens |
 | **Telemetry** (`telemetry/`) | 박재완 | — | — | All modules |
 
-The zoom without stutter was measured on the S23 Ultra in Iteration 2; IT-10 passed on the S21 and the S22 in Iteration 3, by eye. Remote focus and the remote-control switch (Iter2-P17, Could) move to Iteration 5, left out of Iteration 4 at its kickoff of 11/7. Remote focus was built in Iteration 5 (Iter5-P9, [#273]); the switch was dropped at its kickoff of 11/21.
+The zoom without stutter was measured on the S23 Ultra in Iteration 2; IT-10 passed on the S21 and the S22 in Iteration 3, by eye.
 
 **Iteration 3 tasks** (from the kickoff of 2026-10-25; the tasks due 10/30 were for the user test of 10/31–11/1):
 
@@ -3675,8 +3678,8 @@ The zoom without stutter was measured on the S23 Ultra in Iteration 2; IT-10 pas
 | Task | Owner | Due | Status | Design |
 |----|----|----|----|----|
 | The documents and the issues (Iter4-P1, [#198]) | 조성민 | 11/9 | Done | — |
-| Back on the pose screens, with *Generate again* (Iter4-P2, [#199]) | 한준형 | 11/12 | Done | 2.4, 2.6.5 |
-| A refused description kept in the history (Iter4-P3, [#200]) | 박동제 | 11/12 | Done | 2.5.1, 2.6.3 |
+| Back on the pose screens, with *Regenerate* (Iter4-P2, [#199]) | 한준형 | 11/12 | Done | 2.4, 2.6.5 |
+| A refused description no longer kept in the history (Iter4-P3, [#200]) | 박동제 | 11/12 | Done | 2.5.1, 2.6.3 |
 | The subject's live view mirrored (Iter4-P4, [#201]) | 한준형 | 11/12 | Done | 2.6.4 |
 | Color tokens and a DayNight theme (Iter4-P5, [#202]) | 박동제 | 11/12 | Done | 2.8 |
 | A message for each way pose generation fails (Iter4-P6, [#203]) | 박동제 | 11/13 | Done | 2.5.3, 2.6.3 |
@@ -3710,29 +3713,44 @@ Left out of Iteration 4 at its kickoff, for the UAT and its fixes: the remote-co
 
 | Task | Owner | Due | Status | Design |
 |----|----|----|----|----|
-| The documents and the issues (Iter5-P1, [#265]) | 조성민 | 11/23 | Open | — |
-| Privacy in the app: what Sign up collects, and deleting an account (Iter5-P2, [#266]) | 박재완 | 11/22 | Open | 2.5.3, 2.7, *Still open* |
-| UAT cycle 2 (Iter5-P3, [#267]) | 조성민 | 11/23 | Open | Testing Documentation 4.3, 4.4 |
-| A guide from an earlier session stays on the subject's phone (Iter5-P4, [#268]) | 박동제 | 11/25 | Open | 2.5.1, 2.6.5 |
-| The live view's sharpness after a reconnection (Iter5-P5, [#269]) | 박재완 | 11/25 | Open | 2.6.7, *Still open* |
-| The library's situations and memos (Iter5-P6, [#270]) | 한준형 | 11/26 | Open | 2.6.2, AD-16 |
-| UI fixes: switches for the grid and the horizon bar, "up to 30 s", and UAT cycle 2's opinions (Iter5-P7, [#271]) | 박재완 | 11/27 | Open | 2.6.2, 2.6.8 |
-| A self-timer for the shutter (Iter5-P8, [#272]) | 박재완 | 11/27 | Open | 2.2, 2.5.1, 2.6.2, 2.6.5, 2.6.8 |
-| Remote focus, with the brightness beside the focus box (Iter5-P9, [#273]) | 박동제 | 11/27 | Open | 2.5.1, 2.6.5, 2.6.8, 2.8 |
-| Options to choose on *Generate poses* (Iter5-P10, [#274]) | 박동제 | 11/27 | Open | 2.6.3, 2.6.5 |
-| The cutout as a guide (Iter5-P11, [#275]) | 한준형 | 11/27 | Open | AD-6, 2.5.1, 2.6.1, 2.6.8, *Still open* |
-| Pose generation started by the subject (Iter5-P12, [#276]) | 박동제 | 11/27 | Open | 2.5.1, 2.6.3, 2.6.5 |
-| ONE store: requested by 11/22, registered by 11/29 (Iter5-P13, [#277]) | 조성민 | 11/29 | Open | 2.8 |
-| The beta testing plan (Iter5-P14, [#278]) | 조성민 | 11/29 | Open | Testing Documentation 5 |
-| The alpha test in class (Iter5-P15, [#279]) | 조성민 | 11/30 | Open | Testing Documentation 5 |
-| AI module test: the outline on 100 photos (Iter5-P16, [#280]) | 박재완 | 12/1 | Open | 2.6.1; Testing Documentation 3 |
-| AI module test: the person check's precision and recall (Iter5-P17, [#281]) | 한준형 | 12/1 | Open | 2.6.3; Testing Documentation 3 |
-| Design patterns (Iter5-P18, [#282]) | 조성민 | 12/2 | Open | 3 |
-| Integration tests for the Iteration 5 flows (Iter5-P19, [#283]) | 조성민 | 12/3 | Open | Testing Documentation |
-| Integrate the Iteration 5 features (Iter5-P20, [#284]) | 조성민 | 12/3 | Open | — |
-| The Iteration 5 documents, demo README, and `iteration-5-demo` (Iter5-P21, [#285]) | All | 12/4 | Open | — |
+| The documents and the issues (Iter5-P1, [#265]) | 조성민 | 11/23 | Done | — |
+| Privacy in the app: what Sign up collects, and deleting an account (Iter5-P2, [#266]) | 박재완 | 11/22 | Done | 2.1, 2.5.3, 2.6.8, 2.7, 2.8 |
+| UAT cycle 2 (Iter5-P3, [#267]) | 조성민 | 11/23 | Done | Testing Documentation 4.3, 4.4 |
+| A guide from an earlier session stays on the subject's phone (Iter5-P4, [#268]) | 박동제 | 11/25 | Done | 2.1, 2.2, 2.5.1, 2.6.7 |
+| The live view's sharpness after a reconnection (Iter5-P5, [#269]) | 박재완 | 11/25 | Dropped | — |
+| The library's situations and memos (Iter5-P6, [#270]) | 한준형 | 11/26 | Done | AD-16, 2.1, 2.3, 2.5.1, 2.6.2, 2.6.3, 2.8 |
+| UI fixes: switches for the grid and the horizon bar, "up to 30 s", and UAT cycle 2's opinions (Iter5-P7, [#271]) | 박재완 | 11/27 | Done | 2.5.1, 2.6.2, 2.6.5, 2.6.8 |
+| A self-timer for the shutter (Iter5-P8, [#272]) | 박재완 | 11/27 | Done | 2.1, 2.2, 2.3, 2.5.1, 2.6.2, 2.6.5, 2.6.8, 2.8 |
+| Remote focus, with the brightness beside the focus box (Iter5-P9, [#273]) | 박동제 | 11/27 | Done | 2.2, 2.5.1, 2.6.5, 2.6.8, 2.8 |
+| Options to choose on *Generate poses* (Iter5-P10, [#274]) | 박동제 | 11/27 | Done | 2.1, 2.4, 2.6.3, 2.6.5 |
+| The cutout as a guide (Iter5-P11, [#275]) | 한준형 | 11/27 | Dropped | — |
+| Pose generation started by the subject (Iter5-P12, [#276]) | 박동제 | 11/27 | Done | 2.5.1, 2.6.3, 2.6.5 |
+| The zoom notice shows while the subject pinches (Iter5-A1, [#292]) | 박동제 | 11/27 | Done | 2.2, 2.5.1, 2.6.5, 2.8 |
+| Reconnecting lasts 30 s (Iter5-A2, [#293]) | 박동제 | 11/27 | Done | 1.1.3, 1.1.4, 2.3, 2.4, 2.6.7, 2.8 |
+| *No person found*: Back returns to *Add a pose guide* (Iter5-A3, [#294]) | 박동제 | 11/27 | Done | 2.6.2 |
+| A photo turns into its guide: it shrinks to the thumbnail, and the outline is drawn (Iter5-A4, [#295]) | 조성민 | 11/28 | Done | 2.3, 2.6.1 |
+| The scene photo goes straight to *Generate poses* (Iter5-A5, [#296]) | 박동제 | 11/28 | Done | 2.2, 2.4, 2.6.2, 2.6.3, 2.6.5 |
+| The library: history, favorites, and selecting several (Iter5-A6, [#297]) | 한준형 | 12/1 | Done | AD-16, 2.1, 2.3, 2.4, 2.6.2, 2.6.3, 2.8 |
+| Impeccable on Pix's screens (Iter5-A7, [#298]) | 조성민 | 12/2 | Done | 2.6.2, 2.6.3, 2.6.7, 2.8 |
+| A new guide starts with the camera's gestures (Iter5-A8, [#304]) | 박동제 | 11/28 | Done | 2.6.2 |
+| Camera drops the "Pinch to zoom" hint (Iter5-A9, [#306]) | 박동제 | 11/28 | Done | 2.6.8 |
+| A tap on the zoom readout glides to its step (Iter5-A10, [#310]) | 박동제 | 11/28 | Done | 2.2, 2.5.1, 2.6.5, 2.8 |
+| A shutter on *Subject view*: the subject takes the photo too (Iter5-A11, [#314]) | 박동제 | 11/29 | Done | 1.1.4, 2.5.1, 2.6.5, 2.6.8 |
+| The timer set from the subject's phone (Iter5-A12, [#318]) | 박동제 | 11/30 | Done | 2.5.1, 2.6.2, 2.6.5, 2.6.8 |
+| The phone's photos in Pix, and the pose flow's screens as one flow (Iter5-A13, [#320]) | 박재완 | 11/27 | Done | 2.1, 2.6.2, 2.6.3, 2.6.5, 2.8 |
+| Notices in the zoom row's place, the timer's ring, the tip's button, and the photo viewer (Iter5-A14, [#327]) | 박재완 | — | Done | 2.6.2, 2.6.3, 2.6.5, 2.8 |
+| Camera's line that says who watches, the guide's toolbar on *Subject view*, and 1:1 in its 4:3 (Iter5-A15, [#329]) | 박재완 | — | Done | 2.1, 2.5.1, 2.6.2, 2.6.3, 2.6.4, 2.6.5, 2.6.8, 2.8 |
+| ONE store: requested by 11/22, registered by 11/29 (Iter5-P13, [#277]) | 조성민 | 11/29 | Done | 2.8 |
+| The beta testing plan (Iter5-P14, [#278]) | 조성민 | 11/29 | Done | Testing Documentation 5 |
+| The alpha test in class (Iter5-P15, [#279]) | 조성민 | 11/30 | Done | Testing Documentation 5 |
+| AI module test: the outline on 100 photos (Iter5-P16, [#280]) | 박재완 | 12/1 | Done | Testing Documentation 3 |
+| AI module test: the person check's precision and recall (Iter5-P17, [#281]) | 한준형 | 12/1 | Done | 2.6.3; Testing Documentation 3 |
+| Design patterns (Iter5-P18, [#282]) | 조성민 | 12/2 | Done | 3 |
+| Integration tests for the Iteration 5 flows (Iter5-P19, [#283]) | 조성민 | 12/3 | Done | Testing Documentation |
+| Integrate the Iteration 5 features (Iter5-P20, [#284]) | 조성민 | 12/3 | Done | — |
+| The Iteration 5 documents, demo README, and `iteration-5-demo` (Iter5-P21, [#285]) | All | 12/4 | Done | — |
 
-Done before the kickoff, as part of [#277]: release builds on the AWS servers over HTTPS ([#261]) and the privacy policy ([#264]). Dropped at the kickoff of 11/21, short of time and judged less important: the remote-control switch (FR-7.5), the library's search (FR-3.11), a zoom slider, more work on latency, and the UAT's suggestions of group photos, video, and switching roles. Light mode stays dropped. The coverage measures and the mutation run are not planned either (Testing Documentation 2.1.2, 2.1.7).
+Done before the kickoff, as part of [#277]: release builds on the AWS servers over HTTPS ([#261]) and the privacy policy ([#264]). Dropped at the kickoff of 11/21, short of time and judged less important: the remote-control switch (FR-7.5), the library's search (FR-3.11), a zoom slider, more work on latency, and the UAT's suggestions of group photos, video, and switching roles. Light mode stays dropped. The coverage measures and the mutation run are not planned either (Testing Documentation 2.1.2, 2.1.7). Dropped on 11/26: the cutout ([#275]), judged not important enough, and the live view's sharpness after a reconnection ([#269]), not possible in the time left. A14 and A15 were opened and closed on 11/26 with no due date. The alpha test of 11/30 found nothing to fix (Testing Documentation 5.2). Left for after Iteration 5: the beta test of 12/7–12/11 and its findings (Testing Documentation 5.1).
 
 **Iteration 2 build order** (the schedule of 2026-10-11; the issues' due dates). All was delivered by 10/23, except as noted:
 
@@ -3772,16 +3790,237 @@ swpp-2026-project-team-10/
 
 ## 3. Design Patterns (Iteration 5)
 
-To be written in Iteration 5, with at least two patterns in detail. Each lists its location, the problem it solves, why it was chosen, its benefit, a short snippet, and the component roles. Candidates the code already uses:
+Two patterns are described in detail: Adapter (3.1) and Command (3.2). Each gives its place in the code, the problem, why it was chosen, its benefit, the roles, a class diagram, and a snippet from the code at `8c3c820`. In the snippets, doc comments are left out, and other lines left out are marked `// …`.
+
+Candidates considered:
 
 | Pattern | Where | Problem it addresses |
 |----|----|----|
 | **State** | `SessionState`, `RtcSessionManager` | Different allowed actions and UI in each connection phase (Figure 9) |
 | **Observer** | `StateFlow` in repositories and ViewModels | Many screens and the syncers react to one guide or session state |
 | **Adapter** | `CameraFrameSource` | CameraX frames to the WebRTC video source |
-| **Strategy** | `SessionEntry` (room code, invitation); mask smoothing (one set of functions in `MaskSmoothing.kt` today) | Change how a session starts, or how the mask is cleaned, without changing callers |
-| **Command** | `camera.*` and `guide.move` messages, handled by `RemoteControlHandler` | Remote actions as objects that can be validated, queued, cancelled, and logged |
+| **Strategy** | `SessionEntry` (room code, invitation); mask smoothing | Change how a session starts, or how the mask is cleaned, without changing callers |
+| **Command** | The subject's `camera.*` and `guide.*` requests, handled by `RemoteControlHandler` | Remote actions as objects that are checked in one place, answered, and undone |
 | **Repository / Facade** | `GuideRepository`, `SessionManager` | A simple interface over CameraX, ML Kit, WebRTC, and the network, which also makes fakes possible |
+
+The other candidates are not described in detail:
+
+- **State and Strategy.** `SessionState` and `SessionEntry` are sealed data types. `RtcSessionManager` reads them in `when` branches, so no state or strategy object has behavior of its own, as the GoF patterns need. Mask smoothing is one set of functions.
+- **Observer.** `StateFlow` is Kotlin's own form of the pattern, so Pix adds little to describe. Screens and syncers collect it, as `SessionViewModel` does with `session.state.collect { onState(it) }`.
+- **Facade.** `SessionManager` fits: one interface over the signaling socket, the peer connection, and the data channels (`RtcSessionManager`), which also lets tests use a fake. It is not described in detail in this iteration.
+
+### 3.1 Adapter: camera frames into WebRTC
+
+**Where.** `session/CameraFrameSource.kt` adapts the camera module's `FrameSink` (`camera/CameraController.kt`) to WebRTC's `CapturerObserver`. `WebRtcPeerConnectionClient` and `SessionViewModel` connect the two sides (2.6.4).
+
+**Problem.** The photographer's camera must feed the video stream. CameraX gives `ImageProxy` frames in YUV_420_888 on its analysis thread. WebRTC takes `VideoFrame`s through a video source's `CapturerObserver`. The two interfaces do not match. The frames also need the front camera's flip and the crop to what the preview shows. The camera module must not depend on WebRTC.
+
+**Why this pattern.** CameraX must stay the only camera owner, so WebRTC's own camera capturer is not an option (AD-4). The camera module already hands each frame to one small interface, `FrameSink`. An adapter that implements it and calls `CapturerObserver` joins the two sides without changing either.
+
+**Benefit.**
+
+- `camera/` has no WebRTC import. Its tests run without WebRTC, and `CameraFrameSourceTest` tests the adapter alone.
+- The format work (NV21, the flip, the crop, the buffer pool) is in one class.
+- Streaming starts and stops by setting the sink and clearing it (`setFrameSink(null)`). With no video source, `observer` is null and frames are dropped.
+
+| Role | Class | What it does |
+|---|---|---|
+| Client | `CameraXController` | Calls `frameSink?.onFrame(frame, mirrored)` for each analysis frame |
+| Target | `FrameSink` | `onFrame(image, mirrored)`: the interface the client knows |
+| Adapter | `CameraFrameSource` | Converts YUV_420_888 to NV21, flips front-camera frames, crops to the preview's area, and passes a `VideoFrame` with its rotation and time |
+| Adaptee | WebRTC `CapturerObserver` | `onFrameCaptured(frame)`: the video source's input |
+| Wiring | `WebRtcPeerConnectionClient`, `SessionViewModel` | Set `observer` to the video source's `capturerObserver`, and pass `session.videoSink()` to `setFrameSink` while the photographer is in a session |
+
+```mermaid
+classDiagram
+  direction LR
+  class CameraXController {
+    -frameSink FrameSink?
+    +setFrameSink(sink)
+  }
+  class FrameSink {
+    <<interface>>
+    +onFrame(image, mirrored)
+  }
+  class CameraFrameSource {
+    +observer CapturerObserver?
+    -pool ArrayBlockingQueue
+    +onFrame(image, mirrored)
+  }
+  class CapturerObserver {
+    <<interface>>
+    +onFrameCaptured(frame)
+  }
+  CameraXController --> FrameSink : calls
+  FrameSink <|.. CameraFrameSource : implements
+  CameraFrameSource --> CapturerObserver : adapts to
+```
+
+```kotlin
+// camera/CameraController.kt: the Target
+fun interface FrameSink {
+    fun onFrame(image: ImageProxy, mirrored: Boolean)
+}
+
+// session/CameraFrameSource.kt: the Adapter
+class CameraFrameSource(private val clock: () -> Long = System::nanoTime) : FrameSink {
+
+    @Volatile
+    var observer: CapturerObserver? = null
+
+    // …
+
+    override fun onFrame(image: ImageProxy, mirrored: Boolean) {
+        try {
+            val observer = observer ?: return
+            if (image.format != ImageFormat.YUV_420_888) return
+            // … YUV_420_888 to NV21, the front camera's flip, and the crop to the preview's area
+            val frame = VideoFrame(buffer, rotation, clock())
+            observer.onFrameCaptured(frame)
+            frame.release()
+            // …
+        } finally {
+            image.close()
+        }
+    }
+}
+
+// session/WebRtcPeerConnectionClient.kt: the Adaptee joined
+frameSource.observer = source.capturerObserver
+```
+
+### 3.2 Command: the subject's remote control
+
+**Where.** The commands are the subject's requests among the `SessionMessage` types (`session/protocol/SessionMessage.kt`), such as `camera.flash.set`, `guide.remove`, and `guide.restore` (2.5.1). `SubjectViewModel` creates them on the subject's phone. `RemoteControlHandler` runs them on the photographer's phone (2.6.5).
+
+**Problem.** The subject changes a camera and a guide that are on another phone. Each request crosses the data channel and may arrive after the photographer changed the same value. The photographer's phone owns the camera and the guide state (AD-7), so it must check each request before it applies it, and answer it.
+
+**Why this pattern.** Each request is a command object: a `SessionMessage` that holds everything needed to carry it out. The subject only creates and sends it. One handler on the photographer's phone decides whether and how to run it. In GoF Command, the command runs itself. Here the handler runs it, because the command crosses the network as JSON, and only the photographer's phone has the camera and the guide.
+
+**Benefit.**
+
+- The subject's screens know nothing of CameraX or the guide store. They only send messages.
+- All checks are in one place: a camera without a flash, the timer's countdown, a guide since replaced, and the zoom held by the other phone (FR-7.6).
+- A camera command is answered with `camera.state`, so a refused one puts the subject's control back. A guide command's result reaches the subject as `guide.state` or `guide.clear` (2.5.1). Each applied command becomes a `RemoteAction`, which Camera shows as a notice (FR-7.4).
+- A command can be undone: `guide.remove` keeps the guide and its state, so `guide.restore` puts it back (FR-7.2).
+- `RemoteControlHandlerTest` feeds commands to the handler with fakes, without a network.
+
+| Role | Class | What it does |
+|---|---|---|
+| Client | `SubjectViewModel` (subject) | Creates a command from a tap, such as `SessionMessage.FlashSet(next)`, and sends it |
+| Command | `SessionMessage` subtypes: `ZoomSet`, `FlashSet`, `GuideRemove`, `GuideRestore`, … | Holds the request's data. It travels in the envelope of 2.5.1 |
+| Transport | `SessionManager` | `send` on one phone, `incoming` on the other |
+| Invoker | `SessionViewModel` (photographer) | Passes each received message to `handle` |
+| Handler | `RemoteControlHandler` | Checks the command, runs it on the receivers, confirms it as a `RemoteAction`, and answers a camera command with `camera.state` |
+| Receivers | `CameraController`, `GuideRepository` | Do the work: `setZoom`, `setFlash`, `setGuide`, … |
+
+```mermaid
+classDiagram
+  direction LR
+  class SubjectViewModel {
+    +onFlashTap()
+  }
+  class SessionMessage {
+    <<sealed interface>>
+  }
+  class FlashSet {
+    +mode FlashMode
+  }
+  class GuideRemove {
+    +guideId String
+  }
+  class GuideRestore {
+    +guideId String
+  }
+  class SessionManager {
+    <<interface>>
+    +incoming Flow
+    +send(message)
+  }
+  class SessionViewModel
+  class RemoteControlHandler {
+    -removed Pair?
+    +actions SharedFlow
+    +handle(message)
+  }
+  class CameraController {
+    <<interface>>
+    +setZoom(ratio, final)
+    +setFlash(mode)
+  }
+  class GuideRepository {
+    <<interface>>
+    +setGuide(guide)
+    +update(final, change)
+  }
+  SessionMessage <|.. FlashSet
+  SessionMessage <|.. GuideRemove
+  SessionMessage <|.. GuideRestore
+  SubjectViewModel ..> FlashSet : creates
+  SubjectViewModel --> SessionManager : send
+  SessionManager ..> SessionViewModel : incoming
+  SessionViewModel --> RemoteControlHandler : handle
+  RemoteControlHandler --> CameraController
+  RemoteControlHandler --> GuideRepository
+```
+
+```kotlin
+// ui/session/SubjectViewModel.kt (subject): the Client creates and sends a command
+fun onFlashTap() {
+    // …
+    _uiState.update { it.copy(flash = next) }
+    session.send(SessionMessage.FlashSet(next))
+    Timings.mark("flash.sent", "$next")
+}
+
+// session/protocol/SessionMessage.kt: a Command
+@Serializable
+@SerialName("camera.flash.set")
+data class FlashSet(val mode: FlashMode) : SessionMessage
+
+// ui/session/SessionViewModel.kt (photographer): the Invoker
+launch { session.incoming.collect { remoteControl.handle(it) } }
+
+// session/RemoteControlHandler.kt (photographer): the Handler checks each command and runs it
+fun handle(message: SessionMessage) {
+    when (message) {
+        // …
+        is SessionMessage.FlashSet -> handleFlash(message)
+        // …
+        is SessionMessage.GuideRemove -> handleGuideRemove(message)
+        is SessionMessage.GuideRestore -> handleGuideRestore(message)
+        // …
+    }
+}
+
+private fun handleFlash(request: SessionMessage.FlashSet) {
+    Timings.mark("flash.received", "${request.mode}")
+    if (camera.capabilities.value?.hasFlash != true || photographerCounting) {
+        send(camera.zoom.value, Role.PHOTOGRAPHER, final = true)
+        return
+    }
+    // … the newest request wins: camera.setFlash(request.mode), then the answer
+}
+
+private fun handleGuideRemove(request: SessionMessage.GuideRemove) {
+    val guide = guides.guide.value ?: return
+    if (guide.id != request.guideId) return
+    val state = guides.state.value
+    removed = guide to state
+    guides.setGuide(null)
+    confirm(RemoteAction.GuideRemove(guide, state), "guide.remove.applied", guide.id)
+}
+
+private fun handleGuideRestore(request: SessionMessage.GuideRestore) {
+    val (guide, state) = removed ?: return
+    if (guide.id != request.guideId || guides.guide.value != null) return
+    removed = null
+    attributeGuideChanges(Role.SUBJECT)
+    guides.setGuide(guide)
+    guides.update(final = true) { state }
+    confirm(RemoteAction.GuideRestore, "guide.restore.applied", guide.id)
+}
+```
 
 [#13]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/13
 [#45]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/45

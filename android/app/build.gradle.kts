@@ -1,4 +1,4 @@
-// AI-generated with ChatGPT Codex and Claude Code, 2026-11-26, reviewed by Jaewan Park and Sungmin Jo
+// AI-generated with ChatGPT Codex and Claude Code, 2026-11-28, reviewed by Jaewan Park and Sungmin Jo
 import java.util.Properties
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
@@ -59,8 +59,9 @@ android {
         versionName = "0.2.0"
         buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", "\"$googleServerClientId\"")
         buildConfigField("boolean", "RELAY_ONLY", "false")
-        // Instrumented code on a phone or emulator (src/androidTest): so far only the person check's measurement for the
-        // AI module tests (Testing Documentation 3.1), which needs the device's ML Kit.
+        // Instrumented code on a phone or emulator (src/androidTest): so far only the AI module tests' measurements of
+        // the person check, the outline, and the screenshot's cut (Testing Documentation 3.1), which need ML Kit on a
+        // phone.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

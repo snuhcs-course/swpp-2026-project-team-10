@@ -416,7 +416,8 @@ def test_filter_that_is_not_a_table_is_refused(prompts_file):
 def test_shipped_file_has_the_person_question_as_the_decisions_api_takes_it():
     question = load_prompts(PROMPTS_FILE).person_question
     assert question == PROMPTS.person_question
-    assert question == {PERSON_QUESTION: {"type": "noul", "instructions": "Does `photo` show a person?"}}
+    shipped = "Does `photo` show a real, living person who is taller than a fifth of the photo's height?"
+    assert question == {PERSON_QUESTION: {"type": "noul", "instructions": shipped}}
 
 
 def test_person_question_wrapped_over_lines_is_sent_as_one_line(prompts_file):

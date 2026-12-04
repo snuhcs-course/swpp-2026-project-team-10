@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image search viewer</title>
+<!-- An image search's viewer in a phone's browser: the address bar, the search, and an opened image fitted
+     (object-fit: contain) on a dark or grey panel, with its source, title, and buttons below. -->
+<link rel="stylesheet" href="common.css">
+<style>
+  body { background: #fff; color: #1f1f1f; }
+  .browser { flex: none; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 10px 0 12px; }
+  .field { flex: 1; height: 40px; border-radius: 20px; background: #eef0f3; display: flex; align-items: center; gap: 10px; padding: 0 14px; min-width: 0; color: #444746; }
+  .field span { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .count { width: 20px; height: 20px; border: 2px solid currentColor; border-radius: 4px; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
+  .query { flex: none; height: 54px; padding: 5px 12px; }
+  .box { height: 44px; border: 1px solid #dadce0; border-radius: 22px; display: flex; align-items: center; gap: 12px; padding: 0 14px; box-shadow: 0 1px 4px rgba(32, 33, 36, .12); }
+  .box span { flex: 1; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kinds { flex: none; height: 40px; display: flex; gap: 22px; padding: 0 16px; border-bottom: 1px solid #ecedef; font-size: 14px; color: #5f6368; }
+  .kinds span { display: flex; align-items: center; }
+  .kinds .on { color: #1f1f1f; font-weight: 600; box-shadow: inset 0 -3px 0 #1f1f1f; }
+  .vbar { height: 44px; display: flex; align-items: center; gap: 22px; padding: 0 14px; }
+  .vbar .gap { flex: 1; }
+  .panel { width: 100%; }
+  .panel img { width: 100%; height: 100%; object-fit: contain; }
+  .info { padding: 12px 16px 6px; }
+  .source { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #4d5156; }
+  .favicon { width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .title { margin-top: 6px; font-size: 16px; line-height: 22px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .buttons { margin-top: 12px; display: flex; gap: 8px; }
+  .pill { height: 36px; border-radius: 18px; display: flex; align-items: center; gap: 6px; padding: 0 16px; font-size: 14px; font-weight: 500; border: 1px solid #c4c7c5; color: #1f1f1f; }
+  .pill.solid { background: #1f1f1f; color: #fff; border-color: #1f1f1f; padding: 0 22px; }
+  .note { padding: 8px 16px 14px; font-size: 12px; line-height: 16px; color: #70757a; }
+  .related { padding: 0 16px; }
+  .related h3 { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+  .columns { display: flex; gap: 8px; }
+  .columns > div { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .columns img, .columns .block { width: 100%; border-radius: 12px; object-fit: cover; }
+</style>
+<script src="common.js"></script>
+</head>
+<body>
+<script>
+(async () => {
+  const TEXT = {
+    en: {
+      kinds: ["All", "Images", "Videos", "News", "Shopping"],
+      queries: ["photo pose ideas", "travel photo pose", "outdoor portrait pose", "how to pose for photos"],
+      titles: ["Travel photo pose ideas", "Outdoor portrait inspiration", "Summer trip photo", "Easy poses for photos outside"],
+      visit: "Visit",
+      save: "Save",
+      note: "Images may be subject to copyright.",
+      related: "Related images",
+    },
+    ko: {
+      kinds: ["전체", "이미지", "동영상", "뉴스", "쇼핑"],
+      queries: ["사진 포즈", "여행 사진 포즈", "야외 인물 사진 포즈", "사진 잘 나오는 포즈"],
+      titles: ["여행 사진 포즈 모음", "야외 인물 사진 아이디어", "주말 나들이 사진", "인생샷 포즈 추천"],
+      visit: "방문",
+      save: "저장",
+      note: "이미지는 저작권의 보호를 받을 수 있습니다.",
+      related: "관련 이미지",
+    },
+  };
+  const ui = Pix.choose("ui", ["en", "ko"]);
+  const T = TEXT[ui];
+  const sites = ["photos.example.com", "travel-notes.example", "daily.example.org", "portrait.example.net"];
+  const panel = Pix.choose("panel", ["#1f1f1f", "#303134", "#f1f3f4", "#e8eaed"]);
+  const query = Pix.pick(T.queries);
+
+  const browser = Pix.el(
+    "div",
+    "browser",
+    `<div class="field">${Pix.icon("tune", 20)}<span>search.example/images?q=${encodeURIComponent(query).replace(/%20/g, "+")}</span></div>` +
+      `<div class="count">${Pix.int(2, 9)}</div>${Pix.icon("moreVertical", 22, { fill: true })}`,
+  );
+  const search = Pix.el("div", "query", `<div class="box">${Pix.icon("search", 20)}<span>${query}</span>${Pix.icon("close", 20)}${Pix.icon("mic", 20)}</div>`);
+  const kinds = Pix.el("div", "kinds", T.kinds.map((k, i) => `<span class="${i === 1 ? "on" : ""}">${k}</span>`).join(""));
+
+  const main = Pix.el("div", "main");
+  const scroll = Pix.el("div", "scroll");
+  main.append(scroll);
+  scroll.append(Pix.el("div", "vbar", `${Pix.icon("close")}<span class="gap"></span>${Pix.icon("share", 22)}${Pix.icon("bookmark", 22)}${Pix.icon("moreVertical", 22, { fill: true })}`));
+  const frame = Pix.el("div", "panel");
+  frame.style.background = panel;
+  const photo = Pix.picture(Pix.photo, "candidate");
+  photo.id = "photo";
+  frame.append(photo);
+  scroll.append(frame);
+  const site = Pix.pick(sites);
+  const favicon = `<span class="favicon" style="background:${Pix.pick(["#5c6bc0", "#26a69a", "#ef6c00", "#8d6e63"])}">${site[0].toUpperCase()}</span>`;
+  scroll.append(
+    Pix.el(
+      "div",
+      "info",
+      `<div class="source">${favicon}<span>${site}</span></div><div class="title">${Pix.pick(T.titles)}</div>` +
+        `<div class="buttons"><span class="pill solid">${T.visit}</span><span class="pill">${Pix.icon("share", 18)}</span>` +
+        `<span class="pill">${Pix.icon("bookmark", 18)}${T.save}</span></div>`,
+    ),
+  );
+  scroll.append(Pix.el("div", "note", T.note));
+  const related = Pix.el("div", "related", `<h3>${T.related}</h3>`);
+  const columns = Pix.el("div", "columns", "<div></div><div></div>");
+  const heights = [0, 0];
+  for (const other of Pix.others.slice(0, 6)) {
+    const tile = Pix.picture(other);
+    const height = Pix.pick([150, 180, 210, 240]);
+    tile.style.height = `${height}px`;
+    const column = heights[0] <= heights[1] ? 0 : 1;
+    heights[column] += height;
+    columns.children[column].append(tile);
+  }
+  related.append(columns);
+  scroll.append(related);
+
+  const fg = "#1f1f1f";
+  document.body.append(Pix.statusBar({ fg, bg: "#fff" }), browser, search, kinds, main, Pix.navBar({ fg, bg: "#fff" }));
+  await Pix.done(() => {
+    // The panel as tall as leaves the source, the title, and the buttons on the screen.
+    const room = main.clientHeight - 44 - 140;
+    frame.style.height = `${Pix.int(Math.min(300, room), Math.min(440, room))}px`;
+    Pix.contain(photo, frame);
+  });
+})();
+</script>
+</body>
+</html>

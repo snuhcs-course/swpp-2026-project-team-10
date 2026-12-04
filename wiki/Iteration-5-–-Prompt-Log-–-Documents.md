@@ -23,7 +23,38 @@ Back to [[AI Collaboration Report – Iteration 5|AI-Collaboration-Report-–-It
 - [Sungmin, 11-23] "OK, commit this and open the PR."
 - [Sungmin, 11-23] "Add the prompt log too, in English."
 
+## Daily standup logs for 11/20 and 11/22–11/25 ([#325])
+
+- [Sungmin, 11-26] "I'm going to write the daily standup meeting log on the wiki too. Make a plan for how to write it. First look at the PRs opened in this iteration and what each one did, and plan how to write it from that."
+- [Sungmin, 11-26] "1. Just write roughly that I prepared the kickoff meeting. 2. Right, the TA meeting was on Wednesday at 7. Among my tasks, write that on Tuesday and Wednesday I made and prepared the slides for the TA meeting. 3. Don't write today's. 4. We decided not to do that, so we just dropped it. ONE store first refused us on Monday. I sent the review request again that same Monday, and it passed on Wednesday."
+- [Sungmin, 11-26] "Commit and open the PR."
+
+## The beta testing plan ([#278], [#333])
+
+- [Sungmin, 11-26] "First, pull dev now."
+- [Sungmin, 11-26] "Now it's about time to write and submit the beta testing plan. Look at "7 - Beta Testing Plan Guidelines (1).pdf" and first make a plan for how to write it."
+- [Sungmin, 11-27] "I sent the review request. Now make the plan for the beta testing plan."
+- [Sungmin, 11-29] "1. Use Testing 5.1. 2. Four external testers who use Android, and they download Pix from ONE store. 3. Make it 20 during the beta. 4. Don't add them. 5. Keep the numbers above as they are."
+- [Sungmin, 11-29] "First commit it and open the PR."
+- [Sungmin, 11-29] "Before merging, make it a PDF first. Don't write it like a report AI made; write it naturally, as if a person wrote it."
+- [Sungmin, 11-29] "But two pairs won't be easy to find, so I'm thinking of (a team member's partner + the team member) × 2, plus two people alone. What do you think?"
+- [Sungmin, 11-29] "Since the plan may change, write that we recruit three beta testers in total, one pair and one person who uses Pix alone, and write the user stories one person can do alone and the ones done together explicitly apart."
+- [Sungmin, 11-29] "Lastly, check that it matches the plan guideline well."
+- [Sungmin, 11-29] "Fix it well. Update the PR too."
+
+## Design patterns in the Design Documentation ([#282], [#339])
+
+- [Sungmin, 12-03] "Now I want to do #282 too. First make the implementation plan; don't do it yet."
+- [Sungmin, 12-03] "Put this part in the document briefly too: "Observer (StateFlow): it is a built-in Kotlin feature, so there is little to describe. Facade (SessionManager): a good candidate; it can be the third if there is time.""
+- [Sungmin, 12-03] "First commit it and open the PR."
+- [Sungmin, 12-03] "Add the prompt log for this design pattern work too."
+
 [#265]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/265
 [#267]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/267
+[#278]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/278
+[#282]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/282
 [#286]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/286
 [#299]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/299
+[#325]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/325
+[#333]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/333
+[#339]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/339

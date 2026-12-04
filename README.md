@@ -24,7 +24,7 @@ This branch is the **Iteration 5 build**, after UAT cycle 2 and the alpha test. 
 
 ## Contents
 
-- [Demo videos](#demo-videos)
+- [Demo video](#demo-video)
 - [Features implemented](#features-implemented): [Major progress in Iteration 5](#major-progress-in-iteration-5)
 - [Known limitations and to-dos](#known-limitations-and-to-dos)
 - [How it works](#how-it-works)
@@ -36,17 +36,11 @@ This branch is the **Iteration 5 build**, after UAT cycle 2 and the alpha test. 
 - [Documents](#documents)
 - [Team](#team)
 
-## Demo videos
+## Demo video
 
-Both videos show the photographer's phone (Galaxy S23 Ultra) and the subject's phone (Galaxy S25 Ultra) side by side. The phones run a debug build of Iteration 4 with the AWS server. Steps marked *New in Iteration 4* show what this iteration added.
+The video has five parts: AI pose generation, landscape poses, the self-timer, a pose guide from a photo, and *My library*. The first two show the photographer's phone (Galaxy S23 Ultra) and the subject's phone (Galaxy S25 Ultra) side by side. The last three show one phone. Steps marked *New in Iteration 5* show what this iteration added. Steps marked *Landscape* show the landscape photos and poses added at the end of Iteration 4.
 
-**1. Pose guide from a photo**
-
-https://github.com/user-attachments/assets/c6cd98a5-1176-4274-8924-8f56a1410762
-
-**2. AI pose generation**
-
-https://github.com/user-attachments/assets/067c8315-2ce3-43a0-9a34-da860641df29
+https://github.com/user-attachments/assets/2cfa0eb6-7155-4af3-bef1-ac9599ba3015
 
 ## Features implemented
 

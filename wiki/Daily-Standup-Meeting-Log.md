@@ -569,6 +569,90 @@ Weekend standups are flexible.
 
 </details>
 
+<details>
+<summary><b>2026-11-26 (Thu)</b> · 23:00–23:10</summary>
+
+| Member | Done | Plan | Blockers |
+|---|---|---|---|
+| 박동제 | Merged [#316] and the timer set from the subject's phone ([#323]); dropped Iter5-P5 ([#269]), with no time left for it, and Iter5-P11 ([#275]), as not important enough | Recruit beta testers and prepare the beta test | – |
+| 박재완 | Merged the self-timer ([#315]), Iter5-A13: the phone's photos in Pix ([#321]), the course servers' HTTPS addresses ([#322]), Iter5-A14: notices in the zoom row's place and the timer's ring ([#328]), Iter5-A15: the guide's toolbar on *Subject view* ([#330]), and version 0.2.0 for the ONE store update ([#331]) | Merge `dev` into `main` for the ONE store update ([#332]) | – |
+| 조성민 | Presented Iteration 5 at the TA meeting; merged a photo that turns into its guide ([#319]), the missing prompt logs ([#324]), and the standup logs up to 11/25 ([#325]) | Send 0.2.0 to ONE store's review; Iter5-P14: the beta testing plan ([#278]) | – |
+| 한준형 | Merged the pose tip and the camera kept in step through a ratio change ([#317]) and the two phones kept in step through a drop and at a shared control ([#326]) | Review [#332]; Iter5-P17: AI module test: the person check ([#281]) | – |
+
+</details>
+
+<details>
+<summary><b>2026-11-27 (Fri)</b> · 23:00–23:10</summary>
+
+| Member | Done | Plan | Blockers |
+|---|---|---|---|
+| 박동제 | Recruited beta testers and prepared the beta test | Recruit beta testers and prepare the beta test | – |
+| 박재완 | Merged `dev` into `main` for the ONE store update ([#332]) | Iter5-P16: AI module test: the outline ([#280]) | – |
+| 조성민 | Built 0.2.0 from `main` and sent it to ONE store's review; started the beta testing plan ([#278]) | Write the beta testing plan ([#278]) | – |
+| 한준형 | Approved [#332] | The person check on a Wake Vision sample ([#281]) | – |
+
+</details>
+
+<details>
+<summary><b>2026-11-28 (Sat)</b> · 23:00–23:10</summary>
+
+| Member | Done | Plan | Blockers |
+|---|---|---|---|
+| 박동제 | Recruited beta testers and prepared the beta test | Recruit beta testers and prepare the beta test | – |
+| 박재완 | Generated the poses of each situation on a local server for the AI module test ([#280]) | Finish the runs; the outlines and the screenshot's cut on a phone | – |
+| 조성민 | ONE store approved 0.2.0 ([#277]); wrote the beta testing plan ([#278]) | Write and submit the beta testing plan ([#278]); the course's ONE store submission ([#277]) | – |
+| 한준형 | Benchmarked the person check on a Wake Vision sample ([#281]) | Open its PR | – |
+
+</details>
+
+<details>
+<summary><b>2026-11-29 (Sun)</b> · 23:00–23:10</summary>
+
+| Member | Done | Plan | Blockers |
+|---|---|---|---|
+| 박동제 | Recruited beta testers and prepared the beta test | The alpha test in class on 11/30 | – |
+| 박재완 | Finished the runs, measured the outlines and the screenshot's cut on a phone, and started the judge ([#280]) | The alpha test in class on 11/30 | – |
+| 조성민 | Wrote and submitted the beta testing plan ([#333]); linked Pix on ONE store in the README ([#334]) and sent ONE store's approval and the licenses list to the course; merged the prompt logs ([#335]) | Run the alpha test in class ([#279]) | – |
+| 한준형 | Opened the person check's two tests: a Wake Vision sample and 150 photos labeled by hand ([#336]) | The alpha test in class on 11/30 | – |
+
+</details>
+
+<details>
+<summary><b>2026-11-30 (Mon)</b> · 23:00–23:10</summary>
+
+| Member | Done | Plan | Blockers |
+|---|---|---|---|
+| 박동제 | The alpha test in class | Label the outline sample of the AI module test ([#280]) | – |
+| 박재완 | The alpha test in class; the judge of the AI module test ([#280]) | Check the judge against our labels | – |
+| 조성민 | Ran the alpha test in class ([#279]); labeled the outline sample of the AI module test ([#280]) | Label the pose sample ([#280]) | – |
+| 한준형 | The alpha test in class | Label the AI module test's samples ([#280]); the person check's own photos ([#281]) | – |
+
+</details>
+
+<details>
+<summary><b>2026-12-01 (Tue)</b> · 23:00–23:10</summary>
+
+| Member | Done | Plan | Blockers |
+|---|---|---|---|
+| 박동제 | Labeled the outline sample of the AI module test ([#280]) | Recruit beta testers and prepare the beta test | – |
+| 박재완 | Labeled the pose sample, and the person check's photos with 한준형 ([#281]); checked the judge against our labels ([#280]) | Open the PR for [#280] | – |
+| 조성민 | Labeled the pose sample of the AI module test ([#280]) | Recruit beta testers and prepare the beta test | – |
+| 한준형 | Labeled the pose and outline samples ([#280]); collected the person check's own photos from Wikimedia Commons and labeled them with 박재완 ([#281]) | Choose the server's question on them; merge [#336] | – |
+
+</details>
+
+<details>
+<summary><b>2026-12-02 (Wed)</b> · 17:30–18:00</summary>
+
+| Member | Done | Plan | Blockers |
+|---|---|---|---|
+| 박동제 | Recruited beta testers and prepared the beta test | Recruit beta testers and prepare the beta test | – |
+| 박재완 | Opened the AI module tests: the outline, the screenshot's cut, and the situations' poses ([#337]) | Merge [#337], with the person check on Wake Vision's clear photos | – |
+| 조성민 | Recruited beta testers and prepared the beta test | Record the alpha test ([#279]), the design patterns ([#282]), and the Iteration 5 test results ([#283]) | – |
+| 한준형 | Merged the person check's tests, with the server's check that refuses a far person ([#336]) | Recruit beta testers and prepare the beta test | – |
+
+</details>
+
 [#5]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/5
 [#6]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/6
 [#11]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/11
@@ -791,3 +875,29 @@ Weekend standups are flexible.
 [#316]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/316
 [#318]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/318
 [#320]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/320
+[#269]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/269
+[#275]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/275
+[#277]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/277
+[#278]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/278
+[#279]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/279
+[#280]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/280
+[#281]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/281
+[#282]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/282
+[#283]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/283
+[#317]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/317
+[#319]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/319
+[#321]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/321
+[#322]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/322
+[#323]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/323
+[#324]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/324
+[#325]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/325
+[#326]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/326
+[#328]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/328
+[#330]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/330
+[#331]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/331
+[#332]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/332
+[#333]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/333
+[#334]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/334
+[#335]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/335
+[#336]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/336
+[#337]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/337

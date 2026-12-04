@@ -18,14 +18,14 @@
 
 ---
 
-Pix is an Android camera app that helps two people get the portrait one of them has in mind. When friends photograph each other, the person in the photo usually knows the pose and framing they want, but only the photographer sees the screen. Pix gives both people the same view: the photographer puts a pose guide on the camera, and the friend's phone shows the live camera with the same guide and can adjust the shot. The photographer takes the photo, and it is saved at full quality without the guide.
+Pix is an Android camera app that helps two people get the portrait one of them has in mind. When friends photograph each other, the person in the photo usually knows the pose and framing they want, but only the photographer sees the screen. Pix gives both people the same view: the photographer puts a pose guide on the camera, and the friend's phone shows the live camera with the same guide and can adjust the shot. Either person presses the shutter. The photo is taken on the photographer's phone and saved at full quality without the guide.
 
-This branch is the **Iteration 4 build**, after the user test, the heuristic evaluation, and UAT cycle 1. Pix now asks what you are taking and frames the poses for it. Photos held sideways are saved as taken, and the controls turn with the phone. Both phones see the session's photos in Pix's own viewer, and one phone zooms at a time. Each failure says why, and the pose tip says how far to stand and how to hold the phone.
+This branch is the **Iteration 5 build**, after UAT cycle 2 and the alpha test. Its app is Pix 0.2.0, the version on ONE store. The subject can now take the photo, set the timer, focus, and start AI poses from their phone. *Generate poses* works without typing: leave it on *Auto*, or tap a common pose. The library keeps every pose and guide as history, with favorites, situations, and memos. Pix shows the phone's photos, and an account can be deleted.
 
 ## Contents
 
-- [Demo videos](#demo-videos)
-- [Features implemented](#features-implemented): [Major progress in Iteration 4](#major-progress-in-iteration-4)
+- [Demo video](#demo-video)
+- [Features implemented](#features-implemented): [Major progress in Iteration 5](#major-progress-in-iteration-5)
 - [Known limitations and to-dos](#known-limitations-and-to-dos)
 - [How it works](#how-it-works)
 - [Technology stack](#technology-stack)
@@ -36,68 +36,55 @@ This branch is the **Iteration 4 build**, after the user test, the heuristic eva
 - [Documents](#documents)
 - [Team](#team)
 
-## Demo videos
+## Demo video
 
-Both videos show the photographer's phone (Galaxy S23 Ultra) and the subject's phone (Galaxy S25 Ultra) side by side. The phones run a debug build of Iteration 4 with the AWS server. Steps marked *New in Iteration 4* show what this iteration added.
+The video has five parts: AI pose generation, landscape poses, the self-timer, a pose guide from a photo, and *My library*. The first two show the photographer's phone (Galaxy S23 Ultra) and the subject's phone (Galaxy S25 Ultra) side by side. The last three show one phone. Steps marked *New in Iteration 5* show what this iteration added. Steps marked *Landscape* show the landscape photos and poses added at the end of Iteration 4.
 
-**1. Pose guide from a photo**
-
-https://github.com/user-attachments/assets/c6cd98a5-1176-4274-8924-8f56a1410762
-
-**2. AI pose generation**
-
-https://github.com/user-attachments/assets/067c8315-2ce3-43a0-9a34-da860641df29
+https://github.com/user-attachments/assets/2cfa0eb6-7155-4af3-bef1-ac9599ba3015
 
 ## Features implemented
 
-This table lists everything the Iteration 4 build can do. The subsection below lists what is new in Iteration 4.
+This table lists everything the Iteration 5 build can do. The subsection below lists what is new in Iteration 5.
 
 | Feature | What you can do |
 |---|---|
-| **Camera** | Pix opens on the rear camera. Choose the ratio 3:4, 9:16, or 1:1. Tap to focus, then drag the bar beside the focus box to change the brightness. Pinch to zoom, or tap the zoom readout to step through the zoom levels. Use the flash, the grid, and the level. The camera switch beside the shutter turns on selfie mode. Held sideways, the icons turn with the phone, and the photo is saved as the phone was held. The shutter is free again as soon as the camera has taken the photo. Pix saves each photo at full resolution to the "Pix" album, without the guide. The thumbnail opens the album in Pix's own viewer, with a strip of thumbnails, zoom, *Share*, and *Delete*. |
-| **Guide from a photo** | Tap *Guide* › *Choose from the gallery* and pick a photo of a person. A screenshot of a post from Instagram or another app also works: Pix cuts the screenshot to its photo. ML Kit finds the person on the phone, and Pix draws a white outline, never the photo's pixels. The guide starts where the person stands in the photo. A thumbnail of the photo stays in a corner of the preview; drag it to the side to hide it. The Pix server never receives the photo. |
-| **Guide controls and library** | Drag the guide, pinch to resize it, fade it, hide it, replace it, or remove it. The guide-edit toggle sets what a pinch does: it moves the guide or zooms the camera. *Save guide* keeps the guide in *My library*. The library holds up to 100 guides, from photos and from AI poses. |
-| **AI pose generation** | Tap *Guide* and choose what you are taking: *Auto*, *Scenery*, *Upper body*, *Full body*, *Landmark*, or *Selfie*. Take a photo of the scene, upright or sideways. Pix checks that the photo shows a person. Describe a pose, or let Pix suggest four poses for the situation. The Pix server checks the description with a filter model. Then an image model makes four candidates of the same person in the same place, in the scene's ratio. Swipe through the candidates and pick one. It becomes the guide, and a tip on Camera says how far to stand and how to hold the phone. ♥ saves a candidate to *My library*. Descriptions used before show under the text field. Back goes one step back, and a failure says why: offline, an hourly or daily limit, or a refused description. |
-| **Pix ID and friends** | Sign up with a Pix ID and a password, or continue with Google. Find friends by their exact Pix ID. Send and answer friend requests. A friend request arrives as a push notification. Everything else in Pix works without an account. |
-| **Shoot together** | Tap *Shoot together* and choose who takes the photo. The photographer invites a Pix friend or shows a 6-digit code. The friend gets a push notification and accepts the invitation. Without an account, the subject enters the code. The phones connect over Wi-Fi or cellular data. When the phones have no direct path, a TURN relay forwards the encrypted video. After a drop of less than 10 s, the session comes back by itself. When the subject leaves or drops, the photographer's phone says so until they are back. |
-| **Both phones in a session** | The subject's phone shows the live camera in the photographer's ratio, as a mirror, with the same guide and thumbnail. Either phone can add a guide from a photo, and the other phone shows its thumbnail. Both phones show the pose description as either person types it, and the candidates as they arrive. The first phone to pick a candidate decides. The subject can zoom, tap the video to focus the photographer's camera and set the brightness beside the focus box, change the flash, move the guide, and open the photographer's tip. One phone zooms at a time, and the other says who is zooming. Only the photographer takes the photo. Both phones save it, and each phone's thumbnail shows the session's photos. |
-| **Settings and help** | The gear on Camera opens *Settings*, also during a session. It has the base brightness, the guide's color and thickness, and the live-view delay. It also has the language (English or Korean), notifications, the AI agreement, *Share usage data*, and the Pix account. At first use, a tutorial shows tips over each screen, and a tap anywhere closes them. *Settings* can show the tutorial again. |
+| **Camera** | Pix opens on the rear camera. Choose the ratio 3:4, 9:16, or 1:1. Tap to focus, then drag the bar beside the focus box to change the brightness. Pinch to zoom, or tap the zoom readout to glide to the next zoom level. The camera menu at the top left has *Flash*, a self-timer of 3 s or 10 s, *Grid*, *Horizon*, and *Settings*. The camera switch beside the shutter turns on selfie mode. Held sideways, the icons turn with the phone, and the photo is saved as the phone was held. The shutter is free again as soon as the camera has taken the photo. Pix saves each photo at full resolution to the "Pix" album, without the guide. The thumbnail opens the phone's photos in Pix, newest first, with the phone's albums on a second tab, and a viewer with zoom, *Share*, and *Delete*. |
+| **Guide from a photo** | Tap *Guide* › *Choose from the gallery* and pick a photo of a person. A screenshot of a post from Instagram or another app also works: Pix cuts the screenshot to its photo. ML Kit finds the person on the phone. The photo shrinks to the corner while Pix draws a white outline along the person, never the photo's pixels. The guide starts where the person stands in the photo. The thumbnail stays in a corner of the preview; drag it to the side to hide it. The Pix server never receives the photo. |
+| **Guide controls and library** | Drag the guide, pinch to resize it, fade it, hide it, replace it, or remove it, with *Undo* for 5 s. The guide-edit toggle sets what a pinch does: it moves the guide or zooms the camera. *My library* keeps every guide used and every AI pose as history, newest first. ♥ adds a guide to *Favorites*. Chips filter the AI poses by situation, and each guide can have a memo. A long press selects guides to delete. |
+| **AI pose generation** | Tap *Guide* and choose what you are taking: *Auto*, *Upper body*, *Full body*, *Scenery*, *Landmark*, or *Selfie*. Take a photo of the scene, upright or sideways. Pix checks that the photo shows a person, and the photo shrinks into *Generate poses*. Leave the field on *Auto* for four poses that suit the scene, tap a common pose such as *Peace sign*, or describe a pose. The Pix server checks the description with a filter model, and refuses a scene whose people are too small to pose. Then an image model makes four candidates of the same person in the same place, in the scene's ratio. Swipe through the candidates and pick one. It becomes the guide, and a tip on Camera says how far to stand and how to hold the phone. Descriptions used before show under the field. Back goes one step back, and a failure says why: offline, an hourly or daily limit, or a refused description. |
+| **Pix ID and friends** | Sign up with a Pix ID and a password, or continue with Google, after three consents. Find friends by their exact Pix ID. Send and answer friend requests. A friend request arrives as a push notification. *Account* can delete the account. Everything else in Pix works without an account. |
+| **Shoot together** | Tap *Shoot together* and choose who takes the photo. The photographer invites a Pix friend or shows a 6-digit code. The friend gets a push notification and accepts the invitation. Without an account, the subject enters the code. The phones connect over Wi-Fi or cellular data. When the phones have no direct path, a TURN relay forwards the encrypted video. After a drop of less than 30 s, the session comes back by itself. When the subject leaves or drops, the photographer's phone says so until they are back. |
+| **Both phones in a session** | The subject's phone shows the live camera in the photographer's ratio, as a mirror, with the same guide and thumbnail. Each phone says whose camera it shows. Either phone can add a guide from a photo or its library, and the subject can start AI poses: a situation on the subject's phone starts the scene photo on the photographer's. Both phones show the pose description as either person types it, and the candidates as they arrive. The first phone to pick a candidate decides. The subject can zoom, tap the video to focus the photographer's camera and set the brightness beside the focus box, change the flash and the timer, move, fade, hide, or remove the guide, and open the photographer's tip. One phone zooms at a time, and the other says who is zooming. Either phone's shutter takes the photo on the photographer's phone. Both phones save it, and each phone's thumbnail shows the session's photos. |
+| **Settings and help** | *Settings* in the camera menu opens the settings, also during a session. It has the guide's color and thickness and the live-view delay. It also has the language (English or Korean), notifications, the AI agreement, *Share usage data*, the privacy policy, and the Pix account. At first use, a tutorial shows tips over each screen, and a tap anywhere closes them. *Settings* can show the tutorial again. |
 
 The plan for every iteration is in [Requirements and Specifications §4.1](https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/Requirements-and-Specifications#41-scope-by-iteration).
 
-### Major progress in Iteration 4
+### Major progress in Iteration 5
 
-These features are new since the Iteration 3 build:
+These features are new since the Iteration 4 build:
 
-- **Poses by situation.** Pix asks what you are taking first. Each situation has its own framing, prompt, and four default poses ([#227], [#228], [#250]).
-- **Photos held sideways.** Photos and scene photos are saved as the phone was held, and a sideways scene gives landscape poses. The controls turn with the phone ([#242]).
-- **The session's photos.** Each phone's thumbnail shows the session's photos. Pix's album opens in Pix's own viewer, as in a gallery app ([#239], [#248]).
-- **Fixes from the user test and the heuristic evaluation.** Back goes one step back on the pose screens ([#222]). A refused description stays out of the history ([#221]), and each failure says why ([#223]). The subject sees a mirror ([#224]). The step's action sits at the top right, Settings opens in a session, and the scene photo keeps the camera's bar ([#225], [#232]). Every color is a token ([#219]).
-- **Fixes from UAT cycle 1.** One phone zooms at a time ([#252]). The notice that the subject left stays on screen ([#249]). The reference thumbnail hides at the side, and it shows for a guide from the subject ([#241], [#245]).
-- **Crash reports and usage data.** Release builds send crash reports and usage events through Firebase, never a description, a name, or a room code. *Share usage data* in Settings turns them off ([#256]).
-- **Better tips and a faster shutter.** The tip says how far to stand and how to hold the phone, and the subject can open it ([#240]). The camera takes the photo 0.26 s after the press instead of 0.70 s ([#230]).
-- **Tests.** The Iteration 4 flows passed on two phones, and four of us checked the tips: 92 % match their pose ([#253], [#255]).
+- **On ONE store, with privacy in the app.** Pix 0.2.0 is on ONE store. Sign up asks for three consents, *Account* deletes the account, and Settings shows the privacy policy ([#287]).
+- **The subject does more.** The subject takes the photo, sets the timer, taps the video to focus with the brightness beside the box, and starts AI poses from a situation ([#303], [#316], [#323]).
+- **Poses without typing.** *Generate poses* starts on *Auto*, with common poses to tap. The scene photo goes straight to it ([#302]).
+- **The library.** Every pose and guide is kept as history, with favorites, situations, memos, and selecting several ([#308]).
+- **The camera menu and the phone's photos.** A self-timer, switches for the grid and the horizon bar, and the phone's photos and albums in Pix ([#301], [#315], [#321]).
+- **Fixes from UAT cycle 2.** Reconnecting lasts 30 s ([#313]). The zoom notice shows while the subject pinches ([#311]). A photo shrinks into its guide while the outline is drawn ([#319]). Back from *No person found* returns to *Add a pose guide* ([#309]). Each phone says whose camera it shows, and *Leave* is red ([#301], [#330]). After Impeccable's review, the icons over the image sit on glass, *Undo* follows *Remove*, and *Leave* and *End session* ask first ([#312]).
+- **Tests.** The Iteration 5 flows passed on the phones, and the store's build on cellular data ([#340]). The AI module tests passed every threshold they measured: 88.2 % of outlines pass, and the person check refuses 4.3 % of people and lets 0.6 % of empty scenes through ([#336], [#337]).
 
 ## Known limitations and to-dos
 
-Dropped on 11/20 as not needed: the offline connection with a QR code ([#214]) and light mode ([#212]). Phones connect with a room code or an invitation, and Pix stays dark.
+Dropped on 11/26: the cutout as a guide ([#275]), judged not important enough, and the live view's sharpness after a reconnection ([#269]), not possible in the time left. Left out at the kickoff of 11/21, short of time: the remote-control switch (FR-7.5) and the library's search ([Design Documentation 2.9](https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/Design-Documentation#29-module-ownership-and-build-order)).
 
-Left for Iteration 5 ([Design Documentation 2.9](https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/Design-Documentation#29-module-ownership-and-build-order)):
+Known limitations of the Iteration 5 build ([Testing Documentation 3.2](https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/Testing-Documentation#32-results)):
 
-- **The remote-control switch** (FR-7.5): not built. The photographer cannot block the subject's controls. Remote focus (FR-7.7) is built in Iteration 5 ([#273]).
-- **Search, situations, and memos in the library** (FR-3.11): not built.
-
-Known limitations of the Iteration 4 build ([Testing Documentation 3.2](https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/Testing-Documentation#32-results)):
-
-- The person check on the phone misses people who are far away or in low light. Pix then refuses the scene photo, so these users get no poses.
-- Suggested poses are often too alike for close-up scenes and selfies. This was not measured again with the situations.
+- The person check on the phone misses 10 of 27 people seen from behind. Pix then refuses the scene photo, so these users get no poses.
+- After a reconnection, the live view can stay less sharp than before the drop.
 - When the tip cannot tell the distance, it says to fit the person to the guide's outline.
 
-### Next: Iteration 5
+### Next: the beta test
 
-- Cycle 2 of the user acceptance test (UAT) on 11/23, with the changes from cycle 1 ([Testing Documentation 4.4](https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/Testing-Documentation#44-uat-results-in-class-iteration-4))
-- The alpha test in class on 11/30, and the beta test with real users on 12/7–12/11
-- Remote focus, and situations and memos in the library
+- The beta test with real users on 12/7–12/11, with usage data, a survey, and short interviews ([Testing Documentation 5.1](https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/Testing-Documentation#51-plan))
+- Its evaluation, and the fixes it finds, for the final submission
 
 ## How it works
 
@@ -136,7 +123,7 @@ The full design is in the [Design Documentation](https://github.com/snuhcs-cours
 ```sh
 git clone https://github.com/snuhcs-course/swpp-2026-project-team-10.git
 cd swpp-2026-project-team-10
-git checkout iteration-4-demo
+git checkout iteration-5-demo
 ```
 
 ### 2. Choose a server
@@ -188,13 +175,13 @@ Do the same for the second phone. Google sign-in on a debug build needs the phon
 
 Pix follows the phone's language, English or Korean. The steps below use the English labels.
 
-1. **Camera.** Pix opens on the camera. At first use, the tutorial shows tips over the screen. Tap anywhere to close them. Tap the ratio button and choose 3:4, 9:16, or 1:1. Tap the preview to focus, then drag the bar beside the focus box. Pinch to zoom, or tap the zoom readout. Tap the camera switch beside the shutter for selfie mode. Turn the phone on its side: the icons turn with it. Take a photo. The thumbnail beside the shutter shows it, without the guide, and opens it in Pix's viewer.
-2. **Guide from a photo.** Tap *Guide* › *Choose from the gallery* and pick a photo of a person, or a screenshot of a post. Tap *Use* at the top right. The outline starts where the person stands in the photo. A pinch still zooms the camera: tap the guide-edit toggle to drag and pinch the guide. The bar under the preview fades, hides, saves, or removes the guide. Drag the thumbnail in the corner to the side to hide it. A saved guide shows in *My library*. At first use, Google Play services downloads the segmentation model. This can take a minute.
+1. **Camera.** Pix opens on the camera. At first use, the tutorial shows tips over the screen. Tap anywhere to close them. Tap the ratio button and choose 3:4, 9:16, or 1:1. Tap the preview to focus, then drag the bar beside the focus box. Pinch to zoom, or tap the zoom readout. Tap the camera switch beside the shutter for selfie mode. Turn the phone on its side: the icons turn with it. Open the camera menu at the top left, set *Timer* to 3 s, and take a photo. The thumbnail beside the shutter shows it, without the guide. A tap opens the phone's photos in Pix, after Pix asks for access.
+2. **Guide from a photo.** Tap *Guide* › *Choose from the gallery* and pick a photo of a person, or a screenshot of a post. The photo shrinks to the corner while the outline is drawn. Tap *Use* at the top right. The outline starts where the person stands in the photo. A pinch still zooms the camera: tap the guide-edit toggle to drag and pinch the guide. The panel above the shutter fades, hides, saves (♥), or removes the guide, and *Undo* puts a removed guide back. Drag the thumbnail in the corner to the side to hide it. Every guide used shows in *My library*, and ♥ adds it to *Favorites*. At first use, Google Play services downloads the segmentation model. This can take a minute.
 3. **AI poses.** Tap *Guide* and a situation, such as *Auto* or *Full body*. Accept the notice. Take a photo of the scene with a person in it, upright or sideways; *Generate poses* opens by itself. Leave the field on *Auto* and tap *Generate* at the top right. Or tap the field and type a pose, or choose from *Common poses*, such as *Peace sign*. The candidates appear as they are ready, usually within 30 s. Swipe through them, tap *Select*, and then *Use*. Back at the top left goes one step back on each screen; *Regenerate* makes a new set of the same request. A tip on how to take the pose shows on Camera. The bulb button shows it again. Each set costs up to four images on OpenRouter.
-4. **Pix ID and friends** (two phones). Tap *Shoot together* › *I'll take the photo* › *Sign in to add friends*. Sign up with a Pix ID and a password (*New to Pix? Sign up*), or continue with Google. Do the same on the other phone. Tap *Add a friend* and search for the other Pix ID. The other phone gets a push notification and accepts the request.
+4. **Pix ID and friends** (two phones). Tap *Shoot together* › *I'll take the photo* › *Sign in to add friends*. Sign up with a Pix ID and a password (*New to Pix? Sign up*), or continue with Google, and agree to the three consents. Do the same on the other phone. Tap *Add a friend* and search for the other Pix ID. The other phone gets a push notification and accepts the request.
 5. **Shoot together with an invitation.** On the photographer's phone, tap *Shoot together* › *I'll take the photo*, then *Invite* next to the friend. The subject's phone gets a notification. Tap it, then tap *Accept*. The invitation also waits for a minute under *Shoot together* › *I'll be in the photo* › *Received invitations*. The subject's phone shows the live camera with the same guide. Try it with one phone on cellular data.
 6. **Shoot together with a code** (no sign-in). On the photographer's phone, tap *Shoot together* › *I'll take the photo* › *Show a code*. On the subject's phone, tap *Shoot together* › *I'll be in the photo*. Enter the code and tap *Connect*.
-7. **In a session.** On the subject's phone, pinch to zoom, tap the video to focus and drag the bar beside the focus box for the brightness, tap the flash, and move the guide with the guide-edit toggle on. The photographer's phone follows. Add a guide or generate poses: the other phone shows each step. Pinch on both phones at once: only the first zooms, and the other says who is zooming. On the subject's phone, the light bulb opens the photographer's tip. The photographer takes the photo, and both phones save it; each phone's thumbnail opens the session's photos. Turn off Wi-Fi on one phone for a few seconds. The session comes back by itself. *Leave* or *End session* ends the session.
+7. **In a session.** On the subject's phone, pinch to zoom, tap the video to focus and drag the bar beside the focus box for the brightness, set the flash and the timer in the camera menu, and move the guide with the guide-edit toggle on. The photographer's phone follows. On the subject's phone, tap *Guide* and a situation: the photographer's phone starts the scene photo, and both phones show each step. Pinch on both phones at once: only the first zooms, and the other says who is zooming. On the subject's phone, the light bulb opens the photographer's tip. Press the shutter on either phone: the photographer's phone takes the photo, and both phones save it; each phone's thumbnail opens the session's photos. Turn off Wi-Fi on one phone for a few seconds. The session comes back by itself within 30 s. *Leave* or *End session* ends the session.
 
 With one phone, `server/tools/fake_photographer.py` or `server/tools/fake_subject.py` can be the other phone against a local server. See the [server README](server/README.md#testing-the-photographers-phone-without-a-second-phone).
 
@@ -209,7 +196,7 @@ GitHub Actions runs these checks on every pull request. Run them locally before 
 | Server | `server/` | `uv run ruff check . && uv run ruff format --check . && uv run pytest` |
 | Server, with coverage | `server/` | `uv run pytest --cov=pix_server --cov-branch --cov-report=html` → `htmlcov/index.html` |
 
-At the close of Iteration 4, all 2,108 app tests and 881 server tests pass. App line coverage is 88.3 % (managers 94.7 %, ViewModels 97.9 %, Views 94.5 %, platform adapters 49.9 %). Server line coverage is 98.4 %. The Iteration 4 flows passed on two phones. In the AI module test, four of us checked the rewritten tips: 46 of 50 (92.0 %) match their pose, over the 90 % threshold. The targets, the integration scripts, and all results are in the [Testing Documentation](https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/Testing-Documentation). The [Android README](android/README.md) and the [server README](server/README.md) have more detail.
+At the close of Iteration 5, all 2,791 app tests and 911 server tests pass. App line coverage is 90.0 % (managers 94.9 %, ViewModels 98.2 %, Views 95.6 %, platform adapters 53.6 %). Server line coverage is 98.3 %. The Iteration 5 flows passed on the phones, and the store's build on cellular data. The AI module tests passed every threshold they measured: 1,784 candidates with their outlines, the screenshots' cuts, and the person check on 261 photos of our own and 8,000 of Wake Vision. The targets, the integration scripts, and all results are in the [Testing Documentation](https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/Testing-Documentation). The [Android README](android/README.md) and the [server README](server/README.md) have more detail.
 
 ## Repository
 
@@ -228,7 +215,7 @@ Branches: `main` holds the stable version, and `dev` is the integration branch. 
 - [Requirements and Specifications](https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/Requirements-and-Specifications)
 - [Design Documentation](https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/Design-Documentation)
 - [Testing Documentation](https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/Testing-Documentation)
-- [AI Collaboration Report – Iteration 4](https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/AI-Collaboration-Report-%E2%80%93-Iteration-4)
+- [AI Collaboration Report – Iteration 5](https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/AI-Collaboration-Report-%E2%80%93-Iteration-5)
 - [Team Meetings](https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/Team-Meetings) and [Daily Standup Meeting Log](https://github.com/snuhcs-course/swpp-2026-project-team-10/wiki/Daily-Standup-Meeting-Log)
 
 ## Team
@@ -240,28 +227,23 @@ SWPP 2026 Team 10:
 - 조성민: PM in Iterations 4 and 5. Real-time session, sessions across networks, reconnection, invitations, remote controls, settings, the guide library, and the animations.
 - 한준형: PM in Iteration 2. Guide transfer, shared steps, photos on both phones, the tutorial, and Camera's controls after the heuristic evaluation.
 
-[#212]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/212
-[#214]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/214
-[#219]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/219
-[#221]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/221
-[#222]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/222
-[#223]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/223
-[#224]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/224
-[#225]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/225
-[#227]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/227
-[#228]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/228
-[#230]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/230
-[#232]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/232
-[#239]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/239
-[#240]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/240
-[#241]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/241
-[#242]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/242
-[#245]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/245
-[#248]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/248
-[#249]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/249
-[#250]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/250
-[#252]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/252
-[#253]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/253
-[#255]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/255
-[#256]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/256
-[#273]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/273
+[#269]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/269
+[#275]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/275
+[#287]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/287
+[#301]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/301
+[#302]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/302
+[#303]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/303
+[#308]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/308
+[#309]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/309
+[#311]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/311
+[#312]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/312
+[#313]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/313
+[#315]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/315
+[#316]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/316
+[#319]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/319
+[#321]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/321
+[#323]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/323
+[#330]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/330
+[#336]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/336
+[#337]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/337
+[#340]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/340

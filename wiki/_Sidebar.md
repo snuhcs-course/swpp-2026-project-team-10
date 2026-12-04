@@ -55,3 +55,15 @@
   <li><a href="/snuhcs-course/swpp-2026-project-team-10/wiki/Iteration-4-–-Prompt-Log-–-UI-and-Light-Mode">UI and Light Mode</a></li>
   </ul></details>
   </ul>
+- [[AI Collaboration Report – Iteration 5|AI-Collaboration-Report-–-Iteration-5]]
+  <ul>
+  <li><a href="/snuhcs-course/swpp-2026-project-team-10/wiki/Iteration-5-–-CLAUDE-md-History">CLAUDE.md History</a></li>
+  <details><summary>Prompt History</summary><ul>
+  <li><a href="/snuhcs-course/swpp-2026-project-team-10/wiki/Iteration-5-–-Prompt-Log-–-Documents">Documents</a></li>
+  <li><a href="/snuhcs-course/swpp-2026-project-team-10/wiki/Iteration-5-–-Prompt-Log-–-Server-and-Deployment">Server and Deployment</a></li>
+  <li><a href="/snuhcs-course/swpp-2026-project-team-10/wiki/Iteration-5-–-Prompt-Log-–-Privacy-and-Accounts">Privacy and Accounts</a></li>
+  <li><a href="/snuhcs-course/swpp-2026-project-team-10/wiki/Iteration-5-–-Prompt-Log-–-Real-time">Real-time</a></li>
+  <li><a href="/snuhcs-course/swpp-2026-project-team-10/wiki/Iteration-5-–-Prompt-Log-–-Pose-Generation">Pose Generation</a></li>
+  <li><a href="/snuhcs-course/swpp-2026-project-team-10/wiki/Iteration-5-–-Prompt-Log-–-UI">UI</a></li>
+  </ul></details>
+  </ul>

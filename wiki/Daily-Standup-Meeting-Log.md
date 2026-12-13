@@ -653,6 +653,80 @@ Weekend standups are flexible.
 
 </details>
 
+<details>
+<summary><b>2026-12-03 (Thu)</b> · 23:00–23:10</summary>
+
+| Member | Done | Plan | Blockers |
+|---|---|---|---|
+| 박동제 | Prepared the beta test | Prepare the beta test | – |
+| 박재완 | Merged the AI module tests ([#337]) | Prepare the beta test | – |
+| 조성민 | Recorded the alpha test ([#338]), the design patterns ([#339]), and the Iteration 5 test results ([#340]); ran the integration scripts on phones with 한준형 ([#283]); opened the Iteration 5 documents ([#341]) | Merge the Iteration 5 documents ([#341]); merge `dev` into `main` | – |
+| 한준형 | Ran the integration scripts on phones with 조성민 ([#283]) | Prepare the beta test | – |
+
+</details>
+
+<details>
+<summary><b>2026-12-04 (Fri)</b> · 23:00–23:10</summary>
+
+| Member | Done | Plan | Blockers |
+|---|---|---|---|
+| 박동제 | Prepared the beta test | Start the beta test on 12/7 | – |
+| 박재완 | Prepared the beta test | Start the beta test on 12/7 | – |
+| 조성민 | Merged the Iteration 5 documents ([#341]) and the fixes after the review ([#342]); merged `dev` into `main` and deployed it to the AWS server ([#343]) | Start the beta test on 12/7 | – |
+| 한준형 | Prepared the beta test | Start the beta test on 12/7 | – |
+
+</details>
+
+## Final release
+
+<details>
+<summary><b>2026-12-07 (Mon)</b> · 23:00–23:10</summary>
+
+| Member | Done | Plan | Blockers |
+|---|---|---|---|
+| 박동제 | Ran the beta test | Keep running the beta test; make the poster for the final presentation | – |
+| 박재완 | Ran the beta test | Keep running the beta test; make the poster for the final presentation | – |
+| 조성민 | Ran the beta test | Keep running the beta test; make the poster for the final presentation | – |
+| 한준형 | Ran the beta test | Keep running the beta test; make the poster for the final presentation | – |
+
+</details>
+
+<details>
+<summary><b>2026-12-09 (Wed)</b> · 23:00–23:10</summary>
+
+| Member | Done | Plan | Blockers |
+|---|---|---|---|
+| 박동제 | Ran the beta test | Keep running the beta test; make the poster for the final presentation | – |
+| 박재완 | Ran the beta test | Keep running the beta test; make the poster for the final presentation | – |
+| 조성민 | Ran the beta test | Keep running the beta test; make the poster for the final presentation | – |
+| 한준형 | Ran the beta test | Keep running the beta test; make the poster for the final presentation | – |
+
+</details>
+
+<details>
+<summary><b>2026-12-11 (Fri)</b> · 23:00–23:10</summary>
+
+| Member | Done | Plan | Blockers |
+|---|---|---|---|
+| 박동제 | Finished the poster; organizing the documents and preparing the final presentation | Organize the documents; prepare the final presentation | – |
+| 박재완 | Finished the poster; organizing the documents and preparing the final presentation | Organize the documents; prepare the final presentation | – |
+| 조성민 | Finished the poster; organizing the documents and preparing the final presentation | Organize the documents; prepare the final presentation | – |
+| 한준형 | Finished the poster; organizing the documents and preparing the final presentation | Organize the documents; prepare the final presentation | – |
+
+</details>
+
+<details>
+<summary><b>2026-12-13 (Sun)</b> · 23:00–23:10</summary>
+
+| Member | Done | Plan | Blockers |
+|---|---|---|---|
+| 박동제 | The poster is finished; organizing the documents and preparing the final presentation | The final presentation on 12/14 | – |
+| 박재완 | The poster is finished; organizing the documents and preparing the final presentation | The final presentation on 12/14 | – |
+| 조성민 | The poster is finished; organizing the documents and preparing the final presentation | The final presentation on 12/14 | – |
+| 한준형 | The poster is finished; organizing the documents and preparing the final presentation | The final presentation on 12/14 | – |
+
+</details>
+
 [#5]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/5
 [#6]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/6
 [#11]: https://github.com/snuhcs-course/swpp-2026-project-team-10/issues/11
@@ -901,3 +975,9 @@ Weekend standups are flexible.
 [#335]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/335
 [#336]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/336
 [#337]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/337
+[#338]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/338
+[#339]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/339
+[#340]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/340
+[#341]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/341
+[#342]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/342
+[#343]: https://github.com/snuhcs-course/swpp-2026-project-team-10/pull/343

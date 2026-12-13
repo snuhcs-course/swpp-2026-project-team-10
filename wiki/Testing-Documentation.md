@@ -158,6 +158,7 @@
 | 4.35 | 2026-12-03 | Iteration 5 results (Iter5-P19, [#283]): unit tests and coverage at `0de1a6d`, the integration scripts with Iteration 5 steps and IT-40 to IT-44 on the phones, the store's build on cellular data, the NFRs, the dropped cutout and live-view measure, and the Test Log rows (2.2, 4.4, 6, Appendix B). |
 | 4.36 | 2026-12-03 | Iteration 5 as built: the dropped cutout and live view among the test owners, what Iteration 5 built for each problem of UAT cycle 2, and the user stories behind each beta metric; the alpha test's usage data and crashes checked in Firebase, and the testers asked to open Pix at the survey (1.1, 4.4, 5.1, 5.1.3, 5.2, 6). |
 | 4.37 | 2026-12-04 | Review fixes: CI checks that GitHub does not require, *pass (by eye)* for IT-4, IT-10, IT-14, and IT-42, the library without *Add photo* in IT-26, IT-27, and IT-35, Iteration 5 notes on open items of 4.1, 4.3, and 4.4, a beta placeholder, and wording (1.1, 1.2, 2.1, 2.2, 3, 4, 5, 6, Appendix A, Appendix B). |
+| 4.38 | 2026-12-13 | The beta test of 12/7–12/13: the run, each objective's result, the survey, the problems and what follows, *Changed* notes on the period, the percentiles, and the survey, and the Test Log row (5.1.2, 5.1.3, 5.1.5, 5.2, 6). |
 
 </details>
 
@@ -1397,6 +1398,8 @@ The course also assigns about 3 in-class testers. They use the same build and su
 
 We finish recruiting by 12/5. The beta runs from 12/7 to 12/11, and the survey closes on 12/12.
 
+*Changed after the beta (5.2):* the beta ran until 12/13, because one out-of-class tester had not tested by 12/11. Three out-of-class testers and two in-class testers took part.
+
 Testers install Pix from ONE store ([#277]). Anyone can find the listing, but we run the beta by invitation: we send the link and a one-page guide in Korean only to the testers we invited. We do not run an open beta for two reasons. The daily pose limit for all users (500 requests, Design 2.8) is what keeps the cost bounded, and we need to be able to reach every tester about the bugs they report.
 
 We split the UAT stories (4.3) by the number of phones they need.
@@ -1425,6 +1428,8 @@ We use what Pix already collects: our own usage events and Analytics' automatic 
 *Changed after the alpha test (5.2):* the phone keeps Pix's events and sends them later, while Pix runs, so the events of a tester's last use arrive only when Pix is opened again. Our guide asks the testers to keep Pix and its data until the survey, and to open Pix once when they fill it in.
 
 Analytics reports show totals and averages, but not percentiles. To get the 90th percentiles, we will link Analytics' daily export to BigQuery by 12/6 and compute them there. If the export is not ready, we report averages and mark the percentiles as not measured.
+
+*Changed after the beta (5.2):* the export was not linked, so no percentile comes from it. Instead, an exploration split each event by the hour, and an hour with one event gives that event's own value. The events of 12/13 were not yet in the reports when this was written. They were read twice in the realtime report, which shows only the last 30 minutes: at 15:13 and at 16:35. Events outside those two half hours are not counted.
 
 | Metric | How we define and calculate it | Source | Objective | User stories |
 |---|---|---|---|---|
@@ -1465,6 +1470,8 @@ We count as a failure a guide that was not made, a pose set that did not finish 
 #### 5.1.5 Feedback and bug handling
 
 On 12/11 we send a Google Form, open until 12/12, with no names. It asks for the tester's group and phone model, a checklist of their stories, 1–5 ratings (the outline's fit, the poses, the tip, connecting, and overall), whether the screenshot cut was right, and free comments. We report the ratings as counts per score. We group the comments by theme and open an issue for each problem. We do not plan interviews.
+
+*Changed in the beta (5.2):* the form asked six questions: the features the tester used, an overall rating from 1 to 5, what they liked, what was inconvenient, bugs, and other comments. It did not ask the group, the phone, the four ratings, or whether the screenshot cut was right, to make the form quicker to answer. So the outline's rating (O2) and the cut (5.1.4) were not measured, and each answer's group is the one we knew for that tester.
 
 Testers report bugs in a KakaoTalk group chat with our team, or in the form. Within a day, 조성민 copies each report into a GitHub issue with the `bug` label, the severity in the title (for example `[Beta-S1]`), the phone, the build, and the steps.
 
@@ -1523,9 +1530,60 @@ The alpha test of 11/30 (Iter5-P15, [#279]). Two students of the course outside 
 
 **For the beta.** The beta uses 0.2.0, since the alpha test found nothing to fix (5.1.2). Our guide asks the testers to open Pix once more when they fill in the survey, so the events of their last use arrive (5.1.3).
 
-#### Beta test (12/7–12/11)
+#### Beta test (12/7–12/13)
 
-To be completed after the beta test.
+The beta test of the plan in 5.1 ([#278]). The release decision that follows from it is in the [Release Readiness Report](Release-Readiness-Report).
+
+**Run.** The testers used Pix 0.2.0 from ONE store (`ea2ccdb`) on their own phones, against the main AWS server at `8c76880`, deployed on 12/4. The beta ran from 12/7 to 12/13 (5.1.2). Five testers answered the survey, from 12/10 to 12/13: the three out-of-class testers, R1 alone, R2 with two phones, and R5 on 12/13 with a partner from outside the team, each on their own phone; and the two in-class testers of the alpha test, R3 and R4. The answers are kept outside the repository.
+
+The data are Analytics' reports for 12/7–12/12, its realtime report for two half hours of 12/13, and Crashlytics for 12/7–12/13 (5.1.3). Our team's installs had *Share usage data* off, so every event came from testers. Each phone reports its own try to connect, so a session counts once on each phone.
+
+**Results against the objectives (5.1.1).**
+
+| Objective | Criterion | Target | Result | Verdict |
+|---|---|---|---|---|
+| O1 | Tries that connect | ≥ 90 % | 24 of 27 (89 %); the 3 failures came from one phone (below) | Not met |
+| O1 | Connections within 10 s | 90 % | 24 of 24; median 0.97 s, slowest 2.24 s | Met |
+| O1 | Drops that recover within 30 s | ≥ 80 % | No drop recorded | Not measured |
+| O2 | Guides from a photo that are made | ≥ 90 % | 8 of 8 | Met |
+| O2 | Guides from a photo ready within 2 s | 90 % | 6 of 8 (75 %): 6 within 0.6 s, and 2.7 s and 9.5 s | Not met |
+| O2 | Out-of-class testers who rate the outline 4 or 5 | ≥ 80 % | Not asked (5.1.5) | Not measured |
+| O3 | Pose sets that finish normally | ≥ 90 % | 4 of 4, each with 4 of 4 poses | Met |
+| O3 | Sets with all four poses within 30 s | ≥ 95 % | Two sets alone took 24.9 s and 19.7 s. Two sets in the same hour took 44.1 s together | Not measured per set |
+| O3 | Out-of-class testers who take a photo with an AI pose | ≥ 70 % | 3 of 3; in class, 2 of 2 | Met |
+| O4 | Shutter presses that save a photo | ≥ 99 % | 25 of 25 | Met |
+| O4 | S1 bugs open at the end | none | No bug reported | Met |
+
+**Other measures (5.1.3).**
+
+| Measure | Result |
+|---|---|
+| Installs that sent an event | At least 6. The realtime report does not tell a new install from an earlier one |
+| Days with use | 5 of the 7 days |
+| Features | 8 guides from a photo; 4 pose sets, 3 *Selfie* and 1 *Half body*; 16 guides from an AI pose; 25 photos, 13 in a session; 27 tries to connect: 16 as the photographer (14 new rooms, 2 invitations sent) and 11 as the subject (10 room codes, 1 invitation accepted) |
+| The survey's checklist | 5 of 5: a guide from a photo, AI poses, a photo with an AI pose. 2 of 5 (R2, R5): connecting two phones and the remote control |
+| Guides from an AI pose | 16 of 16 made, about 0.3 s on average |
+| Shutter, from the press to the photo taken | 22 timed alone: 20 in 166–383 ms, and 2 in 911 and 945 ms; median 238 ms. 3 more, 271 ms on average |
+| Pose sets | 22.2 s on average for all four poses, over 4 sets. The evaluation set's median is 15.6 s (3.2) |
+| *No person* or a failure | None, in the guides or the pose sets |
+| Crashes and ANRs | 0 and 0; 100 % crash-free users and sessions |
+| Server errors | No alarm email from 12/7 to 12/13, so no 5 minutes had 5 or more 5xx answers (Design 2.8). The daily counts were not read |
+
+**Survey.** All five rated Pix 5 of 5 and reported no bug. What they liked: the outline and the AI poses (R1), the two phones in step (R2), poses for people who find posing awkward (R3), natural, varied poses that would help with full-length photos (R4), and following a composition or pose seen on Instagram (R5). R4 found the UI intuitive.
+
+**Problems found and what follows.** No bug was reported, in the survey or the chat, so no issue was opened (5.1.5).
+
+| Problem | Source | What follows |
+|---|---|---|
+| Three tries to connect failed, all on one phone as the subject with a room code, within one hour, about 5 ms after the start each | `session_connect` | No issue. No answer from the server comes within 5 ms, so the phone's signaling socket closed at once, most likely because the phone had no usable network then. The event says only `error`, which several causes share. The [Release Readiness Report](Release-Readiness-Report) makes the cause a condition, and plans the QR connection over a local hotspot ([#214]) for places with a poor network or no mobile data |
+| Two guides from a photo took over 2 s | `guide_made` | No issue. Each was the first guide from a photo that its install sent, so each likely waited for ML Kit's model, which Google Play services downloads at the first use (Design 2.6.1). The 2.7 s guide came in the hour its install was first opened. The other six, on an install used before, took under 0.6 s each. A condition of the report |
+| Two photos took 911 and 945 ms from the press to the shutter; the other 20 timed alone, 383 ms at most | `photo_taken` | No issue. Both came in the same half hour. The event records neither the flash nor the lens, so the cause is not known |
+| Events are missing. R2 used two phones and wrote that everything worked, but no connected try and no photo in a session arrived from R2's phones. The photographers' phones reported 16 connected tries and the subjects' phones 8, though each session connects both. One install removed Pix and one cleared its data | Analytics | The counts are lower bounds. The report plans the fix |
+| The UI does not feel intuitive, with many features to grasp | R1 | No fix decided |
+| A way to switch the photographer and the subject easily | R2 | No fix decided. The roles are chosen before connecting (FR-5.2) |
+| More varied poses | R3 | No fix decided |
+| Outlines of the face and the hands, for poses where they matter | R4 | No fix decided |
+| A light mode | R5 | No fix decided. Pix is dark only since [#212] |
 
 ---
 
@@ -1535,6 +1593,7 @@ One row per recorded run, newest first, so the history of the numbers shows at a
 
 | Date | Iteration | What ran | Commit | Outcome | Section |
 |---|---|---|---|---|---|
+| 2026-12-13 | After 5 | Beta test, 12/7–12/13: testers on their own phones with the store's 0.2.0; Analytics, Crashlytics, and a survey of five | `ea2ccdb` | O1: 24 of 27 tries connected (89 %), each within 2.3 s. O2: 8 of 8 guides from a photo made, 6 within 2 s. O3: 4 of 4 pose sets with all four poses. O4: 25 of 25 photos saved. No crash, no ANR, no bug reported; all five who answered rated Pix 5 of 5 | 5.2 |
 | 2026-12-03 | 5 | Integration scripts on the phones (IT-4–8, 10, 14, 16, 17, 20, 21, 25–28, 30, 32–35, 40–44); the store's 0.2.0 on cellular data | `ea2ccdb` | 25 of 25 pass, and the store's build passes; the other scripts gained no step and were not rerun. Times by eye, not measured. The cutout ([#275]) and the live view after a reconnection ([#269]) were dropped and have no script | 2.2.2, 2.2.3; [record](#run-2026-12-03-integration-scripts) |
 | 2026-12-03 | 5 | Unit, Robolectric, screen, and adapter tests; server; coverage | `0de1a6d` | 2,791 + 911 tests, 0 failed; app 90.0 % (94.9 / 98.2 / 95.6 / 53.6); server 98.3 % | 2.2.1; [record](#run-2026-12-03-unit-tests-and-coverage) |
 | 2026-12-03 | 5 | AI module tests: the person check on 261 photos of our own and on 8,000 of Wake Vision | `6f231f2` | Both marks pass on both sets. Our own photos: 3 of 69 people refused (4.3 %), 1 of 165 photos without a person let through (0.6 %). Wake Vision's clear core: 146 of 4,000 people refused (3.7 %), 24 of 4,000 let through (0.6 %) | [3.2](#32-results), [record](#run-2026-12-03-person-check) |

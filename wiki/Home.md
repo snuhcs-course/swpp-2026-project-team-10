@@ -9,6 +9,6 @@
 
 Pix is an Android camera app that helps two people get the portrait one of them has in mind.
 
-**Documents:** [[Requirements and Specifications|Requirements-and-Specifications]] · [[Design Documentation|Design-Documentation]] · [[Testing Documentation|Testing-Documentation]]
+**Documents:** [[Requirements and Specifications|Requirements-and-Specifications]] · [[Design Documentation|Design-Documentation]] · [[Testing Documentation|Testing-Documentation]] · [[Release Readiness Report|Release-Readiness-Report]]
 
 **Team 10:** 박동제 · 박재완 · 조성민 · 한준형

@@ -3,6 +3,7 @@
 - [[Requirements and Specifications|Requirements-and-Specifications]]
 - [[Design Documentation|Design-Documentation]]
 - [[Testing Documentation|Testing-Documentation]]
+- [[Release Readiness Report|Release-Readiness-Report]]
 - [[Team Meetings|Team-Meetings]]
 - [[Daily Standup Meeting Log|Daily-Standup-Meeting-Log]]
 - [[Privacy Policy|Privacy-Policy]] ([[English|Privacy-Policy-–-English]])
